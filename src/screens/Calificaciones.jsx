@@ -1729,21 +1729,21 @@ function Planilla({ materiaId, config, categorias, estudiantes, gradoId, grados,
       {cargando ? (
         <div className="text-sm text-slate-400">Cargando…</div>
       ) : (
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+        <div className="bg-white rounded-2xl overflow-x-auto" style={{ border: "1px solid #e1e8e4", boxShadow: "0 8px 24px rgba(24,55,43,.06)" }}>
           <table className="w-full text-xs" style={{ borderCollapse: "separate", borderSpacing: 0 }}>
             <thead>
               <tr>
-                <th className="sticky left-0 top-0 z-20 bg-slate-50"></th>
+                <th className="sticky left-0 top-0 z-20 bg-[#f7faf8]"></th>
                 {gruposCategoria.map((g) => (
                   <th key={g.id} colSpan={g.items.length} className="sticky top-0 z-10 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white"
                     style={{ background: g.color }}>
                     {g.nombre}
                   </th>
                 ))}
-                <th className="sticky top-0 z-10 bg-slate-50"></th>
+                <th className="sticky top-0 z-10 bg-[#f7faf8]"></th>
               </tr>
               <tr>
-                <th className="sticky left-0 top-0 z-20 bg-slate-50 text-left px-3 py-2 border-b border-slate-200 min-w-[220px]">Estudiante</th>
+                <th className="sticky left-0 top-0 z-20 bg-[#f7faf8] text-left px-3 py-2 border-b border-slate-200 min-w-[220px]">Estudiante</th>
                 {actividadesOrdenadas.map((a) => (
                   <th key={a.id} className={`sticky top-0 z-10 px-3 py-2 border-b border-slate-200 min-w-[110px] ${seleccionando && seleccionadas.includes(a.id) ? "bg-rose-50" : ""}`}
                     style={!seleccionando ? { background: `${colorPorActividad[a.id]}14` } : {}}>
@@ -1779,7 +1779,7 @@ function Planilla({ materiaId, config, categorias, estudiantes, gradoId, grados,
                     </div>
                   </th>
                 ))}
-                <th className="sticky top-0 z-10 px-3 py-2 border-b border-slate-200 bg-slate-50">Nota Final</th>
+                <th className="sticky top-0 z-10 px-3 py-2 border-b border-slate-200 bg-[#f7faf8]">Nota Final</th>
               </tr>
             </thead>
             <tbody>
@@ -1792,7 +1792,7 @@ function Planilla({ materiaId, config, categorias, estudiantes, gradoId, grados,
                   <React.Fragment key={s.id}>
                   {nuevoGrado && <tr><td colSpan={200} className="text-left px-3 py-1 text-[11px] font-extrabold tracking-wide uppercase" style={{ background: "#EDE9FE", color: "#5B21B6" }}>Grado {s.grado_id}</td></tr>}
                   <tr ref={destacado ? (el) => el?.scrollIntoView({ behavior: "smooth", block: "center" }) : null}
-                    className={destacado ? "bg-amber-100" : "odd:bg-white even:bg-slate-50"}
+                    className={destacado ? "bg-amber-100" : "odd:bg-white even:bg-[#f7faf8]"}
                     style={destacado ? { boxShadow: "inset 0 0 0 2px #F59E0B" } : undefined}>
                     <td className="sticky left-0 bg-inherit text-left px-3 py-2 font-medium text-slate-700 min-w-[220px]"><MiniAvatarCal estudiante={s} />{esGrupoMixto(gradoId) && s.grado_id != null ? <span className="text-[10px] font-bold rounded px-1 mr-1.5" style={{ background: "#EDE9FE", color: "#5B21B6" }}>{s.grado_id}</span> : null}{s.nombre} <InclusionBadge estudiante={s} size="text-xs" /></td>
                     {actividadesOrdenadas.map((a) => {
@@ -1963,11 +1963,11 @@ function IncumplimientosGradoModal({ grados, gradoId, onClose }) {
   const fecha = new Date().toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" });
   const totalRegistros = datos ? datos.reduce((a, d) => a + d.items.length, 0) : 0;
   const celda = { border: "1px solid #334155", padding: "6px 8px", verticalAlign: "top", fontSize: 11 };
-  const encabezado = { ...celda, background: "#E8EEF8", fontWeight: 700, textAlign: "left", verticalAlign: "middle" };
+  const encabezado = { ...celda, background: "#e8f1ed", fontWeight: 700, textAlign: "left", verticalAlign: "middle" };
 
   const documento = datos && datos.length > 0 && (
     <div style={{ fontFamily: "Georgia, 'Times New Roman', serif", color: "#111827" }}>
-      <div style={{ textAlign: "center", marginBottom: 10, borderBottom: "2px solid #17264D", paddingBottom: 8 }}>
+      <div style={{ textAlign: "center", marginBottom: 10, borderBottom: "2px solid #1d2925", paddingBottom: 8 }}>
         {institucion?.logo_url && <img src={institucion.logo_url} alt="Logo" style={{ maxHeight: 50, margin: "0 auto 4px", display: "block" }} />}
         <div style={{ fontSize: 16, fontWeight: 700 }}>{institucion?.nombre}</div>
         <div style={{ fontSize: 13, fontWeight: 700, marginTop: 4, textTransform: "uppercase", letterSpacing: "0.04em" }}>Registro de incumplimiento académico — nivelaciones sin presentar</div>
@@ -2514,10 +2514,15 @@ export function VistaCalificaciones({ grados, destinoBusqueda, gradoActivo, mate
 
   return (
     <div>
-      <h2 className="text-xl font-bold text-slate-800 mb-1">Planilla de Notas</h2>
-      <p className="text-xs text-slate-400 mb-3">Esta planilla es privada de tu cuenta — otros docentes que usen este enlace no ven ni afectan tus calificaciones.</p>
+      <div className="mb-3">
+        <h2 className="text-[22px] font-bold tracking-tight" style={{ color: "#1d2925" }}>Calificaciones</h2>
+        <p className="text-sm" style={{ color: "#6d7b75" }}>Registra resultados diferenciados por curso y asignatura.</p>
+      </div>
+      <div className="rounded-lg px-3.5 py-2.5 mb-4 text-xs" style={{ background: "#edf5f0", border: "1px solid #d5e7dc", color: "#315b49" }}>
+        🔒 Esta planilla es privada de tu cuenta: otros docentes no ven ni afectan tus calificaciones. La ponderación definitiva debe ajustarse al SIEE vigente.
+      </div>
 
-      <div className="flex flex-wrap items-start gap-2 mb-4">
+      <div className="flex flex-wrap items-start gap-2 mb-4 p-3 rounded-2xl bg-white" style={{ border: "1px solid #e1e8e4", boxShadow: "0 8px 24px rgba(24,55,43,.06)" }}>
         <PasoMenu titulo="Materia" Icono={BookOpen} abierto={pasoAbierto === "materia" || !materiaActualId}
           resumen={materias.find((m) => m.id === materiaActualId)?.nombre || "—"}
           onAbrir={() => setPasoAbierto(pasoAbierto === "materia" ? null : "materia")} onCerrar={() => setPasoAbierto(null)} ancho="min-w-[320px]">
@@ -2590,8 +2595,8 @@ export function VistaCalificaciones({ grados, destinoBusqueda, gradoActivo, mate
               onAbrir={() => setPasoAbierto(pasoAbierto === "vista" ? null : "vista")} onCerrar={() => setPasoAbierto(null)} ancho="min-w-[220px]">
               <div className="flex flex-col gap-1">
                 {[
-                  { key: "planilla", label: "Planilla", Icono: FileText, fondo: "#E8EEF8", color: "#28478a" },
-                  { key: "boletin", label: "Boletín / Nivelación", Icono: Award, fondo: "#E8EEF8", color: "#28478a" },
+                  { key: "planilla", label: "Planilla", Icono: FileText, fondo: "#e8f1ed", color: "#17483d" },
+                  { key: "boletin", label: "Boletín / Nivelación", Icono: Award, fondo: "#e8f1ed", color: "#17483d" },
                   { key: "estadisticas", label: "Estadísticas", Icono: BarChart, fondo: "#DCFCE7", color: "#15803D" },
                   { key: "config", label: "Escala y periodos", Icono: Settings, fondo: "#FFEDD5", color: "#C2410C" },
                 ].map((op) => (
