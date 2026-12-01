@@ -6,7 +6,7 @@ import { FotoLightbox } from "./Estudiantes";
 import { TextoEnriquecido, textoPlano } from "../components/RichText";
 
 const DIAS_NOMBRE = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
-const TIPO_EVENTO_COLOR = { institucional: "#2F55A4", academico: "#28478a", convivencial: "#17264D", festivo: "#F59E0B", otro: "#64748B" };
+const TIPO_EVENTO_COLOR = { institucional: "#236858", academico: "#17483d", convivencial: "#1d2925", festivo: "#F59E0B", otro: "#64748B" };
 
 export function ContenidoLightbox({ html, onClose }) {
   return createPortal(
@@ -317,7 +317,7 @@ function ValorSemanaCard() {
       {valor.html_contenido ? (
         <div className="rounded-xl overflow-hidden cursor-pointer" style={{ maxWidth: 120 }} onClick={() => setAmpliado(true)} dangerouslySetInnerHTML={{ __html: valor.html_contenido }} />
       ) : (
-        <div className="rounded-xl overflow-hidden shrink-0" style={{ width: 64, height: 64, background: "#E8EEF8" }}>
+        <div className="rounded-xl overflow-hidden shrink-0" style={{ width: 64, height: 64, background: "#e8f1ed" }}>
           {valor.imagen_url ? (
             <img src={valor.imagen_url} alt={valor.nombre || "Valor de la semana"} onClick={() => setAmpliado(true)} className="w-full h-full object-contain cursor-pointer" />
           ) : (
@@ -471,8 +471,8 @@ export function VistaReflexiones() {
           <div className="text-3xl font-extrabold" style={{ color: "#C92A2F" }}>{entradas.length}</div>
           <div className="text-xs font-bold text-slate-500">Reflexiones sin revisar</div>
         </div>
-        <div className="rounded-2xl p-4" style={{ background: "linear-gradient(135deg,#E8EEF8,#fff)", border: "1px solid #CFDAEE" }}>
-          <div className="text-3xl font-extrabold" style={{ color: "#17489C" }}>{cursos.length}</div>
+        <div className="rounded-2xl p-4" style={{ background: "linear-gradient(135deg,#e8f1ed,#fff)", border: "1px solid #CFDAEE" }}>
+          <div className="text-3xl font-extrabold" style={{ color: "#17483d" }}>{cursos.length}</div>
           <div className="text-xs font-bold text-slate-500">Cursos con pendientes</div>
         </div>
         <div className="rounded-2xl p-4 flex flex-col gap-2 justify-center" style={{ background: "linear-gradient(135deg,#E7F7EC,#fff)", border: "1px solid #BFE5CD" }}>
@@ -495,7 +495,7 @@ export function VistaReflexiones() {
         <div className="flex flex-wrap gap-1.5">
           {["todos", ...cursos].map((c) => (
             <button key={c} onClick={() => setCurso(c)} className={`text-xs font-bold px-3 py-1.5 rounded-full border ${String(curso) === String(c) ? "text-white border-transparent" : "bg-white text-slate-600 border-slate-200"}`}
-              style={String(curso) === String(c) ? { background: "#2F55A4" } : undefined}>{c === "todos" ? "Todos los cursos" : `Curso ${c}`}</button>
+              style={String(curso) === String(c) ? { background: "#236858" } : undefined}>{c === "todos" ? "Todos los cursos" : `Curso ${c}`}</button>
           ))}
         </div>
       </div>
@@ -511,7 +511,7 @@ export function VistaReflexiones() {
         <div className="space-y-5">
           {Object.keys(porCurso).sort().map((g) => (
             <div key={g}>
-              <div className="text-sm font-extrabold italic mb-2" style={{ color: "#17264D" }}>Curso {g} <span className="text-xs not-italic font-bold text-slate-400">· {porCurso[g].length}</span></div>
+              <div className="text-sm font-extrabold italic mb-2" style={{ color: "#1d2925" }}>Curso {g} <span className="text-xs not-italic font-bold text-slate-400">· {porCurso[g].length}</span></div>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 {porCurso[g].map((e) => <EntradaCodicePendiente key={e.id} entrada={e} onCambio={cargar} />)}
               </div>
