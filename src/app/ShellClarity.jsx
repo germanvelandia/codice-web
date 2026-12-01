@@ -211,27 +211,41 @@ export function BarraSuperiorClarity({ ruta, institucion, nombreDocente, onMenu,
   );
 }
 
-// Pestañas con las funciones de la sección actual, separadas por subgrupo.
+// Navegación de la sección actual en dos niveles, sin desplazamiento lateral:
+// 1) los grupos de la sección (pestañas) y 2) las funciones del grupo elegido (botones que se acomodan en filas).
 export function PestanasSeccion({ seccion, activo, onIrA }) {
+  const grupoDelActivo = seccion?.subgrupos.find((g) => g.items.some((it) => it.key === activo))?.titulo;
+  const [verGrupo, setVerGrupo] = useState(grupoDelActivo);
+  useEffect(() => { if (grupoDelActivo) setVerGrupo(grupoDelActivo); }, [grupoDelActivo, activo]);
   if (!seccion || seccion.items.length < 2) return null;
+  const grupo = seccion.subgrupos.find((g) => g.titulo === verGrupo) || seccion.subgrupos[0];
   return (
-    <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-3" style={{ scrollbarWidth: "thin" }}>
-      {seccion.subgrupos.map((g, gi) => (
-        <React.Fragment key={g.titulo}>
-          {gi > 0 && <span className="shrink-0 w-px h-5 mx-1" style={{ background: COLOR_CLARITY.linea }} />}
-          {seccion.subgrupos.length > 1 && <span className="shrink-0 text-[10px] uppercase tracking-wide pr-0.5" style={{ color: COLOR_CLARITY.tenue }}>{g.titulo}</span>}
-          {g.items.map((it) => {
-            const on = it.key === activo;
+    <div className="mb-4 rounded-2xl bg-white px-3 pt-2 pb-3" style={{ border: `1px solid ${COLOR_CLARITY.linea}`, boxShadow: "0 8px 24px rgba(24,55,43,.06)" }}>
+      {seccion.subgrupos.length > 1 && (
+        <div className="flex flex-wrap gap-x-5 gap-y-1 mb-2" style={{ borderBottom: `1px solid ${COLOR_CLARITY.linea}` }}>
+          {seccion.subgrupos.map((g) => {
+            const on = g.titulo === grupo.titulo;
             return (
-              <button key={it.key} onClick={() => onIrA(it.key)} title={it.desc || undefined}
-                className="shrink-0 whitespace-nowrap text-[12px] px-3 py-1.5 rounded-lg border transition"
-                style={on ? { background: COLOR_CLARITY.verde, color: "#fff", borderColor: COLOR_CLARITY.verde } : { background: "#fff", color: COLOR_CLARITY.tinta, borderColor: COLOR_CLARITY.linea }}>
-                <span className="mr-1">{it.icono}</span>{it.label}
+              <button key={g.titulo} onClick={() => setVerGrupo(g.titulo)} className="text-[13px] font-semibold py-2 -mb-px"
+                style={{ color: on ? COLOR_CLARITY.verde : COLOR_CLARITY.tenue, borderBottom: `2px solid ${on ? COLOR_CLARITY.verde : "transparent"}` }}>
+                {g.titulo}<span className="ml-1.5 text-[10px] font-normal opacity-60">{g.items.length}</span>
               </button>
             );
           })}
-        </React.Fragment>
-      ))}
+        </div>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {grupo.items.map((it) => {
+          const on = it.key === activo;
+          return (
+            <button key={it.key} onClick={() => onIrA(it.key)} title={it.desc || undefined}
+              className="text-[13px] px-3.5 py-2 rounded-lg border transition flex items-center gap-1.5"
+              style={on ? { background: COLOR_CLARITY.verde, color: "#fff", borderColor: COLOR_CLARITY.verde } : { background: "#fff", color: COLOR_CLARITY.tinta, borderColor: COLOR_CLARITY.linea }}>
+              <span>{it.icono}</span><span>{it.label}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
