@@ -13,39 +13,102 @@ export const COLOR_CLARITY = {
   tenue: "#6d7b75", linea: "#e1e8e4", lateral: "#143d34", lateralActivo: "#28594e",
 };
 
-// Cada sección reúne claves del menú. Las claves que no existan para el usuario
-// (p. ej. las de administrador para un docente) se omiten solas.
+// Cada sección agrupa las funciones por TAREA (subgrupos), de lo diario a lo avanzado.
+// Las claves que no existan para el usuario (p. ej. las de administrador para un
+// docente) se omiten solas. Ninguna función se elimina: solo cambia dónde vive.
 export const SECCIONES_CLARITY = [
   { key: "panel", label: "Panel principal", icono: "▦", emoji: "🏠",
-    claves: ["inicio", "entregasrevisar", "reflexiones", "herr_anuncios"] },
+    grupos: [
+      { titulo: "Hoy", claves: ["inicio", "entregasrevisar", "reflexiones"] },
+      { titulo: "Comunicar", claves: ["herr_anuncios"] },
+    ] },
   { key: "cursos", label: "Cursos", icono: "▤", emoji: "🏫",
-    claves: ["direccioncurso", "asistencia", "roles", "herr_grupos", "herr_sorteoorden", "herr_selectorestudiante",
-      "herr_ruleta", "herr_dado", "herr_cronometro", "herr_temporizador", "herr_semaforo", "herr_marcador", "herr_bingo"] },
+    grupos: [
+      { titulo: "Mi curso", claves: ["direccioncurso", "asistencia"] },
+      { titulo: "Grupos y turnos", claves: ["herr_grupos", "herr_sorteoorden", "herr_selectorestudiante"] },
+      { titulo: "Para el aula", claves: ["herr_ruleta", "herr_dado", "herr_bingo", "herr_marcador", "herr_semaforo", "herr_cronometro", "herr_temporizador"] },
+    ] },
   { key: "estudiantes", label: "Estudiantes", icono: "♙", emoji: "🧑‍🎓",
-    claves: ["estudiantes", "riesgo", "anotaciones", "inclusion", "bajasvida", "corregirnombres"] },
+    grupos: [
+      { titulo: "Lista y fichas", claves: ["estudiantes", "corregirnombres"] },
+      { titulo: "Seguimiento", claves: ["riesgo", "anotaciones", "bajasvida"] },
+      { titulo: "Inclusión", claves: ["inclusion"] },
+    ] },
   { key: "calificaciones", label: "Calificaciones", icono: "✓", emoji: "📖",
-    claves: ["calificaciones", "evaluaciones", "recuperaciones", "coevaluacion", "proyectosforja", "imprimir", "mundonota", "vidanota",
-      "herr_bancopreguntas", "herr_formasexamen", "herr_consignas", "herr_trivia", "herr_revisiontrivia", "herr_quizvivo"] },
+    grupos: [
+      { titulo: "Notas", claves: ["calificaciones", "recuperaciones", "imprimir"] },
+      { titulo: "Evaluar", claves: ["evaluaciones", "proyectosforja", "coevaluacion"] },
+      { titulo: "Banco de preguntas y exámenes", claves: ["herr_bancopreguntas", "herr_formasexamen", "herr_consignas"] },
+      { titulo: "Preguntados y quiz", claves: ["herr_trivia", "herr_quizvivo", "herr_revisiontrivia"] },
+      { titulo: "Notas desde el juego", claves: ["mundonota", "vidanota"] },
+    ] },
   { key: "planificacion", label: "Planificación", icono: "▣", emoji: "🗺️",
-    claves: ["planeaciones", "tablerosemanal", "horario", "gcal", "actividadesprogramadas", "rubricas", "guiasestudio", "modulosestudio", "biblioteca"] },
+    grupos: [
+      { titulo: "Planear mis clases", claves: ["planeaciones", "tablerosemanal", "rubricas"] },
+      { titulo: "Material de estudio", claves: ["guiasestudio", "modulosestudio", "biblioteca"] },
+      { titulo: "Agenda", claves: ["horario", "gcal", "actividadesprogramadas"] },
+    ] },
   { key: "reportes", label: "Reportes y datos", icono: "▥", emoji: "📊",
-    claves: ["reportes", "herr_informe", "herr_encuestas", "herr_rankingganancias", "herr_rankdiplomas"] },
+    grupos: [
+      { titulo: "Informes", claves: ["reportes", "herr_informe", "herr_encuestas"] },
+      { titulo: "Rankings", claves: ["herr_rankingganancias", "herr_rankdiplomas", "tablero"] },
+    ] },
   { key: "gamificacion", label: "Gamificación", icono: "✦", emoji: "🎮",
-    claves: ["comarca", "tablero", "puntosconducta", "detectives", "herr_accionesmasivas", "herr_recompensas", "herr_obras", "herr_gamext",
-      "niveles", "objetos", "herr_logros", "herr_salonhonor", "herr_diplomas", "herr_album", "albumes", "herr_avatares", "herr_banco", "herr_ruletamonedas"] },
+    grupos: [
+      { titulo: "Mundo y clase", claves: ["comarca", "detectives", "puntosconducta", "herr_accionesmasivas"] },
+      { titulo: "Retos", claves: ["herr_gamext", "herr_obras"] },
+      { titulo: "Monedas y premios", claves: ["herr_banco", "herr_ruletamonedas", "herr_recompensas"] },
+      { titulo: "Reconocimientos", claves: ["herr_logros", "herr_salonhonor", "herr_diplomas", "herr_album", "albumes", "herr_avatares"] },
+    ] },
+  { key: "administracion", label: "Administración", icono: "⚙", emoji: "🛡️", soloAdmin: true,
+    grupos: [
+      { titulo: "Reglas del juego", claves: ["niveles", "objetos", "roles"] },
+    ] },
 ];
 
-// Arma las secciones con los ítems reales (etiqueta e ícono de siempre).
+// Una línea que explica para qué sirve cada función (se ve en las tarjetas y se puede buscar).
+export const DESCRIPCIONES = {
+  inicio: "Resumen del día: clases, pendientes y cursos.", entregasrevisar: "Todo lo que los estudiantes entregaron y falta revisar.",
+  reflexiones: "Reflexiones del Códice escritas por los estudiantes.", herr_anuncios: "Publica avisos que ven los estudiantes.",
+  direccioncurso: "Datos y notas de tu dirección de curso.", asistencia: "Registra quién asistió a cada clase.",
+  herr_grupos: "Arma grupos de trabajo al azar o a tu gusto.", herr_sorteoorden: "Sortea el orden de turnos o las parejas.",
+  herr_selectorestudiante: "Elige un estudiante al azar para participar.", herr_ruleta: "Ruleta de nombres o premios para la clase.",
+  herr_dado: "Lanza un dado en pantalla.", herr_bingo: "Bingo para repasar contenidos.", herr_marcador: "Marcador de puntos por equipos.",
+  herr_semaforo: "Semáforo de ruido o de comportamiento.", herr_cronometro: "Mide el tiempo hacia adelante.", herr_temporizador: "Cuenta regresiva para actividades.",
+  estudiantes: "Lista de cada curso, fichas, códigos y fotos.", corregirnombres: "Corrige nombres mal escritos en bloque.",
+  riesgo: "Estudiantes que necesitan atención pronto.", anotaciones: "Anotaciones de convivencia y seguimiento.", bajasvida: "Quién perdió vida en el juego y por qué.",
+  inclusion: "Estudiantes con PIAR/DUA y sus ajustes.",
+  calificaciones: "Planillas de notas por curso, materia y periodo.", recuperaciones: "Nivelaciones y planes de recuperación.", imprimir: "Imprime planillas e informes.",
+  evaluaciones: "Crea evaluaciones y revisa las entregas.", proyectosforja: "Proyectos y trabajos grandes (La Forja).", coevaluacion: "Auto y coevaluación de los estudiantes.",
+  herr_bancopreguntas: "Tus preguntas guardadas para reutilizar.", herr_formasexamen: "Genera formas A/B/C/D de un examen.", herr_consignas: "Consignas de escritura del Códice.",
+  herr_trivia: "Juego Preguntados para repasar.", herr_quizvivo: "Quiz en vivo con respuestas en tiempo real.", herr_revisiontrivia: "Revisa respuestas sospechosas de Preguntados.",
+  mundonota: "Convierte el avance en el Mundo en una nota.", vidanota: "Convierte la vida del juego en nota de comportamiento.",
+  planeaciones: "Unidades y clases planeadas por grado.", tablerosemanal: "Tu semana de clases en un tablero.", rubricas: "Rúbricas para evaluar con criterios.",
+  guiasestudio: "Guías de estudio para los estudiantes.", modulosestudio: "Módulos de estudio paso a paso.", biblioteca: "Archivos y recursos para compartir.",
+  horario: "Horario semanal y fin del año escolar.", gcal: "Sincroniza con Google Calendar.", actividadesprogramadas: "Actividades que se activan solas en una fecha.",
+  reportes: "Exporta notas y accesos a Excel.", herr_informe: "Informe del impacto de CÓDICE en tu clase.", herr_encuestas: "Encuesta de satisfacción de los estudiantes.",
+  herr_rankingganancias: "Quién ganó más XP y oro.", herr_rankdiplomas: "Ranking que alimenta los diplomas.", tablero: "Tablero mundial entre cursos.",
+  comarca: "Comarca de Oakhaven: roles y progreso del grupo.", detectives: "Casos de Detectives del Códice.", puntosconducta: "Puntos positivos y negativos por conducta.",
+  herr_accionesmasivas: "Da o quita XP/oro a muchos a la vez.", herr_gamext: "Desafíos, misiones y cosméticos.", herr_obras: "Gran Obra que construye todo el curso.",
+  herr_banco: "Banco de monedas y premios canjeables.", herr_ruletamonedas: "Ruleta que reparte monedas.", herr_recompensas: "Recompensas que piden los estudiantes.",
+  herr_logros: "Logros que se desbloquean.", herr_salonhonor: "Salón de Honor del curso.", herr_diplomas: "Diplomas para los estudiantes.", herr_album: "Álbum de cromos de la clase.",
+  albumes: "Álbumes de colección del curso.", herr_avatares: "Sala de avatares y personajes.", niveles: "Define los niveles de XP.", objetos: "Catálogo de objetos del juego.", roles: "Roles de clase de la Comarca.",
+};
+
+// Arma las secciones con los ítems reales (etiqueta e ícono de siempre), con sus subgrupos.
 // Cualquier clave del menú que no esté en ninguna sección cae en "Panel principal",
 // así nunca se pierde una función.
 export function construirSecciones(grupos) {
   const todos = grupos.flatMap((g) => g.items);
   const porClave = Object.fromEntries(todos.map((it) => [it.key, it]));
-  const usadas = new Set(SECCIONES_CLARITY.flatMap((s) => s.claves));
+  const usadas = new Set(SECCIONES_CLARITY.flatMap((s) => s.grupos.flatMap((g) => g.claves)));
   return SECCIONES_CLARITY.map((s) => {
-    let items = s.claves.map((k) => porClave[k]).filter(Boolean);
-    if (s.key === "panel") items = [...items, ...todos.filter((it) => !usadas.has(it.key))];
-    return { ...s, items };
+    const subgrupos = s.grupos.map((g) => ({ titulo: g.titulo, items: g.claves.map((k) => porClave[k]).filter(Boolean).map((it) => ({ ...it, desc: DESCRIPCIONES[it.key] || "" })) })).filter((g) => g.items.length > 0);
+    if (s.key === "panel") {
+      const huerfanas = todos.filter((it) => !usadas.has(it.key));
+      if (huerfanas.length) subgrupos.push({ titulo: "Otras", items: huerfanas });
+    }
+    return { ...s, subgrupos, items: subgrupos.flatMap((g) => g.items) };
   }).filter((s) => s.items.length > 0);
 }
 
@@ -137,56 +200,82 @@ export function BarraSuperiorClarity({ ruta, institucion, nombreDocente, onMenu,
   );
 }
 
-// Pestañas con las funciones de la sección actual (como las de Clarity).
+// Pestañas con las funciones de la sección actual, separadas por subgrupo.
 export function PestanasSeccion({ seccion, activo, onIrA }) {
   if (!seccion || seccion.items.length < 2) return null;
   return (
-    <div className="flex gap-1.5 overflow-x-auto pb-2 mb-3" style={{ scrollbarWidth: "thin" }}>
-      {seccion.items.map((it) => {
-        const on = it.key === activo;
-        return (
-          <button key={it.key} onClick={() => onIrA(it.key)}
-            className="shrink-0 whitespace-nowrap text-[12px] px-3 py-1.5 rounded-lg border transition"
-            style={on ? { background: COLOR_CLARITY.verde, color: "#fff", borderColor: COLOR_CLARITY.verde } : { background: "#fff", color: COLOR_CLARITY.tinta, borderColor: COLOR_CLARITY.linea }}>
-            <span className="mr-1">{it.icono}</span>{it.label}
-          </button>
-        );
-      })}
+    <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-3" style={{ scrollbarWidth: "thin" }}>
+      {seccion.subgrupos.map((g, gi) => (
+        <React.Fragment key={g.titulo}>
+          {gi > 0 && <span className="shrink-0 w-px h-5 mx-1" style={{ background: COLOR_CLARITY.linea }} />}
+          {seccion.subgrupos.length > 1 && <span className="shrink-0 text-[10px] uppercase tracking-wide pr-0.5" style={{ color: COLOR_CLARITY.tenue }}>{g.titulo}</span>}
+          {g.items.map((it) => {
+            const on = it.key === activo;
+            return (
+              <button key={it.key} onClick={() => onIrA(it.key)} title={it.desc || undefined}
+                className="shrink-0 whitespace-nowrap text-[12px] px-3 py-1.5 rounded-lg border transition"
+                style={on ? { background: COLOR_CLARITY.verde, color: "#fff", borderColor: COLOR_CLARITY.verde } : { background: "#fff", color: COLOR_CLARITY.tinta, borderColor: COLOR_CLARITY.linea }}>
+                <span className="mr-1">{it.icono}</span>{it.label}
+              </button>
+            );
+          })}
+        </React.Fragment>
+      ))}
     </div>
   );
 }
 
-// Página de una sección: tarjetas de sus funciones (como «Cursos» en Clarity).
+// Página de una sección: funciones agrupadas por tarea, con una línea que explica cada una.
 export function PantallaSeccionClarity({ seccion, onIrA, onVolver, favoritos = [], onAlternarFavorito }) {
+  const [filtro, setFiltro] = useState("");
+  const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const q = norm(filtro.trim());
+  const subgrupos = seccion.subgrupos
+    .map((g) => ({ ...g, items: g.items.filter((it) => !q || norm(it.label).includes(q) || norm(it.desc).includes(q)) }))
+    .filter((g) => g.items.length > 0);
+  const favs = seccion.items.filter((it) => favoritos.includes(it.key));
+  const Tarjeta = ({ it }) => {
+    const fav = favoritos.includes(it.key);
+    return (
+      <div className="relative bg-white rounded-xl p-4 hover:shadow-md transition" style={{ border: `1px solid ${COLOR_CLARITY.linea}`, boxShadow: "0 8px 24px rgba(24,55,43,.06)" }}>
+        <button onClick={() => onIrA(it.key)} className="w-full flex items-start gap-3 text-left">
+          <span className="w-10 h-10 rounded-xl grid place-items-center text-xl shrink-0" style={{ background: COLOR_CLARITY.menta }}>{it.icono}</span>
+          <span className="min-w-0 pr-6">
+            <span className="block font-bold text-[15px] leading-tight" style={{ color: COLOR_CLARITY.tinta }}>{it.label}</span>
+            {it.desc && <span className="block text-xs mt-1 leading-snug" style={{ color: COLOR_CLARITY.tenue }}>{it.desc}</span>}
+          </span>
+        </button>
+        {onAlternarFavorito && (
+          <button onClick={() => onAlternarFavorito(it.key)} title={fav ? "Quitar de favoritos" : "Agregar a favoritos"}
+            className="absolute top-3 right-3 text-base" style={{ color: fav ? "#f59e0b" : "#cbd5d0" }}>{fav ? "★" : "☆"}</button>
+        )}
+      </div>
+    );
+  };
   return (
     <div className="max-w-[1450px] mx-auto">
-      <div className="flex items-start justify-between gap-4 mb-5 flex-wrap">
+      <div className="flex items-start justify-between gap-4 mb-4 flex-wrap">
         <div>
           <h1 className="text-[25px] font-bold tracking-tight" style={{ color: COLOR_CLARITY.tinta }}>{seccion.label}</h1>
-          <p className="text-sm" style={{ color: COLOR_CLARITY.tenue }}>{seccion.items.length} {seccion.items.length === 1 ? "función" : "funciones"} en esta sección.</p>
+          <p className="text-sm" style={{ color: COLOR_CLARITY.tenue }}>{seccion.items.length} {seccion.items.length === 1 ? "función" : "funciones"} en {seccion.subgrupos.length} {seccion.subgrupos.length === 1 ? "grupo" : "grupos"}.</p>
         </div>
         <button onClick={onVolver} className="text-sm font-semibold px-3 py-2 rounded-lg border bg-white" style={{ borderColor: COLOR_CLARITY.linea }}>← Panel principal</button>
       </div>
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
-        {seccion.items.map((it) => {
-          const fav = favoritos.includes(it.key);
-          return (
-            <div key={it.key} className="relative bg-white rounded-xl p-4 hover:shadow-md transition" style={{ border: `1px solid ${COLOR_CLARITY.linea}`, boxShadow: "0 8px 24px rgba(24,55,43,.06)" }}>
-              <button onClick={() => onIrA(it.key)} className="w-full flex items-center gap-3 text-left">
-                <span className="w-10 h-10 rounded-xl grid place-items-center text-xl shrink-0" style={{ background: COLOR_CLARITY.menta }}>{it.icono}</span>
-                <span className="font-bold text-[15px] leading-tight pr-6" style={{ color: COLOR_CLARITY.tinta }}>{it.label}</span>
-              </button>
-              <div className="flex justify-between items-center mt-3 pt-2 text-[11px]" style={{ borderTop: `1px solid ${COLOR_CLARITY.linea}`, color: COLOR_CLARITY.tenue }}>
-                <span>{seccion.label}</span><button onClick={() => onIrA(it.key)} className="font-semibold" style={{ color: COLOR_CLARITY.verde2 }}>Abrir →</button>
-              </div>
-              {onAlternarFavorito && (
-                <button onClick={() => onAlternarFavorito(it.key)} title={fav ? "Quitar de favoritos" : "Agregar a favoritos"}
-                  className="absolute top-3 right-3 text-base" style={{ color: fav ? "#f59e0b" : "#cbd5d0" }}>{fav ? "★" : "☆"}</button>
-              )}
-            </div>
-          );
-        })}
-      </div>
+      <input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder={`Buscar en ${seccion.label}…`}
+        className="w-full max-w-sm text-sm rounded-lg px-3 py-2 border outline-none bg-white mb-5" style={{ borderColor: "#dce5e0" }} />
+      {!q && favs.length > 0 && (
+        <div className="mb-6">
+          <h2 className="text-xs font-bold uppercase tracking-wide mb-2" style={{ color: "#b45309" }}>⭐ Mis favoritos</h2>
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">{favs.map((it) => <Tarjeta key={it.key} it={it} />)}</div>
+        </div>
+      )}
+      {subgrupos.length === 0 && <p className="text-sm" style={{ color: COLOR_CLARITY.tenue }}>Ninguna función coincide con esa búsqueda.</p>}
+      {subgrupos.map((g) => (
+        <div key={g.titulo} className="mb-6">
+          <h2 className="text-xs font-bold uppercase tracking-wide mb-2" style={{ color: COLOR_CLARITY.tenue }}>{g.titulo}</h2>
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">{g.items.map((it) => <Tarjeta key={it.key} it={it} />)}</div>
+        </div>
+      ))}
     </div>
   );
 }
