@@ -1,6 +1,7 @@
 import * as api from "../lib/api";
 import { fijarUsuarioPersistencia, useEstadoPersistente } from "../lib/api";
 import React, { useEffect, useState } from "react";
+import { SidebarClarity, BarraSuperiorClarity, PestanasSeccion, PantallaSeccionClarity, construirSecciones, seccionDeClave, useNombreDocente, COLOR_CLARITY } from "./ShellClarity";
 import { supabase } from "../lib/supabaseClient";
 import { InstitucionModal } from "../screens/Institucion";
 import { VistaAdministracion } from "../screens/Administracion";
@@ -60,7 +61,7 @@ import { ModulosAdmin } from "../components/ModulosAdmin";
 import { VistaActividadesProgramadas } from "../screens/ActividadesProgramadas";
 import { VistaEvaluaciones } from "../screens/Evaluaciones";
 import { VistaProyectosForja } from "../screens/TareasCalificables";
-import { CLAVES_SOLO_ADMIN, MENU_PANEL, MENU_PANEL_GRUPOS, SidebarTarjetas, TarjetasMenuInicio, PantallaGrupoMenu } from "./MenuDocente";
+import { CLAVES_SOLO_ADMIN, MENU_PANEL, MENU_PANEL_GRUPOS, TarjetasMenuInicio } from "./MenuDocente";
 import { MarcoSeccion, NOMBRES_HERRAMIENTAS, NavSeccionContext } from "./comunes";
 
 export function Panel({ session }) {
@@ -127,6 +128,12 @@ export function Panel({ session }) {
     .map((g) => ({ ...g, items: g.items.filter((it) => !CLAVES_SOLO_ADMIN.includes(it.key)) }))
     .filter((g) => g.items.length > 0);
 
+  const secciones = construirSecciones(menuPanelVisible);
+  const nombreDocente = useNombreDocente();
+  const seccionActual = String(tab).startsWith("grupo:") ? secciones.find((x) => "grupo:" + x.key === tab) || null : seccionDeClave(secciones, claveActivaMenu);
+  const itemActual = secciones.flatMap((x) => x.items).find((it) => it.key === claveActivaMenu);
+  const rutaActual = String(tab).startsWith("grupo:") ? (seccionActual?.label || "") : tab === "administracion" ? "Administración" : (seccionActual ? `${seccionActual.label} / ${itemActual?.label || ""}` : (itemActual?.label || "Panel principal"));
+
   // Favoritos del docente (se recuerdan en este navegador, también al volver otro día)
   const claveFav = `codice_fav_${session.user.id}`;
   const [favoritos, setFavoritos] = useState(() => { try { const v = JSON.parse(localStorage.getItem(claveFav) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } });
@@ -139,9 +146,9 @@ export function Panel({ session }) {
   // Si la sección recordada ya no existe (o cambiaste de rol), se vuelve a Inicio.
   // El chequeo de administrador espera a saber quién sos: antes de eso "esAdmin"
   // es null y una pantalla de administración recordada se perdería en cada F5.
-  const seccionesValidas = ["inicio", "herramientas", "administracion", ...MENU_PANEL.map((i) => i.key).filter((k) => !k.startsWith("herr_"))];
+  const seccionesValidas = ["inicio", "herramientas", "administracion", "reflexiones", ...MENU_PANEL.map((i) => i.key).filter((k) => !k.startsWith("herr_"))];
   useEffect(() => {
-    if (!seccionesValidas.includes(tab) && !(String(tab).startsWith("grupo:") && menuPanelVisible.some((g) => "grupo:" + g.key === tab))) { setTab("inicio"); return; }
+    if (!seccionesValidas.includes(tab) && !(String(tab).startsWith("grupo:") && secciones.some((g) => "grupo:" + g.key === tab))) { setTab("inicio"); return; }
     if (esAdmin === null) return;
     if (!esAdminEfectivo && CLAVES_SOLO_ADMIN.includes(tab)) { setTab("inicio"); }
   }, [tab, esAdmin, esAdminEfectivo]);
@@ -159,17 +166,19 @@ export function Panel({ session }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: "linear-gradient(180deg, #EEF4FC 0%, #F8FAFE 40%, #FBFBFD 100%)" }}>
-      <SidebarTarjetas activo={claveActivaMenu} onCambiar={irA} email={session.user.email} institucion={institucion}
-        onAdmin={() => irA("administracion")} onInstitucion={() => setInstitucionAbierta(true)}
-        onSalir={() => supabase.auth.signOut()} onBuscarEstudiante={irACalificacionesDesdeBusqueda}
-        esAdmin={esAdmin} esAdminEfectivo={esAdminEfectivo} previsualizandoDocente={previsualizandoDocente} onCambiarPrevisualizacion={setPrevisualizandoDocente}
-        grupos={menuPanelVisible} favoritos={favoritos} onAlternarFavorito={alternarFavorito} menuAbierto={menuMovilAbierto} onCerrarMenu={(abrir) => setMenuMovilAbierto(!!abrir)} menuFijo={menuFijo} onAlternarMenuFijo={() => setMenuFijo((v) => !v)} />
+    <div className="min-h-screen flex flex-col" style={{ background: COLOR_CLARITY.fondo, color: COLOR_CLARITY.tinta }}>
+      <SidebarClarity secciones={secciones} seccionActiva={seccionActual?.key} onSeccion={(sec) => irA(sec.key === "panel" ? "inicio" : "grupo:" + sec.key)}
+        institucion={institucion} nombreDocente={nombreDocente} esAdmin={esAdmin} esAdminEfectivo={esAdminEfectivo}
+        previsualizandoDocente={previsualizandoDocente} onCambiarPrevisualizacion={setPrevisualizandoDocente}
+        onAdmin={() => irA("administracion")} onInstitucion={() => setInstitucionAbierta(true)} onSalir={() => supabase.auth.signOut()}
+        menuAbierto={menuMovilAbierto} onCerrarMenu={(abrir) => setMenuMovilAbierto(!!abrir)} />
 
       {institucionAbierta && <InstitucionModal onClose={() => { setInstitucionAbierta(false); cargarInstitucion(); }} />}
 
-      <NavSeccionContext.Provider value={{ onInicio: () => setTab("inicio") }}>
-      <div className={`flex-1 min-w-0 p-5 md:p-10 ${menuFijo ? "lg:pl-[294px]" : ""}`}>
+      <NavSeccionContext.Provider value={{ onInicio: () => setTab("inicio"), pestanas: <PestanasSeccion seccion={seccionActual} activo={claveActivaMenu} onIrA={irA} /> }}>
+      <div className="flex-1 min-w-0 lg:pl-[248px]">
+      <BarraSuperiorClarity ruta={rutaActual} institucion={institucion} nombreDocente={nombreDocente} onMenu={() => setMenuMovilAbierto(true)} onInicio={() => setTab("inicio")} onBuscarEstudiante={irACalificacionesDesdeBusqueda} />
+      <div className="p-4 md:p-8">
         {tab === "inicio" && (
           <VistaInicio
             onIrA={irA}
@@ -180,14 +189,14 @@ export function Panel({ session }) {
                 {mostrarCatalogo ? "📊 Ver resumen del día" : "🧭 Ver solo el menú"}
               </button>
             }
-            contenidoMedio={mostrarCatalogo ? <TarjetasMenuInicio grupos={menuPanelVisible} onIrA={irA} favoritos={favoritos} /> : null}
+            contenidoMedio={mostrarCatalogo ? <TarjetasMenuInicio grupos={secciones} onIrA={irA} favoritos={favoritos} /> : null}
           />
         )}
         {tab === "reflexiones" && <MarcoSeccion zonaLabel="Mi clase — Reflexiones del Códice" icono="📜"><VistaReflexiones onIrA={irA} /></MarcoSeccion>}
         {tab === "administracion" && <MarcoSeccion zonaLabel="Administración — Docentes y mi cuenta" icono="👑"><VistaAdministracion /></MarcoSeccion>}
         {String(tab).startsWith("grupo:") && (() => {
-          const g = menuPanelVisible.find((x) => "grupo:" + x.key === tab);
-          return g ? <PantallaGrupoMenu grupo={g} onIrA={irA} onVolver={() => setTab("inicio")} favoritos={favoritos} onAlternarFavorito={alternarFavorito} /> : null;
+          const g = secciones.find((x) => "grupo:" + x.key === tab);
+          return g ? <PantallaSeccionClarity seccion={g} onIrA={irA} onVolver={() => setTab("inicio")} favoritos={favoritos} onAlternarFavorito={alternarFavorito} /> : null;
         })()}
         {tab === "entregasrevisar" && <MarcoSeccion zonaLabel="Académico — Entregas por revisar" icono="🎓"><VistaEntregasPorRevisar onIrAGrado={irAGradoDesdeRevisar} /></MarcoSeccion>}
         {tab === "estudiantes" && (
@@ -285,6 +294,7 @@ export function Panel({ session }) {
         {tab === "actividadesprogramadas" && <MarcoSeccion zonaLabel="Planeación — Actividades Programadas" icono="🗺️"><VistaActividadesProgramadas grados={grados} /></MarcoSeccion>}
         {tab === "evaluaciones" && grados.length > 0 && <MarcoSeccion zonaLabel="Académico — Evaluaciones" icono="🎓"><VistaEvaluaciones grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
         {tab === "proyectosforja" && grados.length > 0 && <MarcoSeccion zonaLabel="Académico — La Forja" icono="🎓"><VistaProyectosForja grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
+      </div>
       </div>
       </NavSeccionContext.Provider>
     </div>
