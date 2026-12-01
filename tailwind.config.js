@@ -10,18 +10,20 @@ export default {
       // y "amber" (que ya se usaba para monedas/XP/destacados) pasa a
       // ser la escala del Dorado.
       colors: {
+        // "violet" lee variables CSS: azul institucional por defecto (portales) y
+        // verde Clarity cuando <html> tiene la clase "tema-clarity" (panel docente).
         violet: {
-          50: "#E8EEF8",  // Azul cielo
-          100: "#ccd7eb",
-          200: "#a7b8db",
-          300: "#829aca",
-          400: "#5474b5",
-          500: "#2F55A4", // Azul mariano — color principal (botones, enlaces, pestañas activas)
-          600: "#28478a",
-          700: "#223b74",
-          800: "#1c2f5e",
-          900: "#17264D", // Azul tinta — menú lateral, encabezados, títulos
-          950: "#0f1932",
+          50: "rgb(var(--v50) / <alpha-value>)",
+          100: "rgb(var(--v100) / <alpha-value>)",
+          200: "rgb(var(--v200) / <alpha-value>)",
+          300: "rgb(var(--v300) / <alpha-value>)",
+          400: "rgb(var(--v400) / <alpha-value>)",
+          500: "rgb(var(--v500) / <alpha-value>)",
+          600: "rgb(var(--v600) / <alpha-value>)",
+          700: "rgb(var(--v700) / <alpha-value>)",
+          800: "rgb(var(--v800) / <alpha-value>)",
+          900: "rgb(var(--v900) / <alpha-value>)",
+          950: "rgb(var(--v950) / <alpha-value>)",
         },
         amber: {
           50: "#f9f6ee",
