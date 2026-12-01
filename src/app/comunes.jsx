@@ -98,19 +98,20 @@ export function MarcoSeccion({ zonaLabel, icono, children }) {
   const partes = String(zonaLabel || "").split(" — ");
   const zona = partes.length > 1 ? partes[0] : null;
   const titulo = partes.length > 1 ? partes.slice(1).join(" — ") : partes[0];
-  const color = COLORES_ZONA[zona || titulo] || "#2F55A4";
   return (
-    <div className="max-w-[1500px] mx-auto">
-      <div className="relative rounded-2xl overflow-hidden mb-4 px-4 py-3.5 md:px-5 flex items-center gap-3" style={{ background: `linear-gradient(120deg, ${color}18 0%, #FFFFFF 70%)`, border: `1px solid ${color}33` }}>
-        <span aria-hidden className="absolute left-0 top-0 bottom-0 w-1.5" style={{ background: `linear-gradient(180deg, ${color}, #1B9A59)` }} />
-        <span className="w-11 h-11 rounded-xl flex items-center justify-center text-2xl shrink-0 ml-1" style={{ background: color + "22" }}>{icono}</span>
-        <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-bold uppercase tracking-wide truncate" style={{ color }}>{zona ? `${zona} › ` : ""}{titulo}</div>
-          <h1 className="text-xl md:text-2xl font-extrabold italic leading-tight truncate" style={{ color: "#17264D" }}>{titulo}</h1>
+    <div className="max-w-[1450px] mx-auto">
+      <div className="flex items-start justify-between gap-4 mb-4 flex-wrap">
+        <div className="min-w-0">
+          {zona && <div className="text-[11px] font-semibold uppercase tracking-wide truncate" style={{ color: "#6d7b75" }}>{zona}</div>}
+          <h1 className="text-[22px] md:text-[25px] font-bold tracking-tight leading-tight flex items-center gap-2" style={{ color: "#1d2925" }}>
+            <span className="w-9 h-9 rounded-xl grid place-items-center text-xl shrink-0" style={{ background: "#e8f1ed" }}>{icono}</span>
+            <span className="truncate">{titulo}</span>
+          </h1>
         </div>
-        {nav?.onInicio && <button onClick={nav.onInicio} className="text-xs font-bold px-3 py-1.5 rounded-full bg-white shrink-0" style={{ color, border: `1px solid ${color}55` }}>← Inicio</button>}
+        {nav?.onInicio && <button onClick={nav.onInicio} className="text-sm font-semibold px-3 py-2 rounded-lg border bg-white shrink-0" style={{ borderColor: "#e1e8e4", color: "#1d2925" }}>← Panel principal</button>}
       </div>
-      <div className="rounded-2xl bg-white p-4 md:p-5" style={{ border: "1px solid #DCE6F5", boxShadow: "0 1px 3px rgba(15,25,50,0.05)" }}>
+      {nav?.pestanas}
+      <div className="rounded-2xl bg-white p-4 md:p-5" style={{ border: "1px solid #e1e8e4", boxShadow: "0 8px 24px rgba(24,55,43,.06)" }}>
         {children}
       </div>
     </div>
