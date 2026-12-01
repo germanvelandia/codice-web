@@ -30,7 +30,7 @@ export function Castillito({ x, y, escala = 1, color = "#223b74", opacity = 1 })
 
 export function FondoCastillo() {
   return (
-    <div className="fixed inset-0 -z-10 overflow-hidden" style={{ background: "linear-gradient(180deg, #28478a 0%, #5474b5 35%, #a7b8db 65%, #fef3c7 100%)" }}>
+    <div className="fixed inset-0 -z-10 overflow-hidden" style={{ background: "linear-gradient(180deg, #17483d 0%, #5474b5 35%, #a7b8db 65%, #fef3c7 100%)" }}>
       <svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" className="absolute bottom-0 left-0 w-full h-full opacity-90">
         {/* Sol/luna */}
         <circle cx="670" cy="70" r="38" fill="#FDE68A" opacity="0.9" />
@@ -47,8 +47,8 @@ export function FondoCastillo() {
           <rect x="0" y="60" width="200" height="110" fill="#3730a3" />
           <rect x="-20" y="30" width="45" height="140" fill="#312e81" />
           <rect x="175" y="30" width="45" height="140" fill="#312e81" />
-          <polygon points="2.5,30 2.5,0 25,15" fill="#28478a" />
-          <polygon points="197.5,30 197.5,0 175,15" fill="#28478a" />
+          <polygon points="2.5,30 2.5,0 25,15" fill="#17483d" />
+          <polygon points="197.5,30 197.5,0 175,15" fill="#17483d" />
           <rect x="85" y="100" width="30" height="70" fill="#1e1b4b" rx="15" />
           <rect x="20" y="80" width="20" height="25" fill="#5474b5" opacity="0.8" />
           <rect x="160" y="80" width="20" height="25" fill="#5474b5" opacity="0.8" />
@@ -86,9 +86,9 @@ export const NavSeccionContext = createContext(null);
 
 // Colores por zona — los mismos del catálogo de funciones del Inicio.
 const COLORES_ZONA = {
-  "Académico": "#2F55A4", "Mi clase": "#2F55A4", "Planeación": "#B8892B", "Convivencial": "#0E9F8E", "Gamificación": "#7C3AED",
+  "Académico": "#236858", "Mi clase": "#236858", "Planeación": "#B8892B", "Convivencial": "#0E9F8E", "Gamificación": "#7C3AED",
   "Reconocimientos": "#D97706", "Herramientas": "#E0552E", "En el aula": "#E0552E", "Informes": "#475569", "Comarca de Oakhaven": "#7C3AED",
-  "Estudio": "#2F55A4", "Diversión": "#7C3AED", "Comunidad": "#D97706", "Mi cuenta": "#475569", "Administración": "#475569",
+  "Estudio": "#236858", "Diversión": "#7C3AED", "Comunidad": "#D97706", "Mi cuenta": "#475569", "Administración": "#475569",
 };
 
 // Marco de cada sección (docente y estudiante): encabezado con ícono, ruta "Zona › Sección",
@@ -96,14 +96,14 @@ const COLORES_ZONA = {
 export function MarcoSeccion({ zonaLabel, icono, children }) {
   const nav = useContext(NavSeccionContext);
   const partes = String(zonaLabel || "").split(" — ");
-  const zona = partes.length > 1 ? partes[0] : null;
+  const zona = nav?.zona || (partes.length > 1 ? partes[0] : null);
   const titulo = partes.length > 1 ? partes.slice(1).join(" — ") : partes[0];
   return (
     <div className="max-w-[1450px] mx-auto">
       <div className="flex items-start justify-between gap-4 mb-4 flex-wrap">
         <div className="min-w-0">
           {zona && <div className="text-[11px] font-semibold uppercase tracking-wide truncate" style={{ color: "#6d7b75" }}>{zona}</div>}
-          <h1 className="text-[22px] md:text-[25px] font-bold tracking-tight leading-tight flex items-center gap-2" style={{ color: "#1d2925" }}>
+          <h1 className="text-[22px] md:text-[25px] font-bold tracking-tight leading-tight flex items-center gap-2" style={{ color: "#1d2925", fontFamily: "Figtree, -apple-system, Segoe UI, sans-serif", fontStyle: "normal" }}>
             <span className="w-9 h-9 rounded-xl grid place-items-center text-xl shrink-0" style={{ background: "#e8f1ed" }}>{icono}</span>
             <span className="truncate">{titulo}</span>
           </h1>
