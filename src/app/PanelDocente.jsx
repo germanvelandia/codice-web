@@ -109,6 +109,10 @@ export function Panel({ session }) {
 
   const irA = (key) => {
     if (CLAVES_SOLO_ADMIN.includes(key) && !esAdminEfectivo) return;
+    if (key.startsWith("estudiantes:")) {
+      setTab("estudiantes"); setGrado(key.slice(12)); setReino(null); setModoLista(true);
+      return;
+    }
     if (key.startsWith("herr_")) {
       setTab("herramientas");
       setSubTabHerramientas(key.slice(5));
@@ -185,7 +189,7 @@ export function Panel({ session }) {
             rolEtiqueta={esAdminEfectivo ? "Administrador" : "Docente"}
             soloEncabezado={mostrarCatalogo}
             accionSuperior={
-              <button onClick={() => setMostrarCatalogo(!mostrarCatalogo)} className="text-xs font-bold px-3 py-1.5 rounded-full bg-white hover:bg-blue-50 border transition mb-2" style={{ color: "#17489C", borderColor: "#BFD3F2" }}>
+              <button onClick={() => setMostrarCatalogo(!mostrarCatalogo)} className="text-sm font-semibold px-3.5 py-2 rounded-lg bg-white border transition" style={{ color: "#1d2925", borderColor: "#e1e8e4" }}>
                 {mostrarCatalogo ? "📊 Ver resumen del día" : "🧭 Ver solo el menú"}
               </button>
             }
