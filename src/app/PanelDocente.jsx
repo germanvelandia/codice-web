@@ -6,6 +6,9 @@ import { supabase } from "../lib/supabaseClient";
 import { InstitucionModal } from "../screens/Institucion";
 import { VistaAdministracion } from "../screens/Administracion";
 import { VistaInicio, VistaReflexiones } from "../screens/Inicio";
+import { VistaSeguimientoIndividual } from "../screens/SeguimientoIndividual";
+import { VistaPortafolioDocente } from "../screens/PortafolioDocente";
+import { VistaAsistenteInteligente } from "../screens/AsistenteInteligente";
 import { VistaEstudiantesRiesgo } from "../screens/EstudiantesRiesgo";
 import { VistaAlbumesDocente } from "../screens/AlbumesDocente";
 import { VistaEntregasPorRevisar } from "../screens/EntregasPorRevisar";
@@ -67,11 +70,6 @@ import { MarcoSeccion, NOMBRES_HERRAMIENTAS, NavSeccionContext } from "./comunes
 export function Panel({ session }) {
   // Lo que se recuerda al "Actualizar" es propio de cada docente.
   fijarUsuarioPersistencia(session.user.id);
-  // Paleta verde (Clarity) para todo el panel docente, incluidos los modales.
-  useEffect(() => {
-    document.documentElement.classList.add("tema-clarity");
-    return () => document.documentElement.classList.remove("tema-clarity");
-  }, []);
   const [tab, setTab] = useEstadoPersistente("panel_seccion", "inicio");
   const [menuFijo, setMenuFijo] = useEstadoPersistente("panel_menu_fijo", true);
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
@@ -176,7 +174,7 @@ export function Panel({ session }) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: COLOR_CLARITY.fondo, color: COLOR_CLARITY.tinta }}>
-      <SidebarClarity secciones={secciones} seccionActiva={seccionActual?.key} onSeccion={(sec) => irA(sec.key === "panel" ? "inicio" : "grupo:" + sec.key)}
+      <SidebarClarity secciones={secciones} seccionActiva={seccionActual?.key} onSeccion={(sec) => irA(sec.key === "panel" ? "inicio" : sec.items.length === 1 ? sec.items[0].key : "grupo:" + sec.key)}
         institucion={institucion} nombreDocente={nombreDocente} esAdmin={esAdmin} esAdminEfectivo={esAdminEfectivo}
         previsualizandoDocente={previsualizandoDocente} onCambiarPrevisualizacion={setPrevisualizandoDocente}
         onAdmin={() => irA("administracion")} onInstitucion={() => setInstitucionAbierta(true)} onSalir={() => supabase.auth.signOut()}
@@ -201,6 +199,9 @@ export function Panel({ session }) {
             contenidoMedio={mostrarCatalogo ? <TarjetasMenuInicio grupos={secciones} onIrA={irA} favoritos={favoritos} /> : null}
           />
         )}
+        {tab === "seguimiento" && grados.length > 0 && <MarcoSeccion zonaLabel="Seguimiento individual" icono="🧑‍🏫"><VistaSeguimientoIndividual grados={grados} gradoActivo={gradoActivo} onIrA={irA} /></MarcoSeccion>}
+        {tab === "portafolio" && grados.length > 0 && <MarcoSeccion zonaLabel="Portafolio docente" icono="🗃️"><VistaPortafolioDocente grados={grados} gradoActivo={gradoActivo} onIrA={irA} /></MarcoSeccion>}
+        {tab === "asistente" && <MarcoSeccion zonaLabel="Asistente inteligente" icono="🤖"><VistaAsistenteInteligente onIrA={irA} /></MarcoSeccion>}
         {tab === "reflexiones" && <MarcoSeccion zonaLabel="Mi clase — Reflexiones del Códice" icono="📜"><VistaReflexiones onIrA={irA} /></MarcoSeccion>}
         {tab === "administracion" && <MarcoSeccion zonaLabel="Administración — Docentes y mi cuenta" icono="👑"><VistaAdministracion /></MarcoSeccion>}
         {String(tab).startsWith("grupo:") && (() => {
