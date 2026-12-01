@@ -11,44 +11,44 @@ export const MENU_CODICE_GRUPOS = [
   {
     key: "estudio", label: "Estudio", icono: "🎓", items: [
       { key: "codice", label: "Códice", icono: "📖" },
-      { key: "notas", label: "Notas", icono: "📝" },
-      { key: "evaluaciones", label: "Evaluaciones", icono: "📝" },
       { key: "misiones", label: "Misiones", icono: "⚔️" },
       { key: "forja", label: "Forja", icono: "🔨" },
+      { key: "proyectos", label: "Proyectos", icono: "📜" },
       { key: "guias", label: "Guías", icono: "📘" },
       { key: "modulos", label: "Módulos", icono: "🧭" },
       { key: "biblioteca", label: "Biblioteca", icono: "📚" },
-      { key: "proyectos", label: "Proyectos", icono: "📜" },
-      { key: "historial", label: "Historial", icono: "🗂️" },
-    ],
-  },
-  {
-    key: "comunidad", label: "Comunidad", icono: "🏆", items: [
-      { key: "ranking", label: "Ranking", icono: "📊" },
-      { key: "salonhonor", label: "Salón de Honor", icono: "🏆" },
-      { key: "recompensas", label: "Recompensas", icono: "🎁" },
-      { key: "album", label: "Álbum", icono: "🎴" },
-      { key: "comarca", label: "Mi Comarca", icono: "🏛️" },
+      { key: "evaluaciones", label: "Evaluaciones", icono: "📝" },
+      { key: "notas", label: "Notas", icono: "📝" },
     ],
   },
   {
     key: "diversion", label: "Diversión", icono: "🎡", items: [
+      { key: "mundo", label: "Mundo", icono: "🌍" },
+      { key: "mundo3d", label: "Códice Craft", icono: "🧊" },
+      { key: "detectives", label: "Detectives del Códice", icono: "🕵️" },
       { key: "preguntados", label: "Preguntados", icono: "🎡" },
       { key: "quizvivo", label: "Quiz en vivo", icono: "⚡" },
       { key: "personaje", label: "Personaje", icono: "🎨" },
       { key: "salaavatares", label: "Sala de avatares", icono: "🎭" },
-      { key: "mundo", label: "Mundo", icono: "🌍" },
-      { key: "mundo3d", label: "Códice Craft", icono: "🧊" },
-      { key: "detectives", label: "Detectives del Códice", icono: "🕵️" },
+    ],
+  },
+  {
+    key: "comunidad", label: "Comunidad", icono: "🏆", items: [
+      { key: "comarca", label: "Mi Comarca", icono: "🏛️" },
+      { key: "ranking", label: "Ranking", icono: "📊" },
       { key: "tablero", label: "Tablero Mundial", icono: "🧭" },
+      { key: "salonhonor", label: "Salón de Honor", icono: "🏆" },
+      { key: "recompensas", label: "Recompensas", icono: "🎁" },
+      { key: "album", label: "Álbum", icono: "🎴" },
     ],
   },
   {
     key: "cuenta", label: "Mi cuenta", icono: "👤", items: [
-      { key: "coevaluacion", label: "Autoevaluación", icono: "🪞" },
-      { key: "misdiplomas", label: "Mis diplomas", icono: "🎖️" },
-      { key: "encuesta", label: "Encuesta", icono: "📝" },
       { key: "perfil", label: "Perfil", icono: "👤" },
+      { key: "historial", label: "Historial", icono: "🗂️" },
+      { key: "misdiplomas", label: "Mis diplomas", icono: "🎖️" },
+      { key: "coevaluacion", label: "Autoevaluación", icono: "🪞" },
+      { key: "encuesta", label: "Encuesta", icono: "📝" },
     ],
   },
 ];
@@ -78,7 +78,7 @@ export function SidebarTarjetasEstudiante({ activo, onCambiar, monedas, gradoId,
   const elegir = (key) => { onCambiar(key); onCerrarMenu?.(); };
 
   const contenido = (
-    <div className="h-full flex flex-col" style={{ background: "linear-gradient(180deg, #0B3F94 0%, #082B69 55%, #061E4D 100%)" }}>
+    <div className="h-full flex flex-col" style={{ background: "linear-gradient(180deg, #1b5547 0%, #143d34 55%, #0e2d26 100%)" }}>
       <div className="p-3 pb-2">
         <div className="flex items-center justify-between gap-2 mb-2">
           <button onClick={() => elegir("inicio")} className="flex items-center gap-2">
@@ -107,7 +107,7 @@ export function SidebarTarjetasEstudiante({ activo, onCambiar, monedas, gradoId,
       </div>
 
       <div className="flex-1 overflow-y-auto px-3 pb-3">
-        <TarjetaMenuLateral icono="🏠" label="Inicio" activo={activo === "inicio"} onClick={() => elegir("inicio")} fondo="#E8EEF8" />
+        <TarjetaMenuLateral icono="🏠" label="Inicio" activo={activo === "inicio"} onClick={() => elegir("inicio")} fondo="#e8f1ed" />
 
         {MENU_CODICE_GRUPOS.filter((g) => g.key !== "inicio_grupo").map((grupo) => (
           <div key={grupo.key} className="mt-3">
@@ -129,7 +129,7 @@ export function SidebarTarjetasEstudiante({ activo, onCambiar, monedas, gradoId,
     <>
       <div className="hidden md:block w-[210px] shrink-0 sticky top-0 h-screen">{contenido}</div>
 
-      <div className="md:hidden w-full sticky top-0 z-30 flex items-center justify-between px-4 py-2.5" style={{ background: "#0B3F94" }}>
+      <div className="md:hidden w-full sticky top-0 z-30 flex items-center justify-between px-4 py-2.5" style={{ background: "#1b5547" }}>
         <button onClick={() => elegir("inicio")} className="flex items-center gap-2">
           <span className="text-lg">🧭</span>
           <span className="text-white text-sm font-bold tracking-[0.12em]">CÓDICE</span>
