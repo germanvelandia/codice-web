@@ -4,6 +4,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Paleta de "violet": azul institucional (portales) y verde Clarity (panel docente) */
+:root {
+  --v50: 232 238 248; --v100: 204 215 235; --v200: 167 184 219; --v300: 130 154 202; --v400: 84 116 181;
+  --v500: 47 85 164; --v600: 40 71 138; --v700: 34 59 116; --v800: 28 47 94; --v900: 23 38 77; --v950: 15 25 50;
+}
+html.tema-clarity {
+  --v50: 232 241 237; --v100: 208 227 219; --v200: 168 204 189; --v300: 120 172 152; --v400: 59 138 115;
+  --v500: 35 104 88; --v600: 23 72 61; --v700: 20 61 52; --v800: 17 49 42; --v900: 29 41 37; --v950: 14 30 26;
+}
+/* Panel docente estilo Clarity: títulos en la misma tipografía sans */
+html.tema-clarity h1, html.tema-clarity h2, html.tema-clarity h3 { font-family: 'Figtree', -apple-system, "Segoe UI", sans-serif; font-style: normal; }
+
 html, body, #root {
   height: 100%;
 }
