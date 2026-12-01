@@ -188,6 +188,7 @@ export function TarjetaMenuLateral({ icono, label, activo, onClick, fondo, color
 
 // Menú en tarjetas para la página de Inicio: cada grupo con sus secciones.
 export const COLORES_GRUPO = {
+  panel: "#17483d", cursos: "#236858", estudiantes: "#2f7d68", calificaciones: "#17483d", planificacion: "#3b8a73", reportes: "#4b6b60",
   miclase: "#2F55A4", convivencial: "#0E9F8E", planeacion: "#B8892B", evaluar: "#0EA5E9",
   gamificacion: "#7C3AED", reconocimientos: "#D97706", herramientas_grupo: "#E0552E", informes: "#475569",
 };
