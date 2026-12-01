@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import * as api from "../lib/api";
+import { supabase } from "../lib/supabaseClient";
 import { FotoLightbox } from "./Estudiantes";
 import { TextoEnriquecido, textoPlano } from "../components/RichText";
 
@@ -538,7 +539,7 @@ function PanelAccionesPrioritarias({ items }) {
   const Vacio = ({ t }) => <div className="text-xs text-slate-400 px-3 py-4 text-center">{t}</div>;
   return (
     <div className="mb-5">
-      <div className="inline-flex items-center gap-2 rounded-t-2xl px-5 py-2.5 text-white" style={{ background: "linear-gradient(90deg,#17489C,#0F2F6B)" }}>
+      <div className="inline-flex items-center gap-2 rounded-t-2xl px-5 py-2.5 text-white" style={{ background: "linear-gradient(90deg,#236858,#17483d)" }}>
         <span className="text-xl" style={{ color: "#FFD23F" }}>★</span>
         <span className="font-extrabold text-lg">Tienes <span style={{ color: "#FFD23F" }}>{total}</span> {total === 1 ? "acción prioritaria" : "acciones prioritarias"}</span>
       </div>
@@ -566,6 +567,7 @@ function PanelAccionesPrioritarias({ items }) {
 
 export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMedio, rolEtiqueta = "Docente" }) {
   const [stats, setStats] = useState(null);
+  const [cursos, setCursos] = useState([]);
   const [resumen, setResumen] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [nombreDocente, setNombreDocente] = useState("");
@@ -574,6 +576,14 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
   const [observacionAbiertaId, setObservacionAbiertaId] = useState(null);
   const [bitacoraAbierta, setBitacoraAbierta] = useState(null); // { gradoId, materiaId, materiaNombre, fecha }
   const [observacionTemp, setObservacionTemp] = useState("");
+
+  useEffect(() => {
+    // Conteo por curso con consultas exactas (no se corta si hay más de 1000 estudiantes).
+    api.fetchGrados().then(async (gs) => {
+      const pares = await Promise.all(gs.map((g) => supabase.from("estudiantes").select("id", { count: "exact", head: true }).eq("grado_id", g.id).eq("activo", true).then(({ count }) => ({ ...g, cantidadEstudiantes: count || 0 }))));
+      setCursos(pares);
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     Promise.all([api.fetchStatsDocente(), api.fetchResumenDocente(), api.fetchMiPerfil(), api.fetchResumenEntregasPorRevisar().catch(() => null)]).then(([s, r0, perfil, rev]) => {
@@ -628,6 +638,11 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
     return { level: stats.nivel, pctNivel: pct };
   })();
 
+  const hora = hoy.getHours();
+  const saludo = hora < 12 ? "Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches";
+  const totalEstudiantes = cursos.reduce((a, c) => a + (c.cantidadEstudiantes || 0), 0);
+  const totalPorRevisar = (resumen.entregasPendientes || 0) + (resumen.tareasSinCalificar || 0) + (resumen.codiceSinRevisar || 0);
+
   // Pendientes reales del docente (los mismos datos que ya calcula la plataforma).
   const irSeguro = (k) => () => onIrA && onIrA(k);
   const accionesPrioritarias = [
@@ -640,19 +655,61 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
 
   return (
     <div>
-      {/* Encabezado del panel */}
-      <div className="relative rounded-3xl overflow-hidden mb-4" style={{ background: "linear-gradient(120deg, #EAF2FF 0%, #F8FBFF 55%, #FFFFFF 100%)", border: "1px solid #DCE6F5" }}>
-        <div aria-hidden className="absolute right-0 top-0 h-full w-[38%] hidden sm:block pointer-events-none" style={{
-          background: "radial-gradient(120% 140% at 100% 0%, #FFD23F 0 18%, transparent 18.5%), radial-gradient(130% 150% at 100% 100%, #1B9A59 0 34%, transparent 34.5%), radial-gradient(150% 170% at 100% 100%, #17489C 0 46%, transparent 46.5%)", opacity: 0.9 }} />
-        <div className="relative p-5 md:p-6">
-          {accionSuperior}
-          <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl md:text-3xl font-extrabold italic" style={{ color: "#17264D" }}>{rolEtiqueta === "Administrador" ? "Panel de administración" : "Panel docente"}</h1>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full" style={{ background: "#E9E4FF", color: "#4C2FB8", border: "1px solid #D3C9FF" }}>🛡️ {rolEtiqueta}</span>
-          </div>
-          <div className="mt-1 text-lg md:text-xl" style={{ fontFamily: "'Brush Script MT','Segoe Script','Lucida Handwriting',cursive", color: "#17489C" }}>Aprender · Convivir · Construir Futuro</div>
-          <div className="mt-2 text-sm text-slate-600">¡Bienvenido de vuelta{nombreDocente ? `, ${nombreDocente}` : ""}! <span className="text-slate-400">· {fechaLegible}</span></div>
+      {/* Encabezado del panel (estilo Clarity) */}
+      <div className="flex items-start justify-between gap-4 flex-wrap mb-5">
+        <div className="min-w-0">
+          <h1 className="text-[25px] font-bold tracking-tight" style={{ color: "#1d2925" }}>
+            {saludo}{nombreDocente ? `, ${nombreDocente.split(" ")[0]}` : ""}
+          </h1>
+          <p className="text-sm" style={{ color: "#6d7b75" }}>
+            {rolEtiqueta === "Administrador" ? "Panel de administración" : "Tu espacio de organización académica y pedagógica"} · {fechaLegible.charAt(0).toUpperCase() + fechaLegible.slice(1)}
+          </p>
         </div>
+        <div className="flex gap-2 flex-wrap items-center">
+          {accionSuperior}
+          <button onClick={irSeguro("planeaciones")} className="text-sm font-semibold px-3.5 py-2 rounded-lg text-white" style={{ background: "#17483d" }}>＋ Nueva planeación</button>
+        </div>
+      </div>
+
+      {/* Tarjetas de estadísticas */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+        {[
+          { icono: "▤", label: "Cursos configurados", valor: cursos.length, nota: "Grados activos", onClick: irSeguro("grupo:cursos") },
+          { icono: "♙", label: "Estudiantes registrados", valor: totalEstudiantes, nota: "En todos los cursos", onClick: irSeguro("estudiantes") },
+          { icono: "✓", label: "Por revisar", valor: totalPorRevisar, nota: "Entregas, proyectos y reflexiones", onClick: irSeguro("entregasrevisar") },
+          { icono: "▣", label: "Clases de hoy", valor: (resumen.clasesHoy || []).length, nota: `${resumen.clasesPendientes || 0} planeadas por dictar`, onClick: irSeguro("planeaciones") },
+        ].map((t) => (
+          <button key={t.label} onClick={t.onClick} className="text-left bg-white rounded-2xl p-4 hover:shadow-md transition min-w-0" style={{ border: "1px solid #e1e8e4", boxShadow: "0 8px 24px rgba(24,55,43,.06)" }}>
+            <span className="float-right w-9 h-9 rounded-xl grid place-items-center text-lg" style={{ background: "#e8f1ed", color: "#17483d" }}>{t.icono}</span>
+            <div className="text-xs" style={{ color: "#6d7b75" }}>{t.label}</div>
+            <div className="text-[27px] font-bold tracking-tight mt-1.5 leading-none" style={{ color: "#1d2925" }}>{t.valor}</div>
+            <div className="text-[11px] mt-1" style={{ color: "#6d7b75" }}>{t.nota}</div>
+          </button>
+        ))}
+      </div>
+
+      {/* Mis cursos */}
+      <div className="bg-white rounded-2xl p-4 mb-5" style={{ border: "1px solid #e1e8e4", boxShadow: "0 8px 24px rgba(24,55,43,.06)" }}>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-[15px] font-bold" style={{ color: "#1d2925" }}>Mis cursos</h2>
+          <button onClick={irSeguro("estudiantes")} className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border" style={{ borderColor: "#e1e8e4" }}>Ver todos</button>
+        </div>
+        {cursos.length === 0 ? <p className="text-xs" style={{ color: "#6d7b75" }}>Aún no hay cursos. Créalos en Estudiantes.</p> : (
+          <div className="grid gap-3 grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+            {cursos.slice(0, 12).map((c) => (
+              <div key={c.id} className="rounded-xl p-3.5 bg-white" style={{ border: "1px solid #e1e8e4" }}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-lg font-bold" style={{ color: "#1d2925" }}>{c.id}</span>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: "#e8f1ed", color: "#17483d" }}>{c.cantidadEstudiantes} est.</span>
+                </div>
+                <div className="flex justify-between items-center mt-3 pt-2 text-[11px]" style={{ borderTop: "1px solid #e1e8e4", color: "#6d7b75" }}>
+                  <span>Grado {c.id}</span>
+                  <button onClick={irSeguro("estudiantes:" + c.id)} className="font-semibold" style={{ color: "#236858" }}>Abrir curso →</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Acciones prioritarias */}
