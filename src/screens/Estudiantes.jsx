@@ -2451,11 +2451,12 @@ const PALETA_ACCIONES = [
 function TarjetaAccion({ Icono, color, label, destacada, onClick }) {
   return (
     <button onClick={onClick}
-      className={`flex items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-left hover:shadow-sm transition-all ${destacada ? "border-violet-300 bg-violet-50" : "border-slate-200 bg-white hover:border-slate-300"}`}>
-      <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style={{ background: color.fondo }}>
-        <Icono size={16} strokeWidth={2} color={color.icono} />
+      className="flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left hover:shadow-sm transition-all"
+      style={destacada ? { borderColor: "#17483d", background: "#e8f1ed" } : { borderColor: "#e1e8e4", background: "#fff" }}>
+      <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: "#e8f1ed" }}>
+        <Icono size={16} strokeWidth={2} color="#17483d" />
       </div>
-      <span className="text-xs font-bold text-slate-800 leading-tight">{label}</span>
+      <span className="text-xs font-semibold leading-tight" style={{ color: "#1d2925" }}>{label}</span>
     </button>
   );
 }
@@ -2484,6 +2485,8 @@ export function VistaEstudiantes({ gradoId, grados, reinoFiltro, onVolver, onVer
   const [seleccionados, setSeleccionados] = useState([]);
   const [eliminandoVarios, setEliminandoVarios] = useState(false);
   const [confirmacionTexto, setConfirmacionTexto] = useState("");
+  const [vista, setVista] = useState(() => { try { return localStorage.getItem("codice_vista_estudiantes") === "tarjetas" ? "tarjetas" : "tabla"; } catch { return "tabla"; } });
+  const cambiarVista = (v) => { setVista(v); try { localStorage.setItem("codice_vista_estudiantes", v); } catch { /* sin almacenamiento */ } };
 
   const cargar = async () => {
     setCargando(true);
@@ -2575,15 +2578,20 @@ export function VistaEstudiantes({ gradoId, grados, reinoFiltro, onVolver, onVer
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-        <button onClick={onVolver} className="text-sm text-violet-500">← Grados</button>
-        {onVerGrupos && <button onClick={onVerGrupos} className="text-sm text-violet-500">👪 Ver por grupos/reinos</button>}
+      <div className="flex items-start justify-between gap-3 mb-4 flex-wrap">
+        <div className="min-w-0">
+          <h2 className="text-[22px] font-bold tracking-tight" style={{ color: "#1d2925" }}>
+            {reinoFiltro ? reinoFiltro : `Grado ${gradoId}`}
+          </h2>
+          <p className="text-sm" style={{ color: "#6d7b75" }}>{visibles.length} estudiante{visibles.length === 1 ? "" : "s"}{reinoFiltro ? ` · Grado ${gradoId}` : " · todos los grupos"}</p>
+        </div>
+        <div className="flex gap-2 flex-wrap">
+          <button onClick={onVolver} className="text-sm font-semibold px-3 py-2 rounded-lg border bg-white" style={{ borderColor: "#e1e8e4" }}>← Cursos</button>
+          {onVerGrupos && <button onClick={onVerGrupos} className="text-sm font-semibold px-3 py-2 rounded-lg border bg-white" style={{ borderColor: "#e1e8e4" }}>👪 Ver por grupos/reinos</button>}
+        </div>
       </div>
-      <h2 className="text-xl font-bold text-slate-800 mb-4">
-        {reinoFiltro ? reinoFiltro : `Grado ${gradoId} — todos los estudiantes`}
-      </h2>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 mb-4">
+      <div className="bg-white rounded-2xl p-3 mb-4" style={{ border: "1px solid #e1e8e4", boxShadow: "0 8px 24px rgba(24,55,43,.06)" }}>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mb-2">
           <TarjetaAccion Icono={Plus} color={PALETA_ACCIONES[0]} label="Agregar Estudiante" destacada={agregarAbierto} onClick={() => setAgregarAbierto((v) => !v)} />
           <TarjetaAccion Icono={Shield} color={PALETA_ACCIONES[1]} label="Ver códigos de acceso" onClick={() => setCodigosAbierto(true)} />
@@ -2606,7 +2614,7 @@ export function VistaEstudiantes({ gradoId, grados, reinoFiltro, onVolver, onVer
           <select value={nuevoReino} onChange={(e) => setNuevoReino(e.target.value)} className="text-sm rounded-lg px-2 py-2 border border-slate-200 outline-none">
             {reinos.map((r) => <option key={r} value={r}>{r}</option>)}
           </select>
-          <button onClick={agregar} className="text-sm font-semibold px-4 py-2 rounded-lg bg-violet-500 text-white">Agregar</button>
+          <button onClick={agregar} className="text-sm font-semibold px-4 py-2 rounded-lg text-white" style={{ background: "#17483d" }}>Agregar</button>
         </div>
         )}
       </div>
@@ -2647,8 +2655,16 @@ export function VistaEstudiantes({ gradoId, grados, reinoFiltro, onVolver, onVer
         <ObservadorPorGradoModal gradoId={gradoId} onClose={() => setObservadoresGradoAbierto(false)} />
       )}
 
-      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar estudiante…"
-        className="w-full max-w-sm text-sm rounded-full px-4 py-2 border border-slate-200 outline-none mb-4" />
+      <div className="flex items-center gap-3 flex-wrap mb-4">
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar por nombre…"
+          className="flex-1 min-w-[200px] max-w-md text-sm rounded-lg px-3 py-2 border outline-none bg-white" style={{ borderColor: "#dce5e0" }} />
+        <div className="flex rounded-lg overflow-hidden border" style={{ borderColor: "#e1e8e4" }}>
+          {[["tabla", "▤ Tabla"], ["tarjetas", "🎴 Tarjetas"]].map(([k, t]) => (
+            <button key={k} onClick={() => cambiarVista(k)} className="text-xs font-semibold px-3 py-2"
+              style={vista === k ? { background: "#17483d", color: "#fff" } : { background: "#fff", color: "#1d2925" }}>{t}</button>
+          ))}
+        </div>
+      </div>
 
       {modoSeleccion && (
         <div className="bg-rose-50 border border-rose-200 rounded-2xl p-3 mb-4">
@@ -2683,6 +2699,41 @@ export function VistaEstudiantes({ gradoId, grados, reinoFiltro, onVolver, onVer
               <span className="text-xs font-semibold text-slate-700 truncate">{s.nombre}</span>
             </label>
           ))}
+        </div>
+      ) : vista === "tabla" ? (
+        <div className="overflow-auto rounded-xl border bg-white" style={{ borderColor: "#e1e8e4" }}>
+          <table className="w-full text-xs" style={{ minWidth: 650, borderCollapse: "collapse" }}>
+            <thead>
+              <tr style={{ background: "#f7faf8", color: "#607069" }}>
+                {["Estudiante", "Reino / grupo", "Código de acceso", "XP", "Vida", "Monedas", ""].map((h) => <th key={h} className="text-left font-semibold px-3 py-2.5 whitespace-nowrap">{h}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {visibles.map((s) => {
+                const pr = (Array.isArray(s.progreso) ? s.progreso[0] : s.progreso) || {};
+                return (
+                  <tr key={s.id} style={{ borderTop: "1px solid #e1e8e4" }}>
+                    <td className="px-3 py-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {s.foto_url ? <img src={s.foto_url} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
+                          : <span className="w-8 h-8 rounded-full grid place-items-center text-[11px] font-bold shrink-0" style={{ background: "#e8f1ed", color: "#17483d" }}>{initials(s.nombre)}</span>}
+                        <strong className="truncate" style={{ color: "#1d2925" }}>{s.nombre}</strong>
+                      </div>
+                    </td>
+                    <td className="px-3 py-2.5" style={{ color: "#6d7b75" }}>{s.reino_actual || s.reino_original || "Sin grupo"}</td>
+                    <td className="px-3 py-2.5 font-mono">{s.codigo_acceso || "—"}</td>
+                    <td className="px-3 py-2.5">{pr.xp ?? 0}</td>
+                    <td className="px-3 py-2.5">{pr.vida ?? 100}</td>
+                    <td className="px-3 py-2.5">{pr.monedas ?? 0}</td>
+                    <td className="px-3 py-2.5 whitespace-nowrap text-right">
+                      <button onClick={() => cambiarVista("tarjetas")} className="text-[11px] font-semibold px-2 py-1 rounded-lg border mr-1" style={{ borderColor: "#e1e8e4" }} title="Abre las tarjetas con todas las acciones del estudiante">Abrir tarjeta</button>
+                      <button onClick={() => quitar(s.id)} className="text-[11px] font-semibold px-2 py-1 rounded-lg border text-rose-600" style={{ borderColor: "#e1e8e4" }}>Quitar</button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -3111,6 +3162,8 @@ export function VistaGrados({ onElegirGrado }) {
   const [editandoColorDe, setEditandoColorDe] = useState(null);
   const [importarAbierto, setImportarAbierto] = useState(false);
   const [papeleraAbierta, setPapeleraAbierta] = useState(false);
+  const [busquedaCurso, setBusquedaCurso] = useState("");
+  const [conteos, setConteos] = useState({});
 
   const cargar = async () => {
     setCargando(true);
@@ -3118,6 +3171,10 @@ export function VistaGrados({ onElegirGrado }) {
     const data = await api.fetchGrados(true);
     setGrados(data);
     setCargando(false);
+    // Cantidad de estudiantes activos por curso (no frena la pantalla si falla).
+    Promise.all(data.map((g) => supabase.from("estudiantes").select("id", { count: "exact", head: true }).eq("grado_id", g.id).eq("activo", true).then(({ count }) => [g.id, count || 0])))
+      .then((pares) => setConteos(Object.fromEntries(pares)))
+      .catch(() => {});
   };
   useEffect(() => { cargar(); }, []);
 
@@ -3166,47 +3223,50 @@ export function VistaGrados({ onElegirGrado }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-        <h2 className="text-xl font-bold text-slate-800">Grados</h2>
-        <div className="flex gap-2">
-          <input value={nuevoGrado} onChange={(e) => setNuevoGrado(e.target.value)} placeholder="Nuevo grado (ej: 1004)"
-            className="text-sm rounded-lg px-3 py-2 border border-slate-200 outline-none w-40" />
-          <button onClick={crear} className="text-sm font-semibold px-4 py-2 rounded-lg bg-violet-500 text-white">Crear</button>
-          <button onClick={() => setImportarAbierto(true)} className="text-sm font-semibold px-4 py-2 rounded-lg border border-slate-200 text-slate-600">🗂️ Importar directorio</button>
-          <button onClick={() => setPapeleraAbierta(true)} className="text-sm font-semibold px-4 py-2 rounded-lg border border-slate-200 text-slate-600">🗑️ Papelera</button>
+      <div className="flex items-start justify-between mb-4 flex-wrap gap-3">
+        <div>
+          <h2 className="text-[22px] font-bold tracking-tight" style={{ color: "#1d2925" }}>Cursos y grupos</h2>
+          <p className="text-sm" style={{ color: "#6d7b75" }}>Administra los grados y entra a sus estudiantes.</p>
+        </div>
+        <div className="flex gap-2 flex-wrap">
+          <input value={nuevoGrado} onChange={(e) => setNuevoGrado(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") crear(); }} placeholder="Nuevo grado (ej: 1004)"
+            className="text-sm rounded-lg px-3 py-2 border outline-none w-44 bg-white" style={{ borderColor: "#dce5e0" }} />
+          <button onClick={crear} className="text-sm font-semibold px-4 py-2 rounded-lg text-white" style={{ background: "#17483d" }}>＋ Agregar curso</button>
+          <button onClick={() => setImportarAbierto(true)} className="text-sm font-semibold px-3 py-2 rounded-lg border bg-white" style={{ borderColor: "#e1e8e4" }}>🗂️ Importar directorio</button>
+          <button onClick={() => setPapeleraAbierta(true)} className="text-sm font-semibold px-3 py-2 rounded-lg border bg-white" style={{ borderColor: "#e1e8e4" }}>🗑️ Papelera</button>
         </div>
       </div>
-      <p className="text-xs text-slate-400 mb-3">El color de cada grado se usa automáticamente en el calendario de Horario y en otros lugares de la app. Tocá el círculo de color para cambiarlo. Los cursos ocultos (atenuados) no aparecen en los selectores del resto de la app, pero siguen existiendo con todos sus datos — tocá "👁️ Mostrar" para recuperarlos.</p>
+      <div className="flex items-center gap-2 flex-wrap mb-3">
+        <input value={busquedaCurso} onChange={(e) => setBusquedaCurso(e.target.value)} placeholder="Buscar curso…"
+          className="flex-1 min-w-[200px] max-w-sm text-sm rounded-lg px-3 py-2 border outline-none bg-white" style={{ borderColor: "#dce5e0" }} />
+        <span className="text-xs" style={{ color: "#6d7b75" }}>El color de cada curso se usa en el calendario y en otras pantallas. Toca el círculo para cambiarlo; los cursos atenuados están ocultos.</span>
+      </div>
       {cargando ? (
         <div className="text-sm text-slate-400">Cargando…</div>
       ) : (
-        <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
-          {grados.map((g) => {
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
+          {grados.filter((g) => String(g.id).toLowerCase().includes(busquedaCurso.trim().toLowerCase())).map((g) => {
             const color = colorGrado(g.id, grados);
-            const fondo = pastelDeColor(color);
             return (
-              <div key={g.id} className={`bg-white rounded-2xl border border-slate-200 relative ${g.oculto ? "opacity-50" : ""}`}>
-                <button onClick={(e) => { e.stopPropagation(); setEditandoColorDe(editandoColorDe === g.id ? null : g.id); }}
-                  className="absolute top-2 right-2 w-3.5 h-3.5 rounded-full border border-white shadow z-10" style={{ background: color }} title="Cambiar color" />
-                <button onClick={(e) => { e.stopPropagation(); eliminar(g.id); }}
-                  className="absolute top-2 left-2 text-xs text-slate-300 hover:text-rose-500 z-10" title="Eliminar este curso">🗑</button>
-                <button onClick={() => onElegirGrado(g.id)} className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-slate-50 rounded-2xl">
-                  <div className="w-11 h-11 rounded-full flex items-center justify-center shrink-0" style={{ background: fondo }}>
-                    <GraduationCap size={20} strokeWidth={2} color={color} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-sm font-bold text-slate-800 leading-tight">Grado</div>
-                    <div className="text-sm font-bold text-slate-800 leading-tight truncate">{g.id}{g.oculto ? " · oculto" : ""}</div>
-                  </div>
-                </button>
-                <div className="px-4 pb-3 -mt-1">
-                  <button onClick={(e) => { e.stopPropagation(); toggleOculto(g); }}
-                    className="text-[11px] font-semibold px-2 py-1 rounded-full border border-slate-200 text-slate-500 hover:border-violet-300 hover:text-violet-600">
-                    {g.oculto ? "👁️ Mostrar" : "🙈 Ocultar"}
-                  </button>
+              <div key={g.id} className={`relative bg-white rounded-xl p-4 ${g.oculto ? "opacity-50" : ""}`} style={{ border: "1px solid #e1e8e4", boxShadow: "0 8px 24px rgba(24,55,43,.06)" }}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-lg font-bold" style={{ color: "#1d2925" }}>{g.id}{g.oculto ? " · oculto" : ""}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: "#e8f1ed", color: "#17483d" }}>{conteos[g.id] ?? "…"} estudiantes</span>
+                    <button onClick={(e) => { e.stopPropagation(); setEditandoColorDe(editandoColorDe === g.id ? null : g.id); }}
+                      className="w-4 h-4 rounded-full border border-white shadow" style={{ background: color }} title="Cambiar color" />
+                  </span>
+                </div>
+                <p className="text-xs my-2" style={{ color: "#6d7b75" }}>Grado {g.id}</p>
+                <div className="flex items-center justify-between pt-2.5 text-[11px]" style={{ borderTop: "1px solid #e1e8e4", color: "#6d7b75" }}>
+                  <span className="flex items-center gap-1.5">
+                    <button onClick={() => toggleOculto(g)} className="font-semibold px-2 py-1 rounded-lg border" style={{ borderColor: "#e1e8e4" }}>{g.oculto ? "👁️ Mostrar" : "🙈 Ocultar"}</button>
+                    <button onClick={() => eliminar(g.id)} className="px-2 py-1 rounded-lg border hover:text-rose-600" style={{ borderColor: "#e1e8e4" }} title="Eliminar este curso">🗑</button>
+                  </span>
+                  <button onClick={() => onElegirGrado(g.id)} className="text-xs font-semibold" style={{ color: "#236858" }}>Abrir curso →</button>
                 </div>
                 {editandoColorDe === g.id && (
-                  <div className="absolute z-20 top-8 right-2 bg-white rounded-xl shadow-lg border border-slate-200 p-2 grid grid-cols-4 gap-1.5" onClick={(e) => e.stopPropagation()}>
+                  <div className="absolute z-20 top-10 right-3 bg-white rounded-xl shadow-lg border border-slate-200 p-2 grid grid-cols-4 gap-1.5" onClick={(e) => e.stopPropagation()}>
                     {REINO_COLORS.map((c) => (
                       <button key={c} onClick={() => elegirColor(g.id, c)} className="w-6 h-6 rounded-full border border-slate-200" style={{ background: c }} />
                     ))}
@@ -3215,6 +3275,7 @@ export function VistaGrados({ onElegirGrado }) {
               </div>
             );
           })}
+          {grados.length === 0 && <div className="empty text-sm text-slate-400">No hay cursos todavía.</div>}
         </div>
       )}
       {importarAbierto && <ImportarDirectorioInstitucionalModal onClose={() => setImportarAbierto(false)} />}
