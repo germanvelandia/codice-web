@@ -182,7 +182,7 @@ export function Panel({ session }) {
 
       {institucionAbierta && <InstitucionModal onClose={() => { setInstitucionAbierta(false); cargarInstitucion(); }} />}
 
-      <NavSeccionContext.Provider value={{ onInicio: () => setTab("inicio"), pestanas: <PestanasSeccion seccion={seccionActual} activo={claveActivaMenu} onIrA={irA} /> }}>
+      <NavSeccionContext.Provider value={{ onInicio: () => setTab("inicio"), zona: seccionActual?.label, pestanas: <PestanasSeccion seccion={seccionActual} activo={claveActivaMenu} onIrA={irA} /> }}>
       <div className="flex-1 min-w-0 lg:pl-[248px]">
       <BarraSuperiorClarity ruta={rutaActual} institucion={institucion} nombreDocente={nombreDocente} onMenu={() => setMenuMovilAbierto(true)} onInicio={() => setTab("inicio")} onBuscarEstudiante={irACalificacionesDesdeBusqueda} />
       <div className="p-4 md:p-8">
