@@ -17,48 +17,58 @@ export const COLOR_CLARITY = {
 // Las claves que no existan para el usuario (p. ej. las de administrador para un
 // docente) se omiten solas. Ninguna función se elimina: solo cambia dónde vive.
 export const SECCIONES_CLARITY = [
-  { key: "panel", label: "Panel principal", icono: "▦", emoji: "🏠",
+  { key: "panel", label: "Panel de control", icono: "▦", emoji: "🏠",
     grupos: [
       { titulo: "Hoy", claves: ["inicio", "entregasrevisar", "reflexiones"] },
       { titulo: "Comunicar", claves: ["herr_anuncios"] },
     ] },
-  { key: "cursos", label: "Cursos", icono: "▤", emoji: "🏫",
+  { key: "planificador", label: "Planificador pedagógico", icono: "▣", emoji: "🗺️",
     grupos: [
-      { titulo: "Mi curso", claves: ["direccioncurso", "asistencia"] },
-      { titulo: "Grupos y turnos", claves: ["herr_grupos", "herr_sorteoorden", "herr_selectorestudiante"] },
-      { titulo: "Para el aula", claves: ["herr_ruleta", "herr_dado", "herr_bingo", "herr_marcador", "herr_semaforo", "herr_cronometro", "herr_temporizador"] },
-    ] },
-  { key: "estudiantes", label: "Estudiantes", icono: "♙", emoji: "🧑‍🎓",
-    grupos: [
-      { titulo: "Lista y fichas", claves: ["estudiantes", "corregirnombres"] },
-      { titulo: "Seguimiento", claves: ["riesgo", "anotaciones", "bajasvida"] },
-      { titulo: "Inclusión", claves: ["inclusion"] },
-    ] },
-  { key: "calificaciones", label: "Calificaciones", icono: "✓", emoji: "📖",
-    grupos: [
-      { titulo: "Notas", claves: ["calificaciones", "recuperaciones", "imprimir"] },
-      { titulo: "Evaluar", claves: ["evaluaciones", "proyectosforja", "coevaluacion"] },
-      { titulo: "Banco de preguntas y exámenes", claves: ["herr_bancopreguntas", "herr_formasexamen", "herr_consignas"] },
-      { titulo: "Preguntados y quiz", claves: ["herr_trivia", "herr_quizvivo", "herr_revisiontrivia"] },
-      { titulo: "Notas desde el juego", claves: ["mundonota", "vidanota"] },
-    ] },
-  { key: "planificacion", label: "Planificación", icono: "▣", emoji: "🗺️",
-    grupos: [
-      { titulo: "Planear mis clases", claves: ["planeaciones", "tablerosemanal", "rubricas"] },
-      { titulo: "Material de estudio", claves: ["guiasestudio", "modulosestudio", "biblioteca"] },
+      { titulo: "Planear", claves: ["planeaciones", "tablerosemanal", "rubricas"] },
       { titulo: "Agenda", claves: ["horario", "gcal", "actividadesprogramadas"] },
     ] },
-  { key: "reportes", label: "Reportes y datos", icono: "▥", emoji: "📊",
+  { key: "academica", label: "Gestión académica y calificaciones", icono: "✓", emoji: "📖",
     grupos: [
-      { titulo: "Informes", claves: ["reportes", "herr_informe", "herr_encuestas"] },
+      { titulo: "Estudiantes por curso", claves: ["estudiantes", "corregirnombres"] },
+      { titulo: "Notas", claves: ["calificaciones", "recuperaciones"] },
+      { titulo: "Evaluar", claves: ["evaluaciones", "coevaluacion", "herr_bancopreguntas", "herr_formasexamen", "herr_consignas"] },
+      { titulo: "Notas desde el juego", claves: ["mundonota", "vidanota"] },
+    ] },
+  { key: "seguimiento", label: "Seguimiento individual", icono: "♙", emoji: "🧑‍🏫",
+    grupos: [
+      { titulo: "Por estudiante", claves: ["seguimiento"] },
+      { titulo: "Alertas y apoyos", claves: ["riesgo", "inclusion", "bajasvida"] },
+    ] },
+  { key: "convivencia", label: "Asistencia y convivencia", icono: "☑", emoji: "🤝",
+    grupos: [
+      { titulo: "Asistencia", claves: ["asistencia", "direccioncurso"] },
+      { titulo: "Convivencia", claves: ["anotaciones", "puntosconducta"] },
+    ] },
+  { key: "recursos", label: "Banco de recursos y evidencias", icono: "▤", emoji: "📚",
+    grupos: [
+      { titulo: "Material pedagógico", claves: ["biblioteca", "guiasestudio", "modulosestudio"] },
+    ] },
+  { key: "reportes", label: "Informes y reportes", icono: "▥", emoji: "📊",
+    grupos: [
+      { titulo: "Informes", claves: ["reportes", "imprimir", "herr_informe", "herr_encuestas"] },
       { titulo: "Rankings", claves: ["herr_rankingganancias", "herr_rankdiplomas", "tablero"] },
     ] },
-  { key: "gamificacion", label: "Gamificación", icono: "✦", emoji: "🎮",
+  { key: "portafolio", label: "Portafolio docente", icono: "▨", emoji: "🗃️",
     grupos: [
-      { titulo: "Mundo y clase", claves: ["comarca", "detectives", "puntosconducta", "herr_accionesmasivas"] },
-      { titulo: "Retos", claves: ["herr_gamext", "herr_obras"] },
-      { titulo: "Monedas y premios", claves: ["herr_banco", "herr_ruletamonedas", "herr_recompensas"] },
-      { titulo: "Reconocimientos", claves: ["herr_logros", "herr_salonhonor", "herr_diplomas", "herr_album", "albumes", "herr_avatares"] },
+      { titulo: "Mis evidencias", claves: ["portafolio"] },
+    ] },
+  { key: "gamificacion", label: "Proyectos y gamificación", icono: "✦", emoji: "🎮",
+    grupos: [
+      { titulo: "Proyectos", claves: ["proyectosforja"] },
+      { titulo: "Mundo y retos", claves: ["comarca", "detectives", "herr_gamext", "herr_obras", "herr_accionesmasivas"] },
+      { titulo: "Puntos, insignias y recompensas", claves: ["herr_banco", "herr_ruletamonedas", "herr_recompensas", "herr_logros", "herr_salonhonor", "herr_diplomas"] },
+      { titulo: "Avatares y colecciones", claves: ["herr_avatares", "herr_album", "albumes"] },
+      { titulo: "Juegos de clase", claves: ["herr_trivia", "herr_quizvivo", "herr_revisiontrivia"] },
+      { titulo: "Para el aula", claves: ["herr_grupos", "herr_sorteoorden", "herr_selectorestudiante", "herr_ruleta", "herr_dado", "herr_bingo", "herr_marcador", "herr_semaforo", "herr_cronometro", "herr_temporizador"] },
+    ] },
+  { key: "asistente", label: "Asistente inteligente", icono: "✧", emoji: "🤖",
+    grupos: [
+      { titulo: "Ayudas con IA", claves: ["asistente"] },
     ] },
   { key: "administracion", label: "Administración", icono: "⚙", emoji: "🛡️", soloAdmin: true,
     grupos: [
@@ -68,6 +78,7 @@ export const SECCIONES_CLARITY = [
 
 // Una línea que explica para qué sirve cada función (se ve en las tarjetas y se puede buscar).
 export const DESCRIPCIONES = {
+  seguimiento: "Abre el observador, los compromisos y las actas de un estudiante.", portafolio: "Tus evidencias: planeaciones, actas, encuestas e informes.", asistente: "Dónde están las ayudas con IA para planear y crear material.",
   inicio: "Resumen del día: clases, pendientes y cursos.", entregasrevisar: "Todo lo que los estudiantes entregaron y falta revisar.",
   reflexiones: "Reflexiones del Códice escritas por los estudiantes.", herr_anuncios: "Publica avisos que ven los estudiantes.",
   direccioncurso: "Datos y notas de tu dirección de curso.", asistencia: "Registra quién asistió a cada clase.",
