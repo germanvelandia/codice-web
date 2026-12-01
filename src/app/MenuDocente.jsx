@@ -46,6 +46,7 @@ export const MENU_PANEL_GRUPOS = [
   },
   {
     key: "convivencial", label: "Convivencia e inclusión", icono: "🤝", items: [
+      { key: "seguimiento", label: "Seguimiento individual", icono: "🧑‍🏫" },
       { key: "riesgo", label: "Estudiantes en riesgo", icono: "🚨" },
       { key: "anotaciones", label: "Anotaciones", icono: "🗒️" },
       { key: "inclusion", label: "Inclusión", icono: "🧩" },
@@ -102,6 +103,8 @@ export const MENU_PANEL_GRUPOS = [
   {
     key: "informes", label: "Informes y ajustes", icono: "📊", items: [
       { key: "reportes", label: "Reportes", icono: "📊" },
+      { key: "portafolio", label: "Portafolio docente", icono: "🗃️" },
+      { key: "asistente", label: "Asistente inteligente", icono: "🤖" },
       { key: "herr_informe", label: "Informe de impacto", icono: "📊" },
       { key: "herr_encuestas", label: "Encuesta de satisfacción", icono: "📝" },
       { key: "corregirnombres", label: "Corregir Nombres", icono: "🪪" },
@@ -166,13 +169,13 @@ export function BuscadorEstudiantesGlobal({ onSeleccionar }) {
 // verticalmente contra el fondo oscuro del menú.
 export function TarjetaMenuLateral({ icono, label, activo, onClick, fondo, color, sub, esFavorito, onAlternarFavorito }) {
   return (
-    <div className={`group relative w-full flex items-center rounded-xl mb-1 transition-all ${activo ? "shadow-md" : "hover:bg-white/10"}`} style={activo ? { background: "#1F7AF0" } : undefined}>
+    <div className={`group relative w-full flex items-center rounded-xl mb-1 transition-all ${activo ? "shadow-md" : "hover:bg-white/10"}`} style={activo ? { background: "#236858" } : undefined}>
       <button onClick={onClick} className="flex-1 min-w-0 flex items-center gap-2.5 px-2.5 py-2 text-left">
         <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-sm" style={{ background: activo ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.10)" }}>
           {icono}
         </div>
         <span className="min-w-0">
-          <span className={`block text-sm font-bold leading-tight ${activo ? "text-white" : "text-[#E8EEF8]"}`}>{label}</span>
+          <span className={`block text-sm font-bold leading-tight ${activo ? "text-white" : "text-[#e8f1ed]"}`}>{label}</span>
           {sub && <span className={`block text-[10px] ${activo ? "text-white/70" : "text-white/40"}`}>{sub}</span>}
         </span>
       </button>
@@ -189,7 +192,7 @@ export function TarjetaMenuLateral({ icono, label, activo, onClick, fondo, color
 // Menú en tarjetas para la página de Inicio: cada grupo con sus secciones.
 export const COLORES_GRUPO = {
   panel: "#17483d", cursos: "#236858", estudiantes: "#2f7d68", calificaciones: "#17483d", planificacion: "#3b8a73", reportes: "#4b6b60",
-  miclase: "#2F55A4", convivencial: "#0E9F8E", planeacion: "#B8892B", evaluar: "#0EA5E9",
+  miclase: "#236858", convivencial: "#0E9F8E", planeacion: "#B8892B", evaluar: "#0EA5E9",
   gamificacion: "#7C3AED", reconocimientos: "#D97706", herramientas_grupo: "#E0552E", informes: "#475569",
 };
 
@@ -219,11 +222,11 @@ export function TarjetasMenuInicio({ grupos, onIrA, favoritos = [] }) {
   return (
     <div className="mb-4">
       <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
-        <div className="flex items-center gap-2 font-extrabold italic text-xl" style={{ color: "#17264D" }}>
-          <span className="grid grid-cols-2 gap-0.5 w-6 h-6">{["#2F55A4", "#1B9A59", "#F5A524", "#2F55A4"].map((c, i) => <span key={i} className="rounded-sm" style={{ background: c }} />)}</span>
+        <div className="flex items-center gap-2 font-extrabold italic text-xl" style={{ color: "#1d2925" }}>
+          <span className="grid grid-cols-2 gap-0.5 w-6 h-6">{["#236858", "#1B9A59", "#F5A524", "#236858"].map((c, i) => <span key={i} className="rounded-sm" style={{ background: c }} />)}</span>
           Catálogo de funciones
         </div>
-        <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2 w-full sm:w-96" style={{ border: "1px solid #CFDAEE" }}>
+        <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2 w-full sm:w-96" style={{ border: "1px solid #dce5e0" }}>
           <span className="text-slate-400">🔍</span>
           <input ref={refBuscar} value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Busca una función…" className="flex-1 min-w-0 text-sm outline-none bg-transparent" />
           <span className="hidden sm:inline text-[11px] font-bold text-slate-500 bg-slate-100 rounded-md px-1.5 py-0.5">{esMac ? "⌘ K" : "Ctrl K"}</span>
@@ -233,7 +236,7 @@ export function TarjetasMenuInicio({ grupos, onIrA, favoritos = [] }) {
         coincidencias.length === 0 ? <p className="text-sm text-slate-400">No hay funciones con ese nombre.</p> : (
           <div className="space-y-3">
             {coincidencias.map((g) => {
-              const color = COLORES_GRUPO[g.key] || "#2F55A4";
+              const color = COLORES_GRUPO[g.key] || "#236858";
               return (
                 <div key={g.key} className="rounded-2xl p-3" style={{ background: color + "12", border: `1px solid ${color}22` }}>
                   <div className="text-sm font-extrabold mb-2" style={{ color }}>{g.icono} {g.label}</div>
@@ -256,13 +259,13 @@ export function TarjetasMenuInicio({ grupos, onIrA, favoritos = [] }) {
           {/* Solo un ícono y el nombre de cada grupo; al hacer clic se abre su menú de funciones */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
             {todos.map((g) => {
-              const color = COLORES_GRUPO[g.key] || "#2F55A4";
+              const color = COLORES_GRUPO[g.key] || "#236858";
               return (
                 <button key={g.key} onClick={() => onIrA("grupo:" + g.key)} title={`${g.items.length} ${g.items.length === 1 ? "función" : "funciones"}`}
                   className="group flex flex-col items-center justify-center gap-3 rounded-3xl bg-white px-4 py-7 hover:-translate-y-1 hover:shadow-xl transition-all"
                   style={{ border: `1px solid ${color}33`, boxShadow: "0 2px 6px rgba(15,25,50,0.05)" }}>
                   <span className="w-20 h-20 rounded-3xl flex items-center justify-center text-5xl group-hover:scale-105 transition-transform" style={{ background: `linear-gradient(135deg, ${color}26, ${color}0D)` }}>{g.icono}</span>
-                  <span className="text-base font-extrabold text-center leading-tight" style={{ color: "#17264D" }}>{g.label}</span>
+                  <span className="text-base font-extrabold text-center leading-tight" style={{ color: "#1d2925" }}>{g.label}</span>
                   <span className="h-1 w-10 rounded-full" style={{ background: color }} />
                 </button>
               );
@@ -276,7 +279,7 @@ export function TarjetasMenuInicio({ grupos, onIrA, favoritos = [] }) {
 
 // Pantalla propia de una tarjeta: se abre al tocar el grupo en el Inicio y muestra sus opciones.
 export function PantallaGrupoMenu({ grupo, onIrA, onVolver, favoritos = [], onAlternarFavorito }) {
-  const color = COLORES_GRUPO[grupo.key] || "#2F55A4";
+  const color = COLORES_GRUPO[grupo.key] || "#236858";
   return (
     <div className="max-w-[1500px] mx-auto">
       <div className="relative rounded-2xl overflow-hidden mb-4 px-4 py-3.5 md:px-5 flex items-center gap-3" style={{ background: `linear-gradient(120deg, ${color}18 0%, #FFFFFF 70%)`, border: `1px solid ${color}33` }}>
@@ -284,7 +287,7 @@ export function PantallaGrupoMenu({ grupo, onIrA, onVolver, favoritos = [], onAl
         <span className="w-11 h-11 rounded-xl flex items-center justify-center text-2xl shrink-0 ml-1" style={{ background: color + "22" }}>{grupo.icono}</span>
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-bold uppercase tracking-wide" style={{ color }}>Catálogo de funciones › {grupo.items.length} {grupo.items.length === 1 ? "función" : "funciones"}</div>
-          <h1 className="text-xl md:text-2xl font-extrabold italic leading-tight" style={{ color: "#17264D" }}>{grupo.label}</h1>
+          <h1 className="text-xl md:text-2xl font-extrabold italic leading-tight" style={{ color: "#1d2925" }}>{grupo.label}</h1>
         </div>
         <button onClick={onVolver} className="text-xs font-bold px-3 py-1.5 rounded-full bg-white shrink-0" style={{ color, border: `1px solid ${color}55` }}>← Inicio</button>
       </div>
@@ -351,7 +354,7 @@ export function SidebarTarjetas({ activo, onCambiar, email, institucion, onAdmin
   const elegir = (key) => { onCambiar(key); onCerrarMenu?.(); };
 
   const contenido = (
-    <div className="relative h-full flex flex-col" style={{ background: "linear-gradient(180deg, #0B3F94 0%, #082B69 55%, #061E4D 100%)" }}>
+    <div className="relative h-full flex flex-col" style={{ background: "linear-gradient(180deg, #1b5547 0%, #143d34 55%, #0e2d26 100%)" }}>
       {onAlternarMenuFijo && <button onClick={onAlternarMenuFijo} title="Ocultar el menú fijo" className="hidden lg:flex absolute top-2 right-2 z-10 w-6 h-6 items-center justify-center rounded-full text-white/60 hover:text-white hover:bg-white/10 text-sm">«</button>}
       <div className="p-3 pb-2">
         <button onClick={() => elegir("inicio")} className="flex items-center gap-2.5 mb-2 px-1 text-left w-full">
@@ -367,7 +370,7 @@ export function SidebarTarjetas({ activo, onCambiar, email, institucion, onAdmin
         </button>
 
         <div className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 mb-2" style={{ background: "rgba(255,255,255,0.08)" }}>
-          <div className="relative shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-lg bg-white/90">👤<span className="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2" style={{ background: "#3DDC84", borderColor: "#0B3F94" }} /></div>
+          <div className="relative shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-lg bg-white/90">👤<span className="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2" style={{ background: "#3DDC84", borderColor: "#1b5547" }} /></div>
           <div className="min-w-0">
             <div className="text-white text-sm font-extrabold truncate">{nombreDocente || (esAdminEfectivo ? "Administrador" : "Docente")}</div>
             <div className="text-[11px] text-white/60 flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full" style={{ background: "#3DDC84" }} />En línea</div>
@@ -378,7 +381,7 @@ export function SidebarTarjetas({ activo, onCambiar, email, institucion, onAdmin
       </div>
 
       <div className="flex-1 overflow-y-auto px-3 pb-3">
-        <TarjetaMenuLateral icono="🏠" label="Inicio" activo={activo === "inicio"} onClick={() => elegir("inicio")} fondo="#E8EEF8" />
+        <TarjetaMenuLateral icono="🏠" label="Inicio" activo={activo === "inicio"} onClick={() => elegir("inicio")} fondo="#e8f1ed" />
         <TarjetaMenuLateral icono="📝" label="Entregas por revisar" activo={activo === "entregasrevisar"} onClick={() => elegir("entregasrevisar")} />
 
         <input value={buscarMenu} onChange={(e) => setBuscarMenu(e.target.value)} placeholder="🔎 Buscar opción…"
@@ -459,7 +462,7 @@ export function SidebarTarjetas({ activo, onCambiar, email, institucion, onAdmin
       {menuFijo && <aside className="hidden lg:block fixed left-0 top-0 bottom-0 w-[270px] z-30 shadow-xl">{contenido}</aside>}
 
       {/* Barra superior con hamburguesa + cajón deslizante (móvil, o escritorio con el menú fijo oculto) */}
-      <div className={`w-full sticky top-0 z-30 flex items-center justify-between gap-3 px-4 py-2.5 ${menuFijo ? "lg:hidden" : ""}`} style={{ background: "#0B3F94" }}>
+      <div className={`w-full sticky top-0 z-30 flex items-center justify-between gap-3 px-4 py-2.5 ${menuFijo ? "lg:hidden" : ""}`} style={{ background: "#1b5547" }}>
         <div className="flex items-center gap-3 min-w-0">
           <button onClick={() => ((typeof window !== "undefined" && window.innerWidth >= 1024 && onAlternarMenuFijo) ? onAlternarMenuFijo() : onCerrarMenu?.(true))} className="text-white text-xl shrink-0" title="Menú">☰</button>
           <button onClick={() => elegir("inicio")} className="flex items-center gap-2 shrink-0">
@@ -467,13 +470,13 @@ export function SidebarTarjetas({ activo, onCambiar, email, institucion, onAdmin
             <span className="text-white text-sm font-bold tracking-[0.12em]">CÓDICE</span>
           </button>
           {activo !== "inicio" && (
-            <span className="text-[#E8EEF8] text-xs font-semibold truncate pl-3 border-l border-white/20">
+            <span className="text-[#e8f1ed] text-xs font-semibold truncate pl-3 border-l border-white/20">
               {(grupos.flatMap((g) => g.items).find((it) => it.key === activo) || {}).icono} {(grupos.flatMap((g) => g.items).find((it) => it.key === activo) || {}).label}
             </span>
           )}
         </div>
         {activo !== "inicio" && (
-          <button onClick={() => elegir("inicio")} className="text-[11px] font-bold px-3 py-1.5 rounded-full shrink-0" style={{ background: "#E8EEF8", color: "#17264D" }}>🏠 Inicio</button>
+          <button onClick={() => elegir("inicio")} className="text-[11px] font-bold px-3 py-1.5 rounded-full shrink-0" style={{ background: "#e8f1ed", color: "#1d2925" }}>🏠 Inicio</button>
         )}
       </div>
       {menuAbierto && (
