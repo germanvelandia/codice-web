@@ -67,6 +67,11 @@ import { MarcoSeccion, NOMBRES_HERRAMIENTAS, NavSeccionContext } from "./comunes
 export function Panel({ session }) {
   // Lo que se recuerda al "Actualizar" es propio de cada docente.
   fijarUsuarioPersistencia(session.user.id);
+  // Paleta verde (Clarity) para todo el panel docente, incluidos los modales.
+  useEffect(() => {
+    document.documentElement.classList.add("tema-clarity");
+    return () => document.documentElement.classList.remove("tema-clarity");
+  }, []);
   const [tab, setTab] = useEstadoPersistente("panel_seccion", "inicio");
   const [menuFijo, setMenuFijo] = useEstadoPersistente("panel_menu_fijo", true);
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
