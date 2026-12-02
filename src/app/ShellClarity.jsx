@@ -51,6 +51,7 @@ export const SECCIONES_CLARITY = [
   { key: "recursos", label: "Banco de recursos y evidencias", icono: "▤", emoji: "📚",
     grupos: [
       { titulo: "Material pedagógico", claves: ["biblioteca", "guiasestudio", "modulosestudio"] },
+      { titulo: "Evidencias", claves: ["evidencias"] },
     ] },
   { key: "reportes", label: "Informes y reportes", icono: "▥", emoji: "📊",
     grupos: [
@@ -95,7 +96,7 @@ export const DESCRIPCIONES = {
   herr_trivia: "Juego Preguntados para repasar.", herr_quizvivo: "Quiz en vivo con respuestas en tiempo real.", herr_revisiontrivia: "Revisa respuestas sospechosas de Preguntados.",
   mundonota: "Convierte el avance en el Mundo en una nota.", vidanota: "Convierte la vida del juego en nota de comportamiento.",
   planeaciones: "Unidades y clases planeadas por grado.", tablerosemanal: "Tu semana de clases en un tablero.", rubricas: "Rúbricas para evaluar con criterios.",
-  guiasestudio: "Guías de estudio para los estudiantes.", modulosestudio: "Módulos de estudio paso a paso.", biblioteca: "Archivos y recursos para compartir.",
+  guiasestudio: "Guías de estudio para los estudiantes.", modulosestudio: "Módulos de estudio paso a paso.", biblioteca: "Archivos y recursos para compartir.", evidencias: "Fotos, documentos y enlaces de tu trabajo por curso, materia y periodo.",
   horario: "Horario semanal y fin del año escolar.", gcal: "Sincroniza con Google Calendar.", actividadesprogramadas: "Actividades que se activan solas en una fecha.",
   reportes: "Exporta notas y accesos a Excel.", herr_informe: "Informe del impacto de CÓDICE en tu clase.", herr_encuestas: "Encuesta de satisfacción de los estudiantes.",
   herr_rankingganancias: "Quién ganó más XP y oro.", herr_rankdiplomas: "Ranking que alimenta los diplomas.", tablero: "Tablero mundial entre cursos.",
