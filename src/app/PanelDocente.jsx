@@ -8,7 +8,6 @@ import { VistaAdministracion } from "../screens/Administracion";
 import { VistaInicio, VistaReflexiones } from "../screens/Inicio";
 import { VistaSeguimientoIndividual } from "../screens/SeguimientoIndividual";
 import { VistaPortafolioDocente } from "../screens/PortafolioDocente";
-import { VistaAsistenteInteligente } from "../screens/AsistenteInteligente";
 import { VistaEstudiantesRiesgo } from "../screens/EstudiantesRiesgo";
 import { VistaAlbumesDocente } from "../screens/AlbumesDocente";
 import { VistaEntregasPorRevisar } from "../screens/EntregasPorRevisar";
@@ -201,7 +200,6 @@ export function Panel({ session }) {
         )}
         {tab === "seguimiento" && grados.length > 0 && <MarcoSeccion zonaLabel="Seguimiento individual" icono="🧑‍🏫"><VistaSeguimientoIndividual grados={grados} gradoActivo={gradoActivo} onIrA={irA} /></MarcoSeccion>}
         {tab === "portafolio" && grados.length > 0 && <MarcoSeccion zonaLabel="Portafolio docente" icono="🗃️"><VistaPortafolioDocente grados={grados} gradoActivo={gradoActivo} onIrA={irA} /></MarcoSeccion>}
-        {tab === "asistente" && <MarcoSeccion zonaLabel="Asistente inteligente" icono="🤖"><VistaAsistenteInteligente onIrA={irA} /></MarcoSeccion>}
         {tab === "reflexiones" && <MarcoSeccion zonaLabel="Mi clase — Reflexiones del Códice" icono="📜"><VistaReflexiones onIrA={irA} /></MarcoSeccion>}
         {tab === "administracion" && <MarcoSeccion zonaLabel="Administración — Docentes y mi cuenta" icono="👑"><VistaAdministracion /></MarcoSeccion>}
         {String(tab).startsWith("grupo:") && (() => {
