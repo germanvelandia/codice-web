@@ -104,7 +104,6 @@ export const MENU_PANEL_GRUPOS = [
     key: "informes", label: "Informes y ajustes", icono: "📊", items: [
       { key: "reportes", label: "Reportes", icono: "📊" },
       { key: "portafolio", label: "Portafolio docente", icono: "🗃️" },
-      { key: "asistente", label: "Asistente inteligente", icono: "🤖" },
       { key: "herr_informe", label: "Informe de impacto", icono: "📊" },
       { key: "herr_encuestas", label: "Encuesta de satisfacción", icono: "📝" },
       { key: "corregirnombres", label: "Corregir Nombres", icono: "🪪" },
