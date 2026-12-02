@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import * as api from "../lib/api";
 import { supabase } from "../lib/supabaseClient";
+import { esGrupoMixto } from "../lib/gruposMixtos";
 import { FotoLightbox } from "./Estudiantes";
 import { TextoEnriquecido, textoPlano } from "../components/RichText";
 
@@ -89,7 +90,7 @@ export function CalendarioPlaneaciones({ onAbrirBitacora }) {
         })}
       </div>
       <div className="text-[10px] text-slate-400 mt-2 flex items-center gap-1">
-        <div className="w-1.5 h-1.5 rounded-full bg-violet-300" /> Día con clase planeada — tocá un día para su bitácora{finAnio ? ` · año escolar hasta el ${finAnio}` : ""}
+        <div className="w-1.5 h-1.5 rounded-full bg-violet-300" /> Día con clase planeada — tocá un día para su bitácora{finAnio ? ` · año escolar hasta el ${fechaLarga(finAnio)}` : ""}
       </div>
 
       {selectorDia && (
@@ -471,7 +472,7 @@ export function VistaReflexiones() {
           <div className="text-3xl font-extrabold" style={{ color: "#C92A2F" }}>{entradas.length}</div>
           <div className="text-xs font-bold text-slate-500">Reflexiones sin revisar</div>
         </div>
-        <div className="rounded-2xl p-4" style={{ background: "linear-gradient(135deg,#e8f1ed,#fff)", border: "1px solid #CFDAEE" }}>
+        <div className="rounded-2xl p-4" style={{ background: "linear-gradient(135deg,#e8f1ed,#fff)", border: "1px solid #dce5e0" }}>
           <div className="text-3xl font-extrabold" style={{ color: "#17483d" }}>{cursos.length}</div>
           <div className="text-xs font-bold text-slate-500">Cursos con pendientes</div>
         </div>
@@ -488,7 +489,7 @@ export function VistaReflexiones() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2 mb-4">
-        <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2 flex-1 min-w-[220px]" style={{ border: "1px solid #CFDAEE" }}>
+        <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2 flex-1 min-w-[220px]" style={{ border: "1px solid #dce5e0" }}>
           <span className="text-slate-400">🔍</span>
           <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar por estudiante, título o texto…" className="flex-1 text-sm outline-none bg-transparent" />
         </div>
@@ -528,46 +529,55 @@ function PanelAccionesPrioritarias({ items }) {
   const urgentes = items.filter((i) => i.col === "urgente" && i.n > 0);
   const proceso = items.filter((i) => i.col === "proceso" && i.n > 0);
   const total = urgentes.reduce((t, i) => t + i.n, 0) + proceso.filter((i) => i.label !== "Clases de hoy").reduce((t, i) => t + i.n, 0);
-  const alDia = items.filter((i) => i.n === 0).length;
-  const Fila = ({ it, color }) => (
-    <button onClick={it.onClick} className="w-full flex items-center gap-3 rounded-2xl bg-white/90 px-3 py-2.5 text-left hover:bg-white hover:shadow-sm transition-all" style={{ border: "1px solid #ffffff" }}>
-      <span className="relative text-2xl shrink-0">{it.icono}<span className="absolute -top-2 -right-3 min-w-[20px] h-5 px-1 rounded-full text-[11px] font-extrabold text-white flex items-center justify-center" style={{ background: color }}>{it.n}</span></span>
-      <span className="flex-1 min-w-0 text-sm font-semibold text-slate-700 leading-tight pl-2">{it.label}</span>
-      <span className="text-slate-400">›</span>
-    </button>
+  const caja = { border: "1px solid #e1e8e4", boxShadow: "0 8px 24px rgba(24,55,43,.06)" };
+  // Sin pendientes: una franja pequeña, no tres cajas vacías.
+  if (urgentes.length === 0 && proceso.length === 0) {
+    return (
+      <div className="mb-5 flex items-center gap-3 rounded-2xl bg-white px-4 py-3" style={caja}>
+        <span className="w-8 h-8 rounded-full grid place-items-center text-white text-lg shrink-0" style={{ background: "#236858" }}>✓</span>
+        <div className="min-w-0">
+          <div className="text-sm font-bold" style={{ color: "#1d2925" }}>Estás al día: no tienes acciones prioritarias</div>
+          <div className="text-xs" style={{ color: "#6d7b75" }}>Cuando haya entregas, clases o pendientes por atender, aparecerán aquí.</div>
+        </div>
+      </div>
+    );
+  }
+  const Columna = ({ titulo, color, filas }) => (
+    <div className="rounded-2xl bg-white overflow-hidden" style={{ ...caja, borderTop: `4px solid ${color}` }}>
+      <div className="px-4 pt-3 pb-1 text-xs font-bold uppercase tracking-wide" style={{ color }}>{titulo}</div>
+      <div className="p-3 space-y-2">
+        {filas.map((it) => (
+          <button key={it.label} onClick={it.onClick} className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:shadow-sm transition-all" style={{ border: "1px solid #e1e8e4", background: "#fff" }}>
+            <span className="text-xl shrink-0">{it.icono}</span>
+            <span className="flex-1 min-w-0 text-sm font-semibold leading-tight" style={{ color: "#1d2925" }}>{it.label}</span>
+            <span className="min-w-[24px] h-6 px-1.5 rounded-full text-[12px] font-bold text-white grid place-items-center" style={{ background: color }}>{it.n}</span>
+          </button>
+        ))}
+      </div>
+    </div>
   );
-  const Vacio = ({ t }) => <div className="text-xs text-slate-400 px-3 py-4 text-center">{t}</div>;
   return (
     <div className="mb-5">
-      <div className="inline-flex items-center gap-2 rounded-t-2xl px-5 py-2.5 text-white" style={{ background: "linear-gradient(90deg,#236858,#17483d)" }}>
-        <span className="text-xl" style={{ color: "#FFD23F" }}>★</span>
-        <span className="font-extrabold text-lg">Tienes <span style={{ color: "#FFD23F" }}>{total}</span> {total === 1 ? "acción prioritaria" : "acciones prioritarias"}</span>
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 rounded-b-2xl rounded-tr-2xl p-3 bg-white" style={{ border: "1px solid #DCE6F5" }}>
-        <div className="rounded-2xl overflow-hidden" style={{ background: "#FDECEC" }}>
-          <div className="flex items-center gap-2 px-4 py-2.5 text-white font-extrabold text-sm" style={{ background: "linear-gradient(90deg,#E5484D,#C92A2F)" }}>❗ URGENTE · Requiere acción inmediata</div>
-          <div className="p-3 space-y-2">{urgentes.length ? urgentes.map((i) => <Fila key={i.label} it={i} color="#D92D32" />) : <Vacio t="Nada urgente por ahora 🎉" />}</div>
-        </div>
-        <div className="rounded-2xl overflow-hidden" style={{ background: "#FFF4DD" }}>
-          <div className="flex items-center gap-2 px-4 py-2.5 text-white font-extrabold text-sm" style={{ background: "linear-gradient(90deg,#F5A524,#E08A0B)" }}>▶ EN PROCESO · Seguimiento activo</div>
-          <div className="p-3 space-y-2">{proceso.length ? proceso.map((i) => <Fila key={i.label} it={i} color="#EE9A12" />) : <Vacio t="Sin clases ni pendientes en curso" />}</div>
-        </div>
-        <div className="rounded-2xl overflow-hidden" style={{ background: "#E7F7EC" }}>
-          <div className="flex items-center gap-2 px-4 py-2.5 text-white font-extrabold text-sm" style={{ background: "linear-gradient(90deg,#2FB364,#1B9A59)" }}>✔ COMPLETADO · Al día</div>
-          <div className="p-5 text-center">
-            <div className="mx-auto w-14 h-14 rounded-full flex items-center justify-center text-white text-3xl" style={{ background: "#25A85C" }}>✓</div>
-            <div className="mt-2 font-extrabold text-slate-700">{total === 0 ? "Sin acciones pendientes" : alDia > 0 ? `${alDia} ${alDia === 1 ? "frente" : "frentes"} al día` : "Aún tienes pendientes"}</div>
-            <div className="text-xs text-slate-500">{total === 0 ? "¡Excelente trabajo!" : "Resuélvelos y aparecerán aquí"}</div>
-          </div>
-        </div>
+      <h2 className="text-[15px] font-bold mb-2" style={{ color: "#1d2925" }}>⭐ Tienes {total} {total === 1 ? "acción prioritaria" : "acciones prioritarias"}</h2>
+      <div className={`grid grid-cols-1 gap-3 ${urgentes.length && proceso.length ? "lg:grid-cols-2" : ""}`}>
+        {urgentes.length > 0 && <Columna titulo="Urgente · requiere acción" color="#b42318" filas={urgentes} />}
+        {proceso.length > 0 && <Columna titulo="En proceso · seguimiento" color="#b7791f" filas={proceso} />}
       </div>
     </div>
   );
 }
 
+const MESES_LARGOS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+// "2026-11-25" → "25 de noviembre de 2026"
+export function fechaLarga(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+  return m ? `${parseInt(m[3], 10)} de ${MESES_LARGOS[parseInt(m[2], 10) - 1]} de ${m[1]}` : String(iso || "");
+}
+
 export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMedio, rolEtiqueta = "Docente" }) {
   const [stats, setStats] = useState(null);
   const [cursos, setCursos] = useState([]);
+  const [alertas, setAlertas] = useState({ total: 0, lista: [] });
   const [resumen, setResumen] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [nombreDocente, setNombreDocente] = useState("");
@@ -579,10 +589,19 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
 
   useEffect(() => {
     // Conteo por curso con consultas exactas (no se corta si hay más de 1000 estudiantes).
-    api.fetchGrados().then(async (gs) => {
+    api.fetchGrados().then(async (gs0) => {
+      const gs = gs0.filter((g) => !esGrupoMixto(g.id));
       const pares = await Promise.all(gs.map((g) => supabase.from("estudiantes").select("id", { count: "exact", head: true }).eq("grado_id", g.id).eq("activo", true).then(({ count }) => ({ ...g, cantidadEstudiantes: count || 0 }))));
       setCursos(pares);
     }).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    // Alertas: estudiantes activos con vida baja en el juego (≤ 30), los más bajos primero.
+    supabase.from("progreso").select("vida, estudiantes!inner(id, nombre, grado_id, activo)", { count: "exact" })
+      .lte("vida", 30).eq("estudiantes.activo", true).order("vida", { ascending: true }).limit(6)
+      .then(({ data, count }) => setAlertas({ total: count || (data || []).length, lista: (data || []).filter((r) => r.estudiantes && !esGrupoMixto(r.estudiantes.grado_id)) }))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -688,6 +707,38 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
         ))}
       </div>
 
+      {/* Cierre del año escolar */}
+      {resumen.anioTerminado && (
+        <div className="rounded-2xl p-4 mb-5" style={{ background: "#edf5f0", border: "1px solid #d5e7dc" }}>
+          <h2 className="text-[15px] font-bold" style={{ color: "#17483d" }}>🎓 Cierre del año escolar{resumen.finAnioEscolar ? ` · terminó el ${fechaLarga(resumen.finAnioEscolar)}` : ""}</h2>
+          <p className="text-xs mb-3" style={{ color: "#315b49" }}>Lista para dejar todo en orden antes del año nuevo.</p>
+          <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
+            {[["1. Notas finales", "calificaciones"], ["2. Recuperaciones", "recuperaciones"], ["3. Informes", "reportes"], ["4. Actas y evidencias", "portafolio"], ["5. Respaldo y reinicio", "administracion"]].map(([t, k]) => (
+              <button key={k} onClick={irSeguro(k)} className="text-left text-sm font-semibold rounded-xl px-3 py-2.5 bg-white hover:shadow-sm" style={{ border: "1px solid #d5e7dc", color: "#1d2925" }}>{t} →</button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Alertas académicas */}
+      {alertas.lista.length > 0 && (
+        <div className="bg-white rounded-2xl p-4 mb-5" style={{ border: "1px solid #e1e8e4", boxShadow: "0 8px 24px rgba(24,55,43,.06)" }}>
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="text-[15px] font-bold" style={{ color: "#1d2925" }}>🚨 Alertas: {alertas.total} estudiante{alertas.total === 1 ? "" : "s"} con vida baja</h2>
+            <button onClick={irSeguro("riesgo")} className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border" style={{ borderColor: "#e1e8e4" }}>Ver estudiantes en riesgo</button>
+          </div>
+          <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+            {alertas.lista.map((r) => (
+              <button key={r.estudiantes.id} onClick={irSeguro("seguimiento")} className="flex items-center gap-2 rounded-xl px-3 py-2 text-left hover:shadow-sm" style={{ border: "1px solid #e1e8e4" }}>
+                <span className="text-sm font-semibold truncate flex-1" style={{ color: "#1d2925" }}>{r.estudiantes.nombre}</span>
+                <span className="text-[11px]" style={{ color: "#6d7b75" }}>{r.estudiantes.grado_id}</span>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full text-white" style={{ background: "#b42318" }}>❤ {r.vida}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Mis cursos */}
       <div className="bg-white rounded-2xl p-4 mb-5" style={{ border: "1px solid #e1e8e4", boxShadow: "0 8px 24px rgba(24,55,43,.06)" }}>
         <div className="flex items-center justify-between mb-3">
@@ -724,7 +775,7 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
           <div className="font-bold text-slate-800 mb-3">Clases de hoy ({DIAS_NOMBRE[hoy.getDay()]})</div>
           {resumen.clasesHoy.length === 0 ? (
-            <p className="text-xs text-slate-400">{resumen.anioTerminado ? `🎉 El año escolar terminó${resumen.finAnioEscolar ? ` el ${resumen.finAnioEscolar}` : ""}. Ya no se muestran clases.` : "No tenés clases registradas para hoy en tu Horario."}</p>
+            <p className="text-xs text-slate-400">{resumen.anioTerminado ? `🎉 El año escolar terminó${resumen.finAnioEscolar ? ` el ${fechaLarga(resumen.finAnioEscolar)}` : ""}. Ya no se muestran clases.` : "No tenés clases registradas para hoy en tu Horario."}</p>
           ) : (
             <div className="space-y-1.5">
               {resumen.clasesHoy.map((h) => {
