@@ -64,7 +64,7 @@ export const SECCIONES_CLARITY = [
     ] },
   { key: "gamificacion", label: "Proyectos y gamificación", icono: "✦", emoji: "🎮",
     grupos: [
-      { titulo: "Proyectos", claves: ["proyectosforja"] },
+      { titulo: "Proyectos", claves: ["piex", "proyectosforja"] },
       { titulo: "Mundo y retos", claves: ["comarca", "detectives", "herr_gamext", "herr_obras", "herr_accionesmasivas"] },
       { titulo: "Puntos, insignias y recompensas", claves: ["herr_banco", "herr_ruletamonedas", "herr_recompensas", "herr_logros", "herr_salonhonor", "herr_diplomas"] },
       { titulo: "Avatares y colecciones", claves: ["herr_avatares", "herr_album", "albumes"] },
@@ -91,7 +91,7 @@ export const DESCRIPCIONES = {
   riesgo: "Estudiantes que necesitan atención pronto.", anotaciones: "Anotaciones de convivencia y seguimiento.", bajasvida: "Quién perdió vida en el juego y por qué.",
   inclusion: "Estudiantes con PIAR/DUA y sus ajustes.",
   calificaciones: "Planillas de notas por curso, materia y periodo.", recuperaciones: "Nivelaciones y planes de recuperación.", imprimir: "Imprime planillas e informes.",
-  evaluaciones: "Crea evaluaciones y revisa las entregas.", proyectosforja: "Proyectos y trabajos grandes (La Forja).", coevaluacion: "Auto y coevaluación de los estudiantes.",
+  evaluaciones: "Crea evaluaciones y revisa las entregas.", proyectosforja: "Proyectos y trabajos grandes (La Forja).", piex: "Proyectos con fases, equipos y valoración por criterios.", coevaluacion: "Auto y coevaluación de los estudiantes.",
   herr_bancopreguntas: "Tus preguntas guardadas para reutilizar.", herr_formasexamen: "Genera formas A/B/C/D de un examen.", herr_consignas: "Consignas de escritura del Códice.",
   herr_trivia: "Juego Preguntados para repasar.", herr_quizvivo: "Quiz en vivo con respuestas en tiempo real.", herr_revisiontrivia: "Revisa respuestas sospechosas de Preguntados.",
   mundonota: "Convierte el avance en el Mundo en una nota.", vidanota: "Convierte la vida del juego en nota de comportamiento.",
