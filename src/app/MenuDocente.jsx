@@ -32,6 +32,7 @@ export const MENU_PANEL_GRUPOS = [
       { key: "guiasestudio", label: "Guías de Estudio", icono: "📘" },
       { key: "modulosestudio", label: "Módulos de Estudio", icono: "🧭" },
       { key: "biblioteca", label: "Biblioteca", icono: "📚" },
+      { key: "evidencias", label: "Banco de evidencias", icono: "🗃️" },
     ],
   },
   {
