@@ -18,6 +18,7 @@ export const MENU_PANEL_GRUPOS = [
       { key: "reflexiones", label: "Reflexiones del Códice", icono: "📜" },
       { key: "recuperaciones", label: "Recuperaciones", icono: "♻️" },
       { key: "proyectosforja", label: "La Forja", icono: "🔨" },
+      { key: "piex", label: "Proyectos PIEX", icono: "🚀" },
       { key: "coevaluacion", label: "Auto y coevaluación", icono: "🪞" },
     ],
   },
