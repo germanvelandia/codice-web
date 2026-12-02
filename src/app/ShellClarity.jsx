@@ -1,4 +1,8 @@
 import React, { useEffect, useState } from "react";
+import { LayoutDashboard, CalendarDays, GraduationCap, UserSearch, HeartHandshake, FolderOpen, BarChart3, Briefcase, Gamepad2, Settings } from "lucide-react";
+
+const ICONOS_SECCION = { panel: LayoutDashboard, planificador: CalendarDays, academica: GraduationCap, seguimiento: UserSearch, convivencia: HeartHandshake, recursos: FolderOpen, reportes: BarChart3, portafolio: Briefcase, gamificacion: Gamepad2, administracion: Settings };
+const CORTOS = { academica: "Gestión académica", convivencia: "Asistencia y convivencia", recursos: "Recursos y evidencias", gamificacion: "Proyectos y gamificación" };
 import * as api from "../lib/api";
 import { BuscadorEstudiantesGlobal } from "./MenuDocente";
 
@@ -66,10 +70,6 @@ export const SECCIONES_CLARITY = [
       { titulo: "Juegos de clase", claves: ["herr_trivia", "herr_quizvivo", "herr_revisiontrivia"] },
       { titulo: "Para el aula", claves: ["herr_grupos", "herr_sorteoorden", "herr_selectorestudiante", "herr_ruleta", "herr_dado", "herr_bingo", "herr_marcador", "herr_semaforo", "herr_cronometro", "herr_temporizador"] },
     ] },
-  { key: "asistente", label: "Asistente inteligente", icono: "✧", emoji: "🤖",
-    grupos: [
-      { titulo: "Ayudas con IA", claves: ["asistente"] },
-    ] },
   { key: "administracion", label: "Administración", icono: "⚙", emoji: "🛡️", soloAdmin: true,
     grupos: [
       { titulo: "Reglas del juego", claves: ["niveles", "objetos", "roles"] },
@@ -78,7 +78,7 @@ export const SECCIONES_CLARITY = [
 
 // Una línea que explica para qué sirve cada función (se ve en las tarjetas y se puede buscar).
 export const DESCRIPCIONES = {
-  seguimiento: "Abre el observador, los compromisos y las actas de un estudiante.", portafolio: "Tus evidencias: planeaciones, actas, encuestas e informes.", asistente: "Dónde están las ayudas con IA para planear y crear material.",
+  seguimiento: "Abre el observador, los compromisos y las actas de un estudiante.", portafolio: "Tus evidencias: planeaciones, actas, encuestas e informes.",
   inicio: "Resumen del día: clases, pendientes y cursos.", entregasrevisar: "Todo lo que los estudiantes entregaron y falta revisar.",
   reflexiones: "Reflexiones del Códice escritas por los estudiantes.", herr_anuncios: "Publica avisos que ven los estudiantes.",
   direccioncurso: "Datos y notas de tu dirección de curso.", asistencia: "Registra quién asistió a cada clase.",
@@ -151,8 +151,8 @@ export function SidebarClarity({ secciones, seccionActiva, onSeccion, institucio
               style={{ background: activa ? COLOR_CLARITY.lateralActivo : "transparent", color: activa ? "#fff" : "#d6e4de" }}
               onMouseEnter={(e) => { if (!activa) e.currentTarget.style.background = COLOR_CLARITY.lateralActivo; }}
               onMouseLeave={(e) => { if (!activa) e.currentTarget.style.background = "transparent"; }}>
-              <span className="w-5 text-center text-base">{s.icono}</span>
-              <span className="font-semibold">{s.label}</span>
+              {(() => { const I = ICONOS_SECCION[s.key]; return I ? <I size={18} className="shrink-0" /> : <span className="w-5 text-center">{s.icono}</span>; })()}
+              <span className="font-semibold truncate" title={s.label}>{CORTOS[s.key] || s.label}</span>
               <span className="ml-auto text-[10px] opacity-60">{s.items.length}</span>
             </button>
           );
@@ -197,7 +197,7 @@ export function BarraSuperiorClarity({ ruta, institucion, nombreDocente, onMenu,
       <div className="flex items-center gap-3 min-w-0">
         <button onClick={onMenu} className="lg:hidden text-xl" title="Menú">☰</button>
         <div className="text-xs truncate" style={{ color: COLOR_CLARITY.tenue }}>
-          <button onClick={onInicio} className="hover:underline">Espacio docente</button> / <strong style={{ color: COLOR_CLARITY.tinta }}>{ruta}</strong>
+          <button onClick={onInicio} className="hover:underline">Espacio docente</button> / <strong style={{ color: COLOR_CLARITY.tinta }}>{ruta === "Inicio" ? "Panel de control" : ruta}</strong>
         </div>
       </div>
       <div className="flex items-center gap-3 min-w-0">
