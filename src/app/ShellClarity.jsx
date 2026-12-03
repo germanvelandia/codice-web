@@ -46,7 +46,7 @@ export const SECCIONES_CLARITY = [
     ] },
   { key: "convivencia", label: "Asistencia y convivencia", icono: "☑", emoji: "🤝",
     grupos: [
-      { titulo: "Asistencia", claves: ["asistencia", "direccioncurso"] },
+      { titulo: "Asistencia", claves: ["asistencia", "alertasasistencia", "direccioncurso"] },
       { titulo: "Convivencia", claves: ["anotaciones", "puntosconducta"] },
     ] },
   { key: "recursos", label: "Banco de recursos y evidencias", icono: "▤", emoji: "📚",
@@ -83,7 +83,7 @@ export const DESCRIPCIONES = {
   seguimiento: "Abre el observador, los compromisos y las actas de un estudiante.", portafolio: "Tus evidencias: planeaciones, actas, encuestas e informes.",
   inicio: "Resumen del día: clases, pendientes y cursos.", entregasrevisar: "Todo lo que los estudiantes entregaron y falta revisar.",
   reflexiones: "Reflexiones del Códice escritas por los estudiantes.", herr_anuncios: "Publica avisos que ven los estudiantes.", configanio: "Periodos con fechas y pesos, y reglas de asistencia (límite de fallas).",
-  direccioncurso: "Datos y notas de tu dirección de curso.", asistencia: "Registra quién asistió a cada clase.",
+  direccioncurso: "Datos y notas de tu dirección de curso.", asistencia: "Registra quién asistió a cada clase.", alertasasistencia: "Estudiantes que superan o se acercan al límite de fallas.",
   herr_grupos: "Arma grupos de trabajo al azar o a tu gusto.", herr_sorteoorden: "Sortea el orden de turnos o las parejas.",
   herr_selectorestudiante: "Elige un estudiante al azar para participar.", herr_ruleta: "Ruleta de nombres o premios para la clase.",
   herr_dado: "Lanza un dado en pantalla.", herr_bingo: "Bingo para repasar contenidos.", herr_marcador: "Marcador de puntos por equipos.",
