@@ -12,6 +12,7 @@ export const MENU_PANEL_GRUPOS = [
     key: "miclase", label: "Mi clase", icono: "🎓", items: [
       { key: "estudiantes", label: "Estudiantes", icono: "🏰" },
       { key: "asistencia", label: "Asistencia", icono: "📋" },
+      { key: "alertasasistencia", label: "Alertas de asistencia", icono: "🚨" },
       { key: "calificaciones", label: "Planillas", icono: "📖" },
       { key: "imprimir", label: "Imprimir planillas e informes", icono: "🖨️" },
       { key: "evaluaciones", label: "Evaluaciones", icono: "📝" },
