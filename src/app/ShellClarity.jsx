@@ -25,6 +25,7 @@ export const SECCIONES_CLARITY = [
     grupos: [
       { titulo: "Hoy", claves: ["inicio", "entregasrevisar", "reflexiones"] },
       { titulo: "Comunicar", claves: ["herr_anuncios"] },
+      { titulo: "Configurar", claves: ["configanio"] },
     ] },
   { key: "planificador", label: "Planificador pedagógico", icono: "▣", emoji: "🗺️",
     grupos: [
@@ -81,7 +82,7 @@ export const SECCIONES_CLARITY = [
 export const DESCRIPCIONES = {
   seguimiento: "Abre el observador, los compromisos y las actas de un estudiante.", portafolio: "Tus evidencias: planeaciones, actas, encuestas e informes.",
   inicio: "Resumen del día: clases, pendientes y cursos.", entregasrevisar: "Todo lo que los estudiantes entregaron y falta revisar.",
-  reflexiones: "Reflexiones del Códice escritas por los estudiantes.", herr_anuncios: "Publica avisos que ven los estudiantes.",
+  reflexiones: "Reflexiones del Códice escritas por los estudiantes.", herr_anuncios: "Publica avisos que ven los estudiantes.", configanio: "Periodos con fechas y pesos, y reglas de asistencia (límite de fallas).",
   direccioncurso: "Datos y notas de tu dirección de curso.", asistencia: "Registra quién asistió a cada clase.",
   herr_grupos: "Arma grupos de trabajo al azar o a tu gusto.", herr_sorteoorden: "Sortea el orden de turnos o las parejas.",
   herr_selectorestudiante: "Elige un estudiante al azar para participar.", herr_ruleta: "Ruleta de nombres o premios para la clase.",
