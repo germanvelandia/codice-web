@@ -51,6 +51,7 @@ import { VistaTableroSemanal } from "../screens/TableroSemanal";
 import { VistaRubricas } from "../screens/Rubricas";
 import { VistaBiblioteca } from "../screens/Biblioteca";
 import { VistaProyectosPiex } from "../screens/ProyectosPiex";
+import { VistaConfiguracionAnio } from "../screens/ConfiguracionAnio";
 import { VistaBancoEvidencias } from "../screens/BancoEvidencias";
 import { VistaComarcaOakhaven } from "../screens/ComarcaOakhaven";
 import { VistaAnotaciones } from "../screens/Anotaciones";
@@ -287,6 +288,7 @@ export function Panel({ session }) {
         {tab === "biblioteca" && grados.length > 0 && <MarcoSeccion zonaLabel="Planeación — Biblioteca" icono="🗺️"><VistaBiblioteca grados={grados} gradoActivo={gradoActivo} /></MarcoSeccion>}
         {tab === "evidencias" && <MarcoSeccion zonaLabel="Recursos — Banco de evidencias" icono="🗃️"><VistaBancoEvidencias grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
         {tab === "piex" && grados.length > 0 && <MarcoSeccion zonaLabel="Proyectos — PIEX" icono="🚀"><VistaProyectosPiex grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
+        {tab === "configanio" && <MarcoSeccion zonaLabel="Panel — Configuración del año" icono="⚙️"><VistaConfiguracionAnio onIrA={irA} /></MarcoSeccion>}
         {tab === "comarca" && grados.length > 0 && (
           <MarcoSeccion zonaLabel="Comarca de Oakhaven" icono="🏛️">
             <VistaComarcaOakhaven grados={grados} gradoActivo={gradoActivo} />
