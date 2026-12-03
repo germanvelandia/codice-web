@@ -130,7 +130,7 @@ export function seccionDeClave(secciones, clave) {
 }
 
 export function SidebarClarity({ secciones, seccionActiva, onSeccion, institucion, nombreDocente, esAdmin, esAdminEfectivo,
-  previsualizandoDocente, onCambiarPrevisualizacion, onAdmin, onInstitucion, onSalir, menuAbierto, onCerrarMenu }) {
+  previsualizandoDocente, onCambiarPrevisualizacion, onAdmin, onConfiguracion, onSalir, menuAbierto, onCerrarMenu }) {
   const nombreInst = institucion?.nombre && institucion.nombre !== "Institución Educativa" ? institucion.nombre : "CÓDICE";
   const logo = institucion?.logo_url || institucion?.imagen_menu_url;
   const contenido = (
@@ -172,7 +172,7 @@ export function SidebarClarity({ secciones, seccionActiva, onSeccion, institucio
         <div className="text-[11px] truncate" style={{ color: "#b9d0c7" }}>{nombreDocente || (esAdminEfectivo ? "Administrador" : "Docente")}</div>
         <div className="flex items-center gap-4 mt-1.5 text-base">
           <button onClick={onAdmin} title={esAdminEfectivo ? "Docentes y mi cuenta" : "Mi cuenta"}>👤</button>
-          {esAdminEfectivo && <button onClick={onInstitucion} title="Institución">⚙️</button>}
+          <button onClick={onConfiguracion} title="Configuración">⚙️</button>
           <button onClick={onSalir} title="Cerrar sesión">🚪</button>
         </div>
       </div>
