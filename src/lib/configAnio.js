@@ -1,120 +1,61 @@
-import React, { useEffect, useState } from "react";
-import * as api from "../lib/api";
-import { fetchConfigAnio, guardarConfigAnio, validarConfig, CONFIG_BASE } from "../lib/configAnio";
+import { supabase } from "./supabaseClient";
 
-const V = { tinta: "#1d2925", suave: "#6d7b75", borde: "#e1e8e4", verde: "#17483d", menta: "#e8f1ed" };
-const CAJA = { border: `1px solid ${V.borde}`, boxShadow: "0 8px 24px rgba(24,55,43,.06)" };
-const inp = "text-sm rounded-lg px-3 py-2 bg-white outline-none w-full";
-const inpS = { border: `1px solid ${V.borde}` };
+// Configuración del año (SQL 167). Reglas que usan Inicio, Asistencia y los informes.
+export const CONFIG_BASE = {
+  anio: new Date().getFullYear(),
+  periodos: [], // [{ n, nombre, inicio:"YYYY-MM-DD", fin:"YYYY-MM-DD", peso: 25 }]
+  limite_fallas_pct: 25,
+  retardos_por_falla: 3,
+};
 
-const Tarjeta = ({ paso, titulo, texto, children }) => (
-  <div className="bg-white rounded-xl p-4 mb-4" style={CAJA}>
-    <div className="flex items-center gap-2 mb-1">
-      <span className="w-6 h-6 rounded-full grid place-items-center text-xs font-bold text-white" style={{ background: V.verde }}>{paso}</span>
-      <h3 className="font-bold text-[15px]" style={{ color: V.tinta }}>{titulo}</h3>
-    </div>
-    <p className="text-xs mb-3" style={{ color: V.suave }}>{texto}</p>
-    {children}
-  </div>
-);
+export async function fetchConfigAnio() {
+  const { data: u } = await supabase.auth.getUser();
+  const id = u?.user?.id;
+  if (!id) return { ...CONFIG_BASE };
+  const { data, error } = await supabase.from("config_docente").select("*").eq("docente_id", id).maybeSingle();
+  if (error || !data) return { ...CONFIG_BASE }; // sin el SQL 167 la app sigue con valores por defecto
+  return { ...CONFIG_BASE, ...data, periodos: Array.isArray(data.periodos) ? data.periodos : [] };
+}
 
-export function VistaConfiguracionAnio({ onIrA }) {
-  const [c, setC] = useState({ ...CONFIG_BASE });
-  const [anioEsc, setAnioEsc] = useState({ fecha_inicio: "", fecha_fin: "" });
-  const [cargando, setCargando] = useState(true);
-  const [msg, setMsg] = useState(null); // {tipo, texto}
-  const [guardando, setGuardando] = useState(false);
-
-  useEffect(() => {
-    Promise.all([fetchConfigAnio(), api.fetchAnioEscolar()]).then(([cfg, ae]) => {
-      setC(cfg); setAnioEsc({ fecha_inicio: ae.fecha_inicio || "", fecha_fin: ae.fecha_fin || "" });
-    }).finally(() => setCargando(false));
-  }, []);
-
-  const setP = (i, k, v) => setC({ ...c, periodos: c.periodos.map((p, j) => (j === i ? { ...p, [k]: v } : p)) });
-  const nuevoSet = (n) => Array.from({ length: n }, (_, i) => ({ n: i + 1, nombre: `Periodo ${i + 1}`, inicio: "", fin: "", peso: Math.round(100 / n) }));
-  const repartir = (ps) => { const n = ps.length; return ps.map((p, i) => ({ ...p, peso: i === n - 1 ? 100 - Math.floor(100 / n) * (n - 1) : Math.floor(100 / n) })); };
-  const desdePeriodos = () => {
-    const ini = c.periodos.map((p) => p.inicio).filter(Boolean).sort()[0], fin = c.periodos.map((p) => p.fin).filter(Boolean).sort().slice(-1)[0];
-    setAnioEsc({ fecha_inicio: ini || "", fecha_fin: fin || "" });
-  };
+export async function guardarConfigAnio(c) {
+  const { data: u } = await supabase.auth.getUser();
+  const id = u?.user?.id;
+  if (!id) throw new Error("Sesión no válida.");
   const errores = validarConfig(c);
-  const sumaPesos = c.periodos.reduce((t, p) => t + (Number(p.peso) || 0), 0);
-
-  const guardar = async () => {
-    setGuardando(true); setMsg(null);
-    try {
-      await guardarConfigAnio(c);
-      await api.guardarAnioEscolar({ fecha_inicio: anioEsc.fecha_inicio || null, fecha_fin: anioEsc.fecha_fin || null });
-      setMsg({ tipo: "ok", texto: "Configuración guardada." });
-    } catch (e) {
-      setMsg({ tipo: "error", texto: /does not exist|relation/i.test(e.message || "") ? "Falta ejecutar el SQL 167 en Supabase." : e.message });
-    } finally { setGuardando(false); }
+  if (errores.length) throw new Error(errores[0]);
+  const fila = {
+    docente_id: id, anio: Number(c.anio) || null,
+    periodos: c.periodos.map((p, i) => ({ n: i + 1, nombre: String(p.nombre || `Periodo ${i + 1}`).slice(0, 60), inicio: p.inicio || null, fin: p.fin || null, peso: Number(p.peso) || 0 })),
+    limite_fallas_pct: Number(c.limite_fallas_pct), retardos_por_falla: Number(c.retardos_por_falla), actualizado_en: new Date().toISOString(),
   };
+  const { error } = await supabase.from("config_docente").upsert(fila);
+  if (error) throw error;
+}
 
-  if (cargando) return <p className="text-sm" style={{ color: V.suave }}>Cargando…</p>;
-  return (
-    <div className="max-w-3xl">
-      <div className="mb-4">
-        <h2 className="text-[22px] font-bold tracking-tight" style={{ color: V.tinta }}>Configuración del año</h2>
-        <p className="text-sm" style={{ color: V.suave }}>Es el primer paso: aquí defines los periodos y las reglas que usan el Inicio, la asistencia y los informes.</p>
-      </div>
+export function validarConfig(c) {
+  const e = [];
+  const ps = c.periodos || [];
+  ps.forEach((p, i) => { if (p.inicio && p.fin && p.fin < p.inicio) e.push(`El periodo ${i + 1} termina antes de empezar.`); });
+  for (let i = 1; i < ps.length; i++) if (ps[i].inicio && ps[i - 1].fin && ps[i].inicio <= ps[i - 1].fin) e.push(`El periodo ${i + 1} empieza antes de que termine el ${i}.`);
+  if (ps.length && Math.round(ps.reduce((t, p) => t + (Number(p.peso) || 0), 0)) !== 100) e.push("Los pesos de los periodos deben sumar 100 %.");
+  const l = Number(c.limite_fallas_pct); if (!(l >= 1 && l <= 100)) e.push("El límite de fallas debe estar entre 1 y 100 %.");
+  const r = Number(c.retardos_por_falla); if (!(r >= 1 && r <= 20)) e.push("Los retardos por falla deben estar entre 1 y 20.");
+  return e;
+}
 
-      <Tarjeta paso="1" titulo="Año lectivo" texto="Las fechas limitan el calendario, las clases de hoy y el aviso de cierre de año.">
-        <div className="grid grid-cols-3 gap-2 items-end">
-          <label className="text-[11px]" style={{ color: V.suave }}>Año<input type="number" className={inp} style={inpS} value={c.anio || ""} onChange={(e) => setC({ ...c, anio: e.target.value })} /></label>
-          <label className="text-[11px]" style={{ color: V.suave }}>Inicio de clases<input type="date" className={inp} style={inpS} value={anioEsc.fecha_inicio} onChange={(e) => setAnioEsc({ ...anioEsc, fecha_inicio: e.target.value })} /></label>
-          <label className="text-[11px]" style={{ color: V.suave }}>Fin del año escolar<input type="date" className={inp} style={inpS} value={anioEsc.fecha_fin} onChange={(e) => setAnioEsc({ ...anioEsc, fecha_fin: e.target.value })} /></label>
-        </div>
-        {c.periodos.length > 0 && <button onClick={desdePeriodos} className="mt-2 text-xs font-semibold underline" style={{ color: V.verde }}>Tomar inicio y fin desde los periodos</button>}
-      </Tarjeta>
+// ¿En qué periodo cae una fecha? (devuelve el objeto del periodo o null)
+export function periodoDeFecha(config, fechaISO) {
+  return (config.periodos || []).find((p) => p.inicio && p.fin && fechaISO >= p.inicio && fechaISO <= p.fin) || null;
+}
 
-      <Tarjeta paso="2" titulo="Periodos académicos" texto="Fechas y peso de cada periodo (el peso es su participación en la nota definitiva del año; deben sumar 100 %).">
-        {c.periodos.length === 0 ? (
-          <div className="flex flex-wrap gap-2 items-center"><span className="text-sm" style={{ color: V.suave }}>¿Cuántos periodos tiene tu año?</span>
-            {[3, 4].map((n) => <button key={n} onClick={() => setC({ ...c, periodos: nuevoSet(n) })} className="text-sm font-semibold px-4 py-2 rounded-lg" style={{ border: `1px solid ${V.borde}` }}>{n} periodos</button>)}</div>
-        ) : (
-          <>
-            <div className="grid gap-2">
-              {c.periodos.map((p, i) => (
-                <div key={i} className="grid grid-cols-12 gap-2 items-center">
-                  <input className={`${inp} col-span-12 sm:col-span-3`} style={inpS} value={p.nombre} maxLength={60} onChange={(e) => setP(i, "nombre", e.target.value)} />
-                  <input type="date" className={`${inp} col-span-5 sm:col-span-3`} style={inpS} value={p.inicio || ""} onChange={(e) => setP(i, "inicio", e.target.value)} />
-                  <input type="date" className={`${inp} col-span-5 sm:col-span-3`} style={inpS} value={p.fin || ""} onChange={(e) => setP(i, "fin", e.target.value)} />
-                  <div className="col-span-2 sm:col-span-3 flex items-center gap-1"><input type="number" min="0" max="100" className={inp} style={inpS} value={p.peso} onChange={(e) => setP(i, "peso", e.target.value)} /><span className="text-xs" style={{ color: V.suave }}>%</span></div>
-                </div>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-2 mt-2 text-xs">
-              <span style={{ color: Math.round(sumaPesos) === 100 ? "#236858" : "#b42318", fontWeight: 700 }}>Suma de pesos: {sumaPesos} %</span>
-              <button onClick={() => setC({ ...c, periodos: repartir(c.periodos) })} className="underline" style={{ color: V.verde }}>Repartir en partes iguales</button>
-              {c.periodos.length < 6 && <button onClick={() => setC({ ...c, periodos: repartir([...c.periodos, { n: c.periodos.length + 1, nombre: `Periodo ${c.periodos.length + 1}`, inicio: "", fin: "", peso: 0 }]) })} className="underline" style={{ color: V.verde }}>+ Agregar periodo</button>}
-              <button onClick={() => setC({ ...c, periodos: repartir(c.periodos.slice(0, -1)) })} className="underline" style={{ color: "#b42318" }}>Quitar el último</button>
-            </div>
-          </>
-        )}
-      </Tarjeta>
-
-      <Tarjeta paso="3" titulo="Reglas de asistencia" texto="Con estas reglas CÓDICE calcula la alerta de fallas de cada estudiante. Las faltas justificadas (FJ) no cuentan.">
-        <div className="grid grid-cols-2 gap-3">
-          <label className="text-[11px]" style={{ color: V.suave }}>Límite de fallas injustificadas (% de las sesiones)
-            <div className="flex items-center gap-1 mt-1"><input type="number" min="1" max="100" className={inp} style={inpS} value={c.limite_fallas_pct} onChange={(e) => setC({ ...c, limite_fallas_pct: e.target.value })} /><span className="text-xs">%</span></div></label>
-          <label className="text-[11px]" style={{ color: V.suave }}>Retardos que equivalen a 1 falta
-            <input type="number" min="1" max="20" className={`${inp} mt-1`} style={inpS} value={c.retardos_por_falla} onChange={(e) => setC({ ...c, retardos_por_falla: e.target.value })} /></label>
-        </div>
-        <p className="text-[11px] mt-2" style={{ color: V.suave }}>Verde: por debajo del 70 % del límite · Amarillo: cerca del límite · Rojo: igual o por encima del límite.</p>
-      </Tarjeta>
-
-      <Tarjeta paso="4" titulo="Calificaciones" texto="La escala de valoración, la nota aprobatoria y las categorías con porcentajes se definen por materia, en Calificaciones.">
-        <button onClick={() => onIrA?.("calificaciones")} className="text-xs font-semibold px-3 py-1.5 rounded-lg" style={{ border: `1px solid ${V.borde}` }}>Ir a Calificaciones →</button>
-      </Tarjeta>
-
-      {(errores.length > 0 || msg) && (
-        <div className="mb-3 text-sm rounded-lg px-3 py-2" style={msg?.tipo === "ok" ? { background: "#e8f5ee", color: "#17483d" } : { background: "#fdecea", color: "#b42318" }}>
-          {msg ? msg.texto : errores[0]}
-        </div>
-      )}
-      <button disabled={guardando || errores.length > 0} onClick={guardar} className="text-sm font-semibold px-5 py-2.5 rounded-lg text-white disabled:opacity-50" style={{ background: V.verde }}>{guardando ? "Guardando…" : "Guardar configuración"}</button>
-    </div>
-  );
+// Alerta de asistencia de un estudiante. cuenta = { P, R, FI, FJ } (códigos de la planilla).
+// Las faltas justificadas NO cuentan; cada N retardos equivalen a 1 falta injustificada.
+export function alertaAsistencia(cuenta, config = CONFIG_BASE) {
+  const P = cuenta.P || 0, R = cuenta.R || 0, FI = cuenta.FI || 0, FJ = cuenta.FJ || 0;
+  const total = P + R + FI + FJ;
+  const faltasEq = FI + Math.floor(R / Math.max(1, config.retardos_por_falla));
+  const pctFallas = total ? (faltasEq / total) * 100 : 0;
+  const limite = Number(config.limite_fallas_pct) || 25;
+  const nivel = total === 0 ? "sin_datos" : pctFallas >= limite ? "rojo" : pctFallas >= limite * 0.7 ? "amarillo" : "verde";
+  return { total, faltasEq, pctFallas: Math.round(pctFallas * 10) / 10, limite, nivel };
 }
