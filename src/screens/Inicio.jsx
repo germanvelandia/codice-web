@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import * as api from "../lib/api";
 import { supabase } from "../lib/supabaseClient";
 import { esGrupoMixto } from "../lib/gruposMixtos";
+import { fetchSemaforoSeguimientos } from "../lib/compromisosApi";
 import { FotoLightbox } from "./Estudiantes";
 import { TextoEnriquecido, textoPlano } from "../components/RichText";
 
@@ -578,6 +579,7 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
   const [stats, setStats] = useState(null);
   const [cursos, setCursos] = useState([]);
   const [alertas, setAlertas] = useState({ total: 0, lista: [] });
+  const [seg, setSeg] = useState({ vencidos: [], porVencer: [], programados: [] });
   const [resumen, setResumen] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [nombreDocente, setNombreDocente] = useState("");
@@ -603,6 +605,8 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
       .then(({ data, count }) => setAlertas({ total: count || (data || []).length, lista: (data || []).filter((r) => r.estudiantes && !esGrupoMixto(r.estudiantes.grado_id)) }))
       .catch(() => {});
   }, []);
+
+  useEffect(() => { fetchSemaforoSeguimientos().then(setSeg).catch(() => {}); }, []);
 
   useEffect(() => {
     Promise.all([api.fetchStatsDocente(), api.fetchResumenDocente(), api.fetchMiPerfil(), api.fetchResumenEntregasPorRevisar().catch(() => null)]).then(([s, r0, perfil, rev]) => {
@@ -735,6 +739,32 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full text-white" style={{ background: "#b42318" }}>❤ {r.vida}</span>
               </button>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Compromisos y seguimientos (semáforo) */}
+      {(seg.vencidos.length + seg.porVencer.length + seg.programados.length) > 0 && (
+        <div className="bg-white rounded-2xl p-4 mb-5" style={{ border: "1px solid #e1e8e4", boxShadow: "0 8px 24px rgba(24,55,43,.06)" }}>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 className="text-[15px] font-bold" style={{ color: "#1d2925" }}>🤝 Compromisos y seguimientos</h2>
+            <div className="flex gap-2 text-xs font-bold">
+              <span className="px-2.5 py-1 rounded-full text-white" style={{ background: "#b42318" }}>{seg.vencidos.length} vencidos</span>
+              <span className="px-2.5 py-1 rounded-full text-white" style={{ background: "#b7791f" }}>{seg.porVencer.length} esta semana</span>
+              <span className="px-2.5 py-1 rounded-full text-white" style={{ background: "#236858" }}>{seg.programados.length} programados</span>
+            </div>
+          </div>
+          <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+            {[...seg.vencidos, ...seg.porVencer].slice(0, 6).map((x) => (
+              <button key={x.id} onClick={irSeguro("seguimiento")} className="text-left rounded-xl px-3 py-2 hover:shadow-sm" style={{ border: "1px solid #e1e8e4", borderLeft: `4px solid ${x.nivel === "vencido" ? "#b42318" : "#b7791f"}` }}>
+                <div className="text-sm font-semibold truncate" style={{ color: "#1d2925" }}>{x.nombre} <span className="text-[11px] font-normal" style={{ color: "#6d7b75" }}>{x.grado_id}</span></div>
+                <div className="text-[11px]" style={{ color: x.nivel === "vencido" ? "#b42318" : "#b7791f" }}>
+                  {x.nivel === "vencido" ? `Venció hace ${-x.dias} día${x.dias === -1 ? "" : "s"}` : x.dias === 0 ? "Seguimiento hoy" : `En ${x.dias} día${x.dias === 1 ? "" : "s"}`} · {fechaLarga(x.fecha_seg)}
+                </div>
+                {x.tema && <div className="text-[11px] truncate" style={{ color: "#6d7b75" }}>{x.tema}</div>}
+              </button>
+            ))}
+            {seg.vencidos.length + seg.porVencer.length === 0 && <p className="text-xs" style={{ color: "#6d7b75" }}>Nada vence esta semana. Los próximos seguimientos están programados.</p>}
           </div>
         </div>
       )}
