@@ -100,6 +100,7 @@ export const MENU_PANEL_GRUPOS = [
       { key: "herr_selectorestudiante", label: "Selector de Estudiante", icono: "🎯" },
       { key: "herr_bingo", label: "Bingo de Repaso", icono: "🎯" },
       { key: "herr_anuncios", label: "Anuncios", icono: "📣" },
+      { key: "configanio", label: "Configuración del año", icono: "⚙️" },
     ],
   },
   {
