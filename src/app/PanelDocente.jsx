@@ -179,7 +179,7 @@ export function Panel({ session }) {
       <SidebarClarity secciones={secciones} seccionActiva={seccionActual?.key} onSeccion={(sec) => irA(sec.key === "panel" ? "inicio" : sec.items.length === 1 ? sec.items[0].key : "grupo:" + sec.key)}
         institucion={institucion} nombreDocente={nombreDocente} esAdmin={esAdmin} esAdminEfectivo={esAdminEfectivo}
         previsualizandoDocente={previsualizandoDocente} onCambiarPrevisualizacion={setPrevisualizandoDocente}
-        onAdmin={() => irA("administracion")} onInstitucion={() => setInstitucionAbierta(true)} onSalir={() => supabase.auth.signOut()}
+        onAdmin={() => irA("administracion")} onConfiguracion={() => irA("configanio")} onSalir={() => supabase.auth.signOut()}
         menuAbierto={menuMovilAbierto} onCerrarMenu={(abrir) => setMenuMovilAbierto(!!abrir)} />
 
       {institucionAbierta && <InstitucionModal onClose={() => { setInstitucionAbierta(false); cargarInstitucion(); }} />}
@@ -288,7 +288,7 @@ export function Panel({ session }) {
         {tab === "biblioteca" && grados.length > 0 && <MarcoSeccion zonaLabel="Planeación — Biblioteca" icono="🗺️"><VistaBiblioteca grados={grados} gradoActivo={gradoActivo} /></MarcoSeccion>}
         {tab === "evidencias" && <MarcoSeccion zonaLabel="Recursos — Banco de evidencias" icono="🗃️"><VistaBancoEvidencias grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
         {tab === "piex" && grados.length > 0 && <MarcoSeccion zonaLabel="Proyectos — PIEX" icono="🚀"><VistaProyectosPiex grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
-        {tab === "configanio" && <MarcoSeccion zonaLabel="Panel — Configuración del año" icono="⚙️"><VistaConfiguracionAnio onIrA={irA} /></MarcoSeccion>}
+        {tab === "configanio" && <MarcoSeccion zonaLabel="Panel — Configuración del año" icono="⚙️"><VistaConfiguracionAnio onIrA={irA} institucion={institucion} onEditarInstitucion={esAdminEfectivo ? () => setInstitucionAbierta(true) : null} /></MarcoSeccion>}
         {tab === "comarca" && grados.length > 0 && (
           <MarcoSeccion zonaLabel="Comarca de Oakhaven" icono="🏛️">
             <VistaComarcaOakhaven grados={grados} gradoActivo={gradoActivo} />
