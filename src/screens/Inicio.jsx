@@ -4,6 +4,8 @@ import * as api from "../lib/api";
 import { supabase } from "../lib/supabaseClient";
 import { esGrupoMixto } from "../lib/gruposMixtos";
 import { fetchSemaforoSeguimientos } from "../lib/compromisosApi";
+import { fetchConfigAnio } from "../lib/configAnio";
+import { fetchAlertasAsistencia, rangoDe } from "../lib/asistenciaAlertas";
 import { FotoLightbox } from "./Estudiantes";
 import { TextoEnriquecido, textoPlano } from "../components/RichText";
 
@@ -581,6 +583,7 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
   const [alertas, setAlertas] = useState({ total: 0, lista: [] });
   const [seg, setSeg] = useState({ vencidos: [], porVencer: [], programados: [] });
   const [segError, setSegError] = useState(false);
+  const [inas, setInas] = useState({ rojos: [], amarillos: [], limite: 25, etiqueta: "" });
   const [resumen, setResumen] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [nombreDocente, setNombreDocente] = useState("");
@@ -605,6 +608,17 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
       .lte("vida", 30).eq("estudiantes.activo", true).order("vida", { ascending: true }).limit(6)
       .then(({ data, count }) => setAlertas({ total: count || (data || []).length, lista: (data || []).filter((r) => r.estudiantes && !esGrupoMixto(r.estudiantes.grado_id)) }))
       .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    // Inasistencia: periodo actual, todas mis materias. Si falta el SQL 169, simplemente no se muestra.
+    Promise.all([fetchConfigAnio(), api.fetchMisMaterias()]).then(async ([cfg, mats]) => {
+      const r = rangoDe(cfg, "");
+      const filas = await fetchAlertasAsistencia({ materiaIds: mats.map((m) => m.id), config: cfg, desde: r.desde, hasta: r.hasta });
+      const porEst = {}; filas.forEach((f) => { const p = porEst[f.estudiante_id]; if (!p || (f.alerta.nivel === "rojo" && p.alerta.nivel !== "rojo") || (f.alerta.nivel === p.alerta.nivel && f.alerta.pctFallas > p.alerta.pctFallas)) porEst[f.estudiante_id] = f; });
+      const unicos = Object.values(porEst);
+      setInas({ rojos: unicos.filter((f) => f.alerta.nivel === "rojo"), amarillos: unicos.filter((f) => f.alerta.nivel === "amarillo"), limite: cfg.limite_fallas_pct, etiqueta: r.etiqueta });
+    }).catch(() => {});
   }, []);
 
   useEffect(() => { fetchSemaforoSeguimientos().then(setSeg).catch(() => setSegError(true)); }, []);
@@ -738,6 +752,28 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
                 <span className="text-sm font-semibold truncate flex-1" style={{ color: "#1d2925" }}>{r.estudiantes.nombre}</span>
                 <span className="text-[11px]" style={{ color: "#6d7b75" }}>{r.estudiantes.grado_id}</span>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full text-white" style={{ background: "#b42318" }}>❤ {r.vida}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Inasistencia: límite de fallas */}
+      {(inas.rojos.length + inas.amarillos.length) > 0 && (
+        <div className="bg-white rounded-2xl p-4 mb-5" style={{ border: "1px solid #e1e8e4", boxShadow: "0 8px 24px rgba(24,55,43,.06)" }}>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 className="text-[15px] font-bold" style={{ color: "#1d2925" }}>🚨 Inasistencia · límite {inas.limite} % <span className="text-xs font-normal" style={{ color: "#6d7b75" }}>({inas.etiqueta})</span></h2>
+            <div className="flex items-center gap-2 text-xs font-bold">
+              <span className="px-2.5 py-1 rounded-full text-white" style={{ background: "#b42318" }}>{inas.rojos.length} superan</span>
+              <span className="px-2.5 py-1 rounded-full text-white" style={{ background: "#b7791f" }}>{inas.amarillos.length} cerca</span>
+              <button onClick={irSeguro("alertasasistencia")} className="px-2.5 py-1 rounded-lg border font-semibold" style={{ borderColor: "#e1e8e4", color: "#1d2925" }}>Ver todos</button>
+            </div>
+          </div>
+          <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+            {[...inas.rojos, ...inas.amarillos].slice(0, 6).map((f) => (
+              <button key={f.estudiante_id} onClick={irSeguro("alertasasistencia")} className="text-left rounded-xl px-3 py-2 hover:shadow-sm" style={{ border: "1px solid #e1e8e4", borderLeft: `4px solid ${f.alerta.nivel === "rojo" ? "#b42318" : "#b7791f"}` }}>
+                <div className="text-sm font-semibold truncate" style={{ color: "#1d2925" }}>{f.nombre} <span className="text-[11px] font-normal" style={{ color: "#6d7b75" }}>{f.grado_id}</span></div>
+                <div className="text-[11px]" style={{ color: f.alerta.nivel === "rojo" ? "#b42318" : "#b7791f" }}>{f.alerta.pctFallas} % de fallas · {f.FI} injustificadas, {f.R} retardos</div>
               </button>
             ))}
           </div>
