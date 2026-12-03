@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as api from "../lib/api";
 import { supabase } from "../lib/supabaseClient";
 import { esGrupoMixto } from "../lib/gruposMixtos";
-import { fetchEvidencias, subirEvidencia, actualizarEvidencia, borrarEvidencia, urlFirmada, MAX_BYTES } from "../lib/evidenciasApi";
+import { fetchEvidencias, subirEvidencia, actualizarEvidencia, borrarEvidencia, urlFirmada, MAX_BYTES, COMPONENTES } from "../lib/evidenciasApi";
 
 const V = { tinta: "#1d2925", suave: "#6d7b75", borde: "#e1e8e4", verde: "#17483d", menta: "#e8f1ed" };
 const CAJA = { border: `1px solid ${V.borde}`, boxShadow: "0 8px 24px rgba(24,55,43,.06)" };
@@ -13,7 +13,7 @@ const fechaCorta = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || "
 export function VistaBancoEvidencias({ grados = [], gradoActivo, periodoActivo, materiaActiva }) {
   const cursos = useMemo(() => grados.filter((g) => !esGrupoMixto(g.id)), [grados]);
   const [materias, setMaterias] = useState([]);
-  const [filtro, setFiltro] = useState({ gradoId: "", materiaId: "", periodo: "", tipo: "", texto: "" });
+  const [filtro, setFiltro] = useState({ gradoId: "", materiaId: "", periodo: "", tipo: "", texto: "", componente: "" });
   const [lista, setLista] = useState([]);
   const [miniaturas, setMiniaturas] = useState({});
   const [cargando, setCargando] = useState(true);
@@ -40,7 +40,7 @@ export function VistaBancoEvidencias({ grados = [], gradoActivo, periodoActivo, 
       setError(/relation .*evidencias|does not exist/i.test(e.message || "") ? "Falta ejecutar el SQL 164 en Supabase." : (e.message || "No se pudieron cargar las evidencias."));
     } finally { setCargando(false); }
   };
-  useEffect(() => { cargar(); /* eslint-disable-next-line */ }, [filtro.gradoId, filtro.materiaId, filtro.periodo, filtro.tipo]);
+  useEffect(() => { cargar(); /* eslint-disable-next-line */ }, [filtro.gradoId, filtro.materiaId, filtro.periodo, filtro.tipo, filtro.componente]);
 
   const nombreCurso = (id) => grados.find((g) => g.id === id)?.nombre || id || "Sin curso";
   const nombreMateria = (id) => materias.find((m) => String(m.id) === String(id))?.nombre || "";
@@ -48,11 +48,11 @@ export function VistaBancoEvidencias({ grados = [], gradoActivo, periodoActivo, 
     if (ev.enlace) return window.open(ev.enlace, "_blank", "noopener,noreferrer");
     try { window.open(await urlFirmada(ev.archivo_path), "_blank", "noopener,noreferrer"); } catch (e) { setError(e.message); }
   };
-  const nuevo = () => setForm({ titulo: "", descripcion: "", gradoId: filtro.gradoId || gradoActivo || "", materiaId: filtro.materiaId || materiaActiva || "", periodo: filtro.periodo || periodoActivo || "", enlace: "", archivo: null, fecha: new Date().toISOString().slice(0, 10) });
+  const nuevo = () => setForm({ titulo: "", descripcion: "", gradoId: filtro.gradoId || gradoActivo || "", materiaId: filtro.materiaId || materiaActiva || "", periodo: filtro.periodo || periodoActivo || "", componente: filtro.componente || "", enlace: "", archivo: null, fecha: new Date().toISOString().slice(0, 10) });
   const guardar = async () => {
     setSubiendo(true); setError("");
     try {
-      if (form.id) await actualizarEvidencia(form.id, { titulo: form.titulo, descripcion: form.descripcion, grado_id: form.gradoId || null, materia_id: form.materiaId ? String(form.materiaId) : null, periodo: form.periodo ? Number(form.periodo) : null, fecha: form.fecha });
+      if (form.id) await actualizarEvidencia(form.id, { titulo: form.titulo, descripcion: form.descripcion, grado_id: form.gradoId || null, materia_id: form.materiaId ? String(form.materiaId) : null, periodo: form.periodo ? Number(form.periodo) : null, componente: form.componente || null, fecha: form.fecha });
       else await subirEvidencia({ ...form });
       setForm(null); await cargar();
     } catch (e) { setError(e.message || "No se pudo guardar."); } finally { setSubiendo(false); }
@@ -83,6 +83,9 @@ export function VistaBancoEvidencias({ grados = [], gradoActivo, periodoActivo, 
         <select className={sel} style={selStyle} value={filtro.periodo} onChange={(e) => setFiltro({ ...filtro, periodo: e.target.value })}>
           <option value="">Todos los periodos</option>{[1, 2, 3, 4].map((p) => <option key={p} value={p}>Periodo {p}</option>)}
         </select>
+        <select className={sel} style={selStyle} value={filtro.componente} onChange={(e) => setFiltro({ ...filtro, componente: e.target.value })}>
+          <option value="">Todos los componentes</option>{COMPONENTES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+        </select>
         <select className={sel} style={selStyle} value={filtro.tipo} onChange={(e) => setFiltro({ ...filtro, tipo: e.target.value })}>
           <option value="">Todos los tipos</option><option value="foto">Fotos</option><option value="documento">Documentos</option><option value="video">Videos</option><option value="enlace">Enlaces</option>
         </select>
@@ -106,14 +109,14 @@ export function VistaBancoEvidencias({ grados = [], gradoActivo, periodoActivo, 
               <div className="p-3 flex-1 flex flex-col">
                 <div className="font-bold text-sm leading-tight" style={{ color: V.tinta }}>{ev.titulo}</div>
                 <div className="text-[11px] mt-1" style={{ color: V.suave }}>
-                  {[nombreCurso(ev.grado_id), nombreMateria(ev.materia_id), ev.periodo ? `P${ev.periodo}` : "", fechaCorta(ev.fecha)].filter(Boolean).join(" · ")}
+                  {[nombreCurso(ev.grado_id), nombreMateria(ev.materia_id), ev.periodo ? `P${ev.periodo}` : "", COMPONENTES.find((c) => c.key === ev.componente)?.label || "", fechaCorta(ev.fecha)].filter(Boolean).join(" · ")}
                 </div>
                 {ev.descripcion && <p className="text-xs mt-1 line-clamp-2" style={{ color: V.suave }}>{ev.descripcion}</p>}
                 <div className="mt-auto pt-2 flex items-center gap-1.5 text-[11px]">
                   <span style={{ color: V.suave }}>{kb(ev.tamano)}</span>
                   <span className="ml-auto" />
                   <button onClick={() => abrir(ev)} className="px-2 py-1 rounded-md font-semibold" style={{ border: `1px solid ${V.borde}` }}>Abrir</button>
-                  <button onClick={() => setForm({ id: ev.id, titulo: ev.titulo, descripcion: ev.descripcion || "", gradoId: ev.grado_id || "", materiaId: ev.materia_id || "", periodo: ev.periodo || "", fecha: ev.fecha })} className="px-2 py-1 rounded-md font-semibold" style={{ border: `1px solid ${V.borde}` }}>Editar</button>
+                  <button onClick={() => setForm({ id: ev.id, titulo: ev.titulo, descripcion: ev.descripcion || "", gradoId: ev.grado_id || "", materiaId: ev.materia_id || "", periodo: ev.periodo || "", componente: ev.componente || "", fecha: ev.fecha })} className="px-2 py-1 rounded-md font-semibold" style={{ border: `1px solid ${V.borde}` }}>Editar</button>
                   <button onClick={() => setConfirmar(ev)} className="px-2 py-1 rounded-md font-semibold" style={{ border: "1px solid #f3c1bb", color: "#b42318" }}>Borrar</button>
                 </div>
               </div>
@@ -142,6 +145,7 @@ export function VistaBancoEvidencias({ grados = [], gradoActivo, periodoActivo, 
               <div className="grid grid-cols-2 gap-2">
                 <select className={sel} style={selStyle} value={form.gradoId} onChange={(e) => setForm({ ...form, gradoId: e.target.value })}><option value="">Curso…</option>{cursos.map((g) => <option key={g.id} value={g.id}>{g.nombre || g.id}</option>)}</select>
                 <select className={sel} style={selStyle} value={form.materiaId} onChange={(e) => setForm({ ...form, materiaId: e.target.value })}><option value="">Materia…</option>{materias.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select>
+                <select className={`${sel} col-span-2`} style={selStyle} value={form.componente || ""} onChange={(e) => setForm({ ...form, componente: e.target.value })}><option value="">Componente del portafolio (opcional)…</option>{COMPONENTES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
                 <select className={sel} style={selStyle} value={form.periodo} onChange={(e) => setForm({ ...form, periodo: e.target.value })}><option value="">Periodo…</option>{[1, 2, 3, 4].map((p) => <option key={p} value={p}>Periodo {p}</option>)}</select>
                 <input type="date" className={sel} style={selStyle} value={form.fecha} onChange={(e) => setForm({ ...form, fecha: e.target.value })} />
               </div>
