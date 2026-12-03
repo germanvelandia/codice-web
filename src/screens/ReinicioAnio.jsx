@@ -13,7 +13,7 @@ const GRUPOS_RAPIDOS = [
   { nombre: "📚 Registros académicos", claves: ["notas", "asistencia", "resultados", "clases", "convivencia"] },
 ];
 const fmt = (n) => Number(n || 0).toLocaleString("es-CO");
-const errTxt = (e) => { const m = String((e && e.message) || e || ""); return /solo_administrador/.test(m) ? "Solo un administrador puede hacer esto." : /confirmacion_incorrecta/.test(m) ? "La palabra de confirmación no coincide." : /ya_restaurado/.test(m) ? "Ese reinicio ya fue restaurado." : /sin_respaldo/.test(m) ? "Ese reinicio no tiene respaldo para restaurar." : /does not exist|reinicio_vista/.test(m) ? "Falta ejecutar el SQL 161 en Supabase." : "No se pudo completar la acción."; };
+const errTxt = (e) => { const m = String((e && e.message) || e || ""); return /solo_administrador/.test(m) ? "Solo un administrador puede hacer esto." : /confirmacion_incorrecta/.test(m) ? "La palabra de confirmación no coincide." : /ya_restaurado/.test(m) ? "Ese reinicio ya fue restaurado." : /sin_respaldo/.test(m) ? "Ese reinicio no tiene respaldo para restaurar." : /does not exist|reinicio_vista/.test(m) ? "Falta ejecutar el SQL 161 en Supabase." : "No se pudo completar la acción. Detalle: " + (m.slice(0, 220) || "sin información"); };
 
 export function VistaReinicioAnio() {
   const [datos, setDatos] = useState(null), [error, setError] = useState("");
