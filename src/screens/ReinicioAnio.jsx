@@ -77,6 +77,7 @@ export function VistaReinicioAnio() {
           <div className="font-bold text-rose-800">⚠️ Vas a reiniciar {elegidos.length} módulo(s) · {fmt(totalFilas)} registros</div>
           <p className="text-xs text-rose-700 mt-1">Esto afecta a todos los estudiantes. {respaldo ? "Se guardará un respaldo que podrás restaurar." : "SIN respaldo: no se podrá deshacer."}</p>
         </div>
+        {sel.includes("estudiantes") && <div className="text-xs bg-rose-100 border border-rose-300 text-rose-800 rounded-xl p-2.5 mb-3"><b>Se borrarán TODOS los estudiantes</b> y lo que dependa de ellos. Quedan docentes, datos de la institución, cursos, materias y catálogos. Los archivos del banco de evidencias deben borrarse aparte en Supabase → Storage. Mantén el respaldo activado si dudas.</div>}
         <ul className="bg-white rounded-xl border border-slate-200 p-3 mb-3 text-sm text-slate-700 space-y-1">
           {elegidos.map((m) => <li key={m.clave}>{m.icono} {m.etiqueta} <span className="text-xs text-slate-400">· {fmt(m.filas)} registros</span></li>)}
         </ul>
@@ -93,11 +94,12 @@ export function VistaReinicioAnio() {
   return (
     <div>
       <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-3 text-xs text-amber-800">
-        Elige qué datos del año que termina quieres dejar en cero. <b>No se tocan</b> estudiantes, docentes, cursos, materias, bancos de preguntas, rúbricas ni casos de Detectives. La promoción de curso se hace en el panel de arriba.
+        Elige qué datos quieres dejar en cero. Con las opciones normales <b>no se tocan</b> estudiantes, docentes, cursos, materias, bancos de preguntas, rúbricas ni casos de Detectives. Solo el módulo <b>ESTUDIANTES</b> (o el botón «Plataforma como nueva») borra también a los estudiantes. La promoción de curso se hace en el panel de arriba.
       </div>
       <div className="flex flex-wrap gap-2 mb-3 items-center">
         {GRUPOS_RAPIDOS.map((g) => <button key={g.nombre} onClick={() => setSel((s) => Array.from(new Set([...s, ...g.claves.filter((k) => modulos.some((m) => m.clave === k))])))} className="text-xs font-semibold px-3 py-1.5 rounded-full border border-slate-200 text-slate-600">{g.nombre}</button>)}
-        <button onClick={() => setSel(modulos.map((m) => m.clave))} className="text-xs font-semibold px-3 py-1.5 rounded-full border border-slate-200 text-slate-600">Todo</button>
+        <button onClick={() => setSel(modulos.filter((m) => m.clave !== "estudiantes").map((m) => m.clave))} className="text-xs font-semibold px-3 py-1.5 rounded-full border border-slate-200 text-slate-600">Todo (conserva estudiantes)</button>
+        <button onClick={() => setSel(modulos.map((m) => m.clave))} className="text-xs font-bold px-3 py-1.5 rounded-full bg-rose-600 text-white">🧼 Plataforma como nueva</button>
         <button onClick={() => setSel([])} className="text-xs text-slate-400 px-2">Limpiar</button>
       </div>
 
