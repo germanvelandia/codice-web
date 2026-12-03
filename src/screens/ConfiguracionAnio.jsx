@@ -18,7 +18,13 @@ const Tarjeta = ({ paso, titulo, texto, children }) => (
   </div>
 );
 
-export function VistaConfiguracionAnio({ onIrA }) {
+export function VistaConfiguracionAnio({ onIrA, institucion: institucionProp, onEditarInstitucion }) {
+  const [instData, setInstData] = useState(institucionProp || null);
+  const [instError, setInstError] = useState("");
+  // La pantalla lee la institución por su cuenta (y se refresca al cerrar el formulario de edición).
+  const cargarInst = () => api.fetchInstitucion().then((d) => { setInstData(d); setInstError(""); }).catch((e) => setInstError(e.message || "No se pudo leer."));
+  useEffect(() => { cargarInst(); }, [institucionProp]);
+  const institucion = instData || institucionProp;
   const [c, setC] = useState({ ...CONFIG_BASE });
   const [anioEsc, setAnioEsc] = useState({ fecha_inicio: "", fecha_fin: "" });
   const [cargando, setCargando] = useState(true);
@@ -59,6 +65,25 @@ export function VistaConfiguracionAnio({ onIrA }) {
         <h2 className="text-[22px] font-bold tracking-tight" style={{ color: V.tinta }}>Configuración del año</h2>
         <p className="text-sm" style={{ color: V.suave }}>Es el primer paso: aquí defines los periodos y las reglas que usan el Inicio, la asistencia y los informes.</p>
       </div>
+
+      <Tarjeta paso="★" titulo="Datos de la institución" texto="Aparecen en el encabezado de las actas y planillas impresas.">
+        <div className="flex items-start gap-3">
+          {institucion?.logo_url ? <img src={institucion.logo_url} alt="Logo" className="w-14 h-14 object-contain rounded-lg shrink-0" style={{ border: `1px solid ${V.borde}` }} /> : null}
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-bold" style={{ color: V.tinta }}>{institucion?.nombre || "Sin datos todavía"}</div>
+            <div className="text-xs" style={{ color: V.suave }}>{[institucion?.ciclo, institucion?.anio].filter(Boolean).join(" · ")}</div>
+          </div>
+          {onEditarInstitucion
+            ? <button onClick={onEditarInstitucion} className="text-xs font-semibold px-3 py-1.5 rounded-lg shrink-0" style={{ border: `1px solid ${V.borde}` }}>Editar</button>
+            : <span className="text-xs shrink-0" style={{ color: V.suave }}>Los edita el administrador</span>}
+        </div>
+        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 mt-3 text-xs">
+          {[["Resolución de licencia", institucion?.resolucion], ["Código DANE", institucion?.codigo_dane], ["Código ICFES", institucion?.codigo_icfes], ["Dirección", institucion?.direccion], ["Teléfono", institucion?.telefono], ["Correo", institucion?.correo]].map(([t, v]) => (
+            <div key={t} className="min-w-0"><dt style={{ color: V.suave }}>{t}</dt><dd className="font-semibold break-words" style={{ color: V.tinta }}>{v || "—"}</dd></div>
+          ))}
+        </dl>
+        {instError && <p className="text-xs mt-2" style={{ color: "#b42318" }}>No se pudieron leer los datos: {instError}</p>}
+      </Tarjeta>
 
       <Tarjeta paso="1" titulo="Año lectivo" texto="Las fechas limitan el calendario, las clases de hoy y el aviso de cierre de año.">
         <div className="grid grid-cols-3 gap-2 items-end">
