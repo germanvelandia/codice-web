@@ -18,7 +18,7 @@ const Tarjeta = ({ paso, titulo, texto, children }) => (
   </div>
 );
 
-export function VistaConfiguracionAnio({ onIrA }) {
+export function VistaConfiguracionAnio({ onIrA, institucion, onEditarInstitucion }) {
   const [c, setC] = useState({ ...CONFIG_BASE });
   const [anioEsc, setAnioEsc] = useState({ fecha_inicio: "", fecha_fin: "" });
   const [cargando, setCargando] = useState(true);
@@ -59,6 +59,15 @@ export function VistaConfiguracionAnio({ onIrA }) {
         <h2 className="text-[22px] font-bold tracking-tight" style={{ color: V.tinta }}>Configuración del año</h2>
         <p className="text-sm" style={{ color: V.suave }}>Es el primer paso: aquí defines los periodos y las reglas que usan el Inicio, la asistencia y los informes.</p>
       </div>
+
+      <Tarjeta paso="★" titulo="Datos de la institución" texto="Aparecen en el encabezado de las actas y planillas impresas (nombre, logo, resolución, códigos DANE e ICFES, dirección).">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="text-sm font-semibold" style={{ color: V.tinta }}>{institucion?.nombre || "Sin datos todavía"}</div>
+          {onEditarInstitucion
+            ? <button onClick={onEditarInstitucion} className="text-xs font-semibold px-3 py-1.5 rounded-lg" style={{ border: `1px solid ${V.borde}` }}>Editar datos de la institución</button>
+            : <span className="text-xs" style={{ color: V.suave }}>Los edita el administrador.</span>}
+        </div>
+      </Tarjeta>
 
       <Tarjeta paso="1" titulo="Año lectivo" texto="Las fechas limitan el calendario, las clases de hoy y el aviso de cierre de año.">
         <div className="grid grid-cols-3 gap-2 items-end">
