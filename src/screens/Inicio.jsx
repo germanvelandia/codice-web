@@ -580,6 +580,7 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
   const [cursos, setCursos] = useState([]);
   const [alertas, setAlertas] = useState({ total: 0, lista: [] });
   const [seg, setSeg] = useState({ vencidos: [], porVencer: [], programados: [] });
+  const [segError, setSegError] = useState(false);
   const [resumen, setResumen] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [nombreDocente, setNombreDocente] = useState("");
@@ -606,7 +607,7 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
       .catch(() => {});
   }, []);
 
-  useEffect(() => { fetchSemaforoSeguimientos().then(setSeg).catch(() => {}); }, []);
+  useEffect(() => { fetchSemaforoSeguimientos().then(setSeg).catch(() => setSegError(true)); }, []);
 
   useEffect(() => {
     Promise.all([api.fetchStatsDocente(), api.fetchResumenDocente(), api.fetchMiPerfil(), api.fetchResumenEntregasPorRevisar().catch(() => null)]).then(([s, r0, perfil, rev]) => {
@@ -744,7 +745,7 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
       )}
 
       {/* Compromisos y seguimientos (semáforo) */}
-      {(seg.vencidos.length + seg.porVencer.length + seg.programados.length) > 0 && (
+      {(
         <div className="bg-white rounded-2xl p-4 mb-5" style={{ border: "1px solid #e1e8e4", boxShadow: "0 8px 24px rgba(24,55,43,.06)" }}>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h2 className="text-[15px] font-bold" style={{ color: "#1d2925" }}>🤝 Compromisos y seguimientos</h2>
@@ -764,7 +765,13 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
                 {x.tema && <div className="text-[11px] truncate" style={{ color: "#6d7b75" }}>{x.tema}</div>}
               </button>
             ))}
-            {seg.vencidos.length + seg.porVencer.length === 0 && <p className="text-xs" style={{ color: "#6d7b75" }}>Nada vence esta semana. Los próximos seguimientos están programados.</p>}
+            {seg.vencidos.length + seg.porVencer.length === 0 && (
+              <p className="text-xs sm:col-span-2 lg:col-span-3" style={{ color: segError ? "#b42318" : "#6d7b75" }}>
+                {segError ? "No se pudieron leer los seguimientos."
+                  : seg.programados.length ? "Nada vence esta semana. Los demás seguimientos están programados."
+                  : "Aún no tienes seguimientos programados. Cuando registres una tutoría con «Próximo seguimiento», aparecerá aquí con su semáforo."}
+              </p>
+            )}
           </div>
         </div>
       )}
