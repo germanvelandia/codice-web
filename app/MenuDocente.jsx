@@ -18,6 +18,7 @@ export const MENU_PANEL_GRUPOS = [
       { key: "reflexiones", label: "Reflexiones del Códice", icono: "📜" },
       { key: "recuperaciones", label: "Recuperaciones", icono: "♻️" },
       { key: "proyectosforja", label: "La Forja", icono: "🔨" },
+      { key: "piex", label: "Proyectos PIEX", icono: "🚀" },
       { key: "coevaluacion", label: "Auto y coevaluación", icono: "🪞" },
     ],
   },
@@ -32,6 +33,7 @@ export const MENU_PANEL_GRUPOS = [
       { key: "guiasestudio", label: "Guías de Estudio", icono: "📘" },
       { key: "modulosestudio", label: "Módulos de Estudio", icono: "🧭" },
       { key: "biblioteca", label: "Biblioteca", icono: "📚" },
+      { key: "evidencias", label: "Banco de evidencias", icono: "🗃️" },
     ],
   },
   {
@@ -46,6 +48,7 @@ export const MENU_PANEL_GRUPOS = [
   },
   {
     key: "convivencial", label: "Convivencia e inclusión", icono: "🤝", items: [
+      { key: "seguimiento", label: "Seguimiento individual", icono: "🧑‍🏫" },
       { key: "riesgo", label: "Estudiantes en riesgo", icono: "🚨" },
       { key: "anotaciones", label: "Anotaciones", icono: "🗒️" },
       { key: "inclusion", label: "Inclusión", icono: "🧩" },
@@ -97,11 +100,13 @@ export const MENU_PANEL_GRUPOS = [
       { key: "herr_selectorestudiante", label: "Selector de Estudiante", icono: "🎯" },
       { key: "herr_bingo", label: "Bingo de Repaso", icono: "🎯" },
       { key: "herr_anuncios", label: "Anuncios", icono: "📣" },
+      { key: "configanio", label: "Configuración del año", icono: "⚙️" },
     ],
   },
   {
     key: "informes", label: "Informes y ajustes", icono: "📊", items: [
       { key: "reportes", label: "Reportes", icono: "📊" },
+      { key: "portafolio", label: "Portafolio docente", icono: "🗃️" },
       { key: "herr_informe", label: "Informe de impacto", icono: "📊" },
       { key: "herr_encuestas", label: "Encuesta de satisfacción", icono: "📝" },
       { key: "corregirnombres", label: "Corregir Nombres", icono: "🪪" },
