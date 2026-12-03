@@ -26,6 +26,7 @@ export const MENU_PANEL_GRUPOS = [
     key: "planeacion", label: "Planear", icono: "🗺️", items: [
       { key: "planeaciones", label: "Planeaciones", icono: "📝" },
       { key: "tablerosemanal", label: "Tablero Semanal", icono: "🗓️" },
+      { key: "avanceclases", label: "Avance de clases", icono: "📈" },
       { key: "horario", label: "Agenda", icono: "🗓️" },
       { key: "gcal", label: "Google Calendar", icono: "📆" },
       { key: "actividadesprogramadas", label: "Actividades Programadas", icono: "🎮" },
