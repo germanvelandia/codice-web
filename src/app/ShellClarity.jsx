@@ -29,7 +29,7 @@ export const SECCIONES_CLARITY = [
     ] },
   { key: "planificador", label: "Planificador pedagógico", icono: "▣", emoji: "🗺️",
     grupos: [
-      { titulo: "Planear", claves: ["planeaciones", "tablerosemanal", "rubricas"] },
+      { titulo: "Planear", claves: ["planeaciones", "tablerosemanal", "avanceclases", "rubricas"] },
       { titulo: "Agenda", claves: ["horario", "gcal", "actividadesprogramadas"] },
     ] },
   { key: "academica", label: "Gestión académica y calificaciones", icono: "✓", emoji: "📖",
@@ -96,7 +96,7 @@ export const DESCRIPCIONES = {
   herr_bancopreguntas: "Tus preguntas guardadas para reutilizar.", herr_formasexamen: "Genera formas A/B/C/D de un examen.", herr_consignas: "Consignas de escritura del Códice.",
   herr_trivia: "Juego Preguntados para repasar.", herr_quizvivo: "Quiz en vivo con respuestas en tiempo real.", herr_revisiontrivia: "Revisa respuestas sospechosas de Preguntados.",
   mundonota: "Convierte el avance en el Mundo en una nota.", vidanota: "Convierte la vida del juego en nota de comportamiento.",
-  planeaciones: "Unidades y clases planeadas por grado.", tablerosemanal: "Tu semana de clases en un tablero.", rubricas: "Rúbricas para evaluar con criterios.",
+  planeaciones: "Unidades y clases planeadas por grado.", tablerosemanal: "Tu semana de clases en un tablero.", avanceclases: "Clases planeadas frente a clases dictadas, por asignatura y curso.", rubricas: "Rúbricas para evaluar con criterios.",
   guiasestudio: "Guías de estudio para los estudiantes.", modulosestudio: "Módulos de estudio paso a paso.", biblioteca: "Archivos y recursos para compartir.", evidencias: "Fotos, documentos y enlaces de tu trabajo por curso, materia y periodo.",
   horario: "Horario semanal y fin del año escolar.", gcal: "Sincroniza con Google Calendar.", actividadesprogramadas: "Actividades que se activan solas en una fecha.",
   reportes: "Exporta notas y accesos a Excel.", herr_informe: "Informe del impacto de CÓDICE en tu clase.", herr_encuestas: "Encuesta de satisfacción de los estudiantes.",
