@@ -30,6 +30,17 @@ export function VistaPlanFormal({ grados, gradoActivo, periodoActivo, materiaAct
   const puesta = psClase.find((p) => p.id === puestaId) || null;
   const datos = (c, p) => ({ institucion: f.institucion, docente: f.docente, asignatura: f.materiaNombre(c.materia_id), anio: f.anio, clase: c, eje: ejePor[c.eje_id], puesta: p });
 
+  const editarClase = () => {
+    try { sessionStorage.setItem("pa_abrir_clase", JSON.stringify({ claseId: clase.id, materiaId, nivel, periodo })); } catch (e) { /* sin sesión de navegador */ }
+    onIrA && onIrA("tablerosemanal");
+  };
+  const eliminarClase = async () => {
+    if (!window.confirm(`¿Eliminar la clase «${clase.tema}» y su programación en los cursos?`)) return;
+    try {
+      await pa.eliminarClase(clase.id);
+      const c = clases.filter((x) => x.id !== clase.id); setClases(c); setPuestas((p) => p.filter((x) => x.clase_id !== clase.id)); setClaseId(c[0]?.id || "");
+    } catch (e) { setError(e.message || "No se pudo eliminar."); }
+  };
   const todasLasHojas = () => clases.flatMap((c) => { const ps = puestas.filter((p) => p.clase_id === c.id); return (ps.length ? ps : [null]).map((p) => ({ c, p })); });
   const excel = async (lista) => {
     try {
@@ -56,6 +67,8 @@ export function VistaPlanFormal({ grados, gradoActivo, periodoActivo, materiaAct
                 <option value="">Sin curso (plan general)</option>
                 {psClase.map((p) => <option key={p.id} value={p.id}>{p.curso_id}{p.fecha ? ` · ${fechaCo(p.fecha)}` : ""}</option>)}
               </select></label>
+            <button disabled={!clase} onClick={editarClase} className={BTN2} style={{ borderColor: V.borde }}>✏️ Editar esta clase</button>
+            <button disabled={!clase} onClick={eliminarClase} className={BTN2} style={{ borderColor: "#f3c7bf", color: V.rojo }}>🗑 Eliminar esta clase</button>
             <button disabled={!clase} onClick={() => setImprimir([{ c: clase, p: puesta }])} className={BTN} style={{ background: V.verde }}>🖨️ PDF</button>
             <button disabled={!clase} onClick={() => excel([{ c: clase, p: puesta }])} className={BTN2} style={{ borderColor: V.borde }}>📊 Excel</button>
             <button onClick={() => setImprimir(todasLasHojas())} className={BTN2} style={{ borderColor: V.borde }}>🖨️ Todas del período</button>
