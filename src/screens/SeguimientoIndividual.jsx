@@ -82,6 +82,9 @@ export function VistaSeguimientoIndividual({ grados, gradoActivo, onIrA }) {
                   ))}
                 </div>
               </div>
+              <div className="mb-4">
+                <Accion icono="🧑‍🎓" titulo="Ficha y reporte individual (imprimir)" texto="Datos, notas por período, asistencia, observador y compromisos en una hoja lista para PDF." onClick={() => { try { sessionStorage.setItem("ficha_estudiante", JSON.stringify({ id: elegido.id, gradoId })); } catch (e) { /* sin sesión de navegador */ } onIrA?.("ficha"); }} />
+              </div>
               <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
                 <Accion icono="📓" titulo="Observador" texto="Historial, fortalezas y dificultades del estudiante." onClick={() => setModal("observador")} />
                 <Accion icono="🤝" titulo="Tutorías y compromisos" texto="Compromisos de mejoramiento y seguimiento a procesos particulares." onClick={() => setModal("tutorias")} />
