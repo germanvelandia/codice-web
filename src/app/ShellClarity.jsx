@@ -41,7 +41,7 @@ export const SECCIONES_CLARITY = [
     ] },
   { key: "seguimiento", label: "Seguimiento individual", icono: "♙", emoji: "🧑‍🏫",
     grupos: [
-      { titulo: "Por estudiante", claves: ["seguimiento"] },
+      { titulo: "Por estudiante", claves: ["seguimiento", "ficha"] },
       { titulo: "Alertas y apoyos", claves: ["riesgo", "inclusion", "bajasvida"] },
     ] },
   { key: "convivencia", label: "Asistencia y convivencia", icono: "☑", emoji: "🤝",
@@ -96,6 +96,7 @@ export const DESCRIPCIONES = {
   herr_bancopreguntas: "Tus preguntas guardadas para reutilizar.", herr_formasexamen: "Genera formas A/B/C/D de un examen.", herr_consignas: "Consignas de escritura del Códice.",
   herr_trivia: "Juego Preguntados para repasar.", herr_quizvivo: "Quiz en vivo con respuestas en tiempo real.", herr_revisiontrivia: "Revisa respuestas sospechosas de Preguntados.",
   mundonota: "Convierte el avance en el Mundo en una nota.", vidanota: "Convierte la vida del juego en nota de comportamiento.",
+  ficha: "Datos, notas por período, asistencia, observador y compromisos de un estudiante, listos para imprimir.",
   planacademica: "Portada del módulo: para qué sirve, qué registras y la ruta de trabajo.", planformal: "Plan de clase formal para imprimir o guardar en PDF.", asignaturas: "Tus asignaturas con unidades, clases planeadas y dictadas.",
   planeaciones: "Unidades de cada período con sus clases, estándares y DBA.", tablerosemanal: "Tu semana de clases en un tablero.", avanceclases: "Clases planeadas frente a clases dictadas, por asignatura y curso.", rubricas: "Rúbricas para evaluar con criterios.",
   guiasestudio: "Guías de estudio para los estudiantes.", modulosestudio: "Módulos de estudio paso a paso.", biblioteca: "Archivos y recursos para compartir.", evidencias: "Fotos, documentos y enlaces de tu trabajo por curso, materia y periodo.",
