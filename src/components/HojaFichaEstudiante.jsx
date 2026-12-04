@@ -7,6 +7,7 @@ const F = { fontFamily: "Georgia, 'Times New Roman', serif", color: "#1e293b" };
 const th = { textAlign: "left", fontWeight: 700, padding: "3px 6px", background: "#e8f1ed", border: "1px solid #b9cbc3", fontSize: 10.5, verticalAlign: "top" };
 const td = { padding: "3px 6px", border: "1px solid #b9cbc3", fontSize: 10.5, verticalAlign: "top", whiteSpace: "pre-line", lineHeight: 1.35 };
 const fch = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : ""; };
+const iniciales = (n) => String(n || "").split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
 export const nota = (v) => (v == null || !Number.isFinite(Number(v)) ? "" : Number(v).toFixed(1));
 
 const Titulo = ({ children }) => <div className="print-avoid-break" style={{ fontWeight: 700, fontSize: 12, margin: "10px 0 4px", textTransform: "uppercase", letterSpacing: 0.5, borderBottom: "1px solid #236858", paddingBottom: 2 }}>{children}</div>;
@@ -15,11 +16,16 @@ const Vacias = ({ n, cols }) => Array.from({ length: n }, (_, i) => <tr key={"v"
 export function HojaFichaEstudiante({ institucion, docente, ficha, acudiente, observaciones, primera }) {
   const e = ficha.estudiante, { nivel, curso } = nivelYCurso(e.grado_id);
   const piar = e.piar ? "Sí" : "No";
+  const foto = e.foto_storage_url || e.foto_url || "";
   return (
     <div style={{ ...F, pageBreakBefore: primera ? "auto" : "always", marginBottom: 16 }}>
       <EncabezadoHoja institucion={institucion} titulo="FICHA Y REPORTE INDIVIDUAL DEL ESTUDIANTE" subtitulo={`Año lectivo ${ficha.anio}`} />
 
-      <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 6 }}>
+      <div style={{ display: "flex", gap: 10, alignItems: "flex-start", marginBottom: 6 }}>
+      <div style={{ width: 96, height: 120, border: "1px solid #b9cbc3", background: "#f5f7f6", flexShrink: 0, display: "grid", placeItems: "center", overflow: "hidden", fontSize: 24, fontWeight: 700, color: "#17483d" }}>
+        {foto ? <img src={foto} alt="Foto del estudiante" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : iniciales(e.nombre)}
+      </div>
+      <table style={{ flex: 1, borderCollapse: "collapse" }}>
         <tbody>
           <tr><th style={th}>ID</th><td style={td}>{e.id}</td><th style={th}>Acudiente</th><td style={td}>{acudiente?.nombre || ""}</td></tr>
           <tr><th style={th}>Nombre</th><td style={td}>{e.nombre}</td><th style={th}>Parentesco</th><td style={td}>{acudiente?.parentesco || ""}</td></tr>
@@ -29,6 +35,7 @@ export function HojaFichaEstudiante({ institucion, docente, ficha, acudiente, ob
           <tr><th style={th}>Ajustes razonables</th><td style={td} colSpan={3}>{e.ajustes_inclusion || ""}</td></tr>
         </tbody>
       </table>
+      </div>
 
       <Titulo>Resumen académico</Titulo>
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
