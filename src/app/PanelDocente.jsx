@@ -55,6 +55,9 @@ import { VistaBiblioteca } from "../screens/Biblioteca";
 import { VistaProyectosPiex } from "../screens/ProyectosPiex";
 import { VistaAlertasAsistencia } from "../screens/AlertasAsistencia";
 import { VistaPlaneacionAcademica } from "../screens/PlaneacionAcademica";
+import { VistaEvaluacionPortada } from "../screens/EvaluacionPortada";
+import { VistaEvaluacionCategorias } from "../screens/EvaluacionCategorias";
+import { VistaEvaluacionResultados } from "../screens/EvaluacionResultados";
 import { VistaPlanFormal } from "../screens/PlanFormal";
 import { VistaAsignaturas } from "../screens/Asignaturas";
 import { VistaConfiguracionAnio } from "../screens/ConfiguracionAnio";
@@ -288,6 +291,9 @@ export function Panel({ session }) {
         {tab === "tablero" && grados.length > 0 && <MarcoSeccion zonaLabel="Gamificación — Tablero Mundial" icono="🌍"><VistaTableroMundial grados={grados} gradoActivo={gradoActivo} /></MarcoSeccion>}
         {tab === "puntosconducta" && <MarcoSeccion zonaLabel="Gamificación — Puntos por conducta" icono="🎮"><VistaPuntosConducta /></MarcoSeccion>}
         {tab === "reportes" && grados.length > 0 && <MarcoSeccion zonaLabel="Informes — Reportes" icono="📊"><VistaReportes grados={grados} gradoActivo={gradoActivo} /></MarcoSeccion>}
+        {tab === "evaluacion" && <MarcoSeccion zonaLabel="Académico — Evaluación y calificaciones" icono="📝"><VistaEvaluacionPortada onIrA={irA} /></MarcoSeccion>}
+        {tab === "evcategorias" && grados.length > 0 && <MarcoSeccion zonaLabel="Académico — Categorías y %" icono="⚖️"><VistaEvaluacionCategorias grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
+        {tab === "evresultados" && grados.length > 0 && <MarcoSeccion zonaLabel="Académico — Resultados" icono="🏁"><VistaEvaluacionResultados grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
         {tab === "planacademica" && <MarcoSeccion zonaLabel="Planeación — Planeación académica" icono="🧭"><VistaPlaneacionAcademica onIrA={irA} /></MarcoSeccion>}
         {tab === "planformal" && grados.length > 0 && <MarcoSeccion zonaLabel="Planeación — Plan formal" icono="🖨️"><VistaPlanFormal grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} onIrA={irA} /></MarcoSeccion>}
         {tab === "asignaturas" && <MarcoSeccion zonaLabel="Planeación — Asignaturas" icono="📚"><VistaAsignaturas onAbrir={(materiaId, destino) => { setMateriaActiva(materiaId); irA(destino); }} /></MarcoSeccion>}
