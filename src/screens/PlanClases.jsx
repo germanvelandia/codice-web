@@ -95,7 +95,16 @@ export function VistaPlanClases({ grados, gradoActivo, periodoActivo, materiaAct
       setEjes(e); setClases(c); setPuestas(await pa.fetchPuestas(c.map((x) => x.id))); setError("");
     } catch (er) { setError(er.message || "No se pudo cargar."); }
   };
+  // Si vienes de «Plan formal» con «Editar esta clase», se abre esa clase.
+  const [abrirId, setAbrirId] = useState(null);
+  useEffect(() => {
+    try {
+      const x = JSON.parse(sessionStorage.getItem("pa_abrir_clase") || "null"); sessionStorage.removeItem("pa_abrir_clase");
+      if (x && x.claseId) { setAbrirId(x.claseId); f.setMateriaId(String(x.materiaId)); f.setNivel(String(x.nivel)); f.setPeriodo(String(x.periodo)); }
+    } catch (e) { /* sin sesión de navegador: se ignora */ }
+  }, []);
   useEffect(() => { setEditando(null); setSoloEje(""); cargar(); }, [materiaId, nivel, periodo]);
+  useEffect(() => { if (abrirId) { const c = clases.find((x) => x.id === abrirId); if (c) { setEditando({ ...c }); setAbrirId(null); } } }, [clases, abrirId]);
 
   const ejePor = useMemo(() => Object.fromEntries(ejes.map((e) => [e.id, e])), [ejes]);
   const puestasDe = (id) => puestas.filter((p) => p.clase_id === id);
@@ -159,9 +168,10 @@ export function VistaPlanClases({ grados, gradoActivo, periodoActivo, materiaAct
                   </div>
                 </div>
                 <div className="flex gap-1.5 flex-wrap">
-                  <button onClick={() => setEditando({ ...c })} className={BTN2} style={{ borderColor: V.borde }}>Editar</button>
+                  <button onClick={() => setEditando({ ...c })} className={BTN2} style={{ borderColor: V.borde }}>✏️ Editar</button>
                   <button onClick={() => setImprimir(hojas([c]))} className={BTN2} style={{ borderColor: V.borde }} title="Plan de clase formal">🖨️</button>
                   <button onClick={() => duplicar(c)} className={BTN2} style={{ borderColor: V.borde }} title="Duplicar">⧉</button>
+                  <button onClick={() => eliminar(c)} className={BTN2} style={{ borderColor: "#f3c7bf", color: V.rojo }} title="Eliminar clase">🗑 Eliminar</button>
                 </div>
               </div>
             );
