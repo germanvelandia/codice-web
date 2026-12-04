@@ -112,7 +112,8 @@ export function VistaPlanPeriodos({ grados, gradoActivo, periodoActivo, materiaA
                 <div className="text-xs mt-0.5" style={{ color: V.suave }}>{e.semanas ? `Semanas ${e.semanas} · ` : ""}{c.clases} clase(s) vinculada(s) · {c.hechas} desarrollada(s)</div>
               </div>
               <span className="text-[11px] font-bold px-2 py-1 rounded-full" style={{ background: V.menta, color: est.color }}>{est.label}</span>
-              <button onClick={() => setEditando({ ...e })} className={BTN2} style={{ borderColor: V.borde }}>Editar</button>
+              <button onClick={() => setEditando({ ...e })} className={BTN2} style={{ borderColor: V.borde }}>✏️ Editar</button>
+              <button onClick={() => eliminar(e)} className={BTN2} style={{ borderColor: "#f3c7bf", color: V.rojo }}>🗑 Eliminar</button>
               <button onClick={() => onIrA && onIrA("tablerosemanal")} className={BTN2} style={{ borderColor: V.borde }}>Clases →</button>
             </div>
             <div className="grid gap-x-6 gap-y-1 md:grid-cols-3 mt-3 text-xs" style={{ color: V.tinta }}>
