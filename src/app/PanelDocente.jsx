@@ -7,6 +7,7 @@ import { InstitucionModal } from "../screens/Institucion";
 import { VistaAdministracion } from "../screens/Administracion";
 import { VistaInicio, VistaReflexiones } from "../screens/Inicio";
 import { VistaSeguimientoIndividual } from "../screens/SeguimientoIndividual";
+import { VistaFichaEstudiante } from "../screens/FichaEstudiante";
 import { VistaPortafolioDocente } from "../screens/PortafolioDocente";
 import { VistaEstudiantesRiesgo } from "../screens/EstudiantesRiesgo";
 import { VistaAlbumesDocente } from "../screens/AlbumesDocente";
@@ -206,6 +207,7 @@ export function Panel({ session }) {
             contenidoMedio={mostrarCatalogo ? <TarjetasMenuInicio grupos={secciones} onIrA={irA} favoritos={favoritos} /> : null}
           />
         )}
+        {tab === "ficha" && grados.length > 0 && <MarcoSeccion zonaLabel="Seguimiento — Ficha y reporte del estudiante" icono="🧑‍🎓"><VistaFichaEstudiante grados={grados} gradoActivo={gradoActivo} /></MarcoSeccion>}
         {tab === "seguimiento" && grados.length > 0 && <MarcoSeccion zonaLabel="Seguimiento individual" icono="🧑‍🏫"><VistaSeguimientoIndividual grados={grados} gradoActivo={gradoActivo} onIrA={irA} /></MarcoSeccion>}
         {tab === "portafolio" && grados.length > 0 && <MarcoSeccion zonaLabel="Portafolio docente" icono="🗃️"><VistaPortafolioDocente grados={grados} gradoActivo={gradoActivo} onIrA={irA} /></MarcoSeccion>}
         {tab === "reflexiones" && <MarcoSeccion zonaLabel="Mi clase — Reflexiones del Códice" icono="📜"><VistaReflexiones onIrA={irA} /></MarcoSeccion>}
