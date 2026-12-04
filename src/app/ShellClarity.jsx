@@ -35,7 +35,7 @@ export const SECCIONES_CLARITY = [
   { key: "academica", label: "Gestión académica y calificaciones", icono: "✓", emoji: "📖",
     grupos: [
       { titulo: "Estudiantes por curso", claves: ["estudiantes", "corregirnombres"] },
-      { titulo: "Notas", claves: ["calificaciones", "recuperaciones"] },
+      { titulo: "Evaluación y calificaciones", claves: ["evaluacion", "evcategorias", "calificaciones", "evresultados", "recuperaciones"] },
       { titulo: "Evaluar", claves: ["evaluaciones", "coevaluacion", "herr_bancopreguntas", "herr_formasexamen", "herr_consignas"] },
       { titulo: "Notas desde el juego", claves: ["mundonota", "vidanota"] },
     ] },
@@ -97,6 +97,7 @@ export const DESCRIPCIONES = {
   herr_trivia: "Juego Preguntados para repasar.", herr_quizvivo: "Quiz en vivo con respuestas en tiempo real.", herr_revisiontrivia: "Revisa respuestas sospechosas de Preguntados.",
   mundonota: "Convierte el avance en el Mundo en una nota.", vidanota: "Convierte la vida del juego en nota de comportamiento.",
   ficha: "Datos, notas por período, asistencia, observador y compromisos de un estudiante, listos para imprimir.",
+  evaluacion: "Portada del módulo: para qué sirve, qué registras y la ruta de trabajo de las notas.", evcategorias: "Categorías (Saber, Hacer, Ser…), su % por asignatura, escala y nota para aprobar.", evresultados: "Promedio por categoría, definitiva, desempeño y estado, con PDF y Excel.",
   planacademica: "Portada del módulo: para qué sirve, qué registras y la ruta de trabajo.", planformal: "Plan de clase formal para imprimir o guardar en PDF.", asignaturas: "Tus asignaturas con unidades, clases planeadas y dictadas.",
   planeaciones: "Unidades de cada período con sus clases, estándares y DBA.", tablerosemanal: "Tu semana de clases en un tablero.", avanceclases: "Clases planeadas frente a clases dictadas, por asignatura y curso.", rubricas: "Rúbricas para evaluar con criterios.",
   guiasestudio: "Guías de estudio para los estudiantes.", modulosestudio: "Módulos de estudio paso a paso.", biblioteca: "Archivos y recursos para compartir.", evidencias: "Fotos, documentos y enlaces de tu trabajo por curso, materia y periodo.",
