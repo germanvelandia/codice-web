@@ -11,7 +11,9 @@ export const MENU_PANEL_GRUPOS = [
   {
     key: "miclase", label: "Mi clase", icono: "🎓", items: [
       { key: "estudiantes", label: "Estudiantes", icono: "🏰" },
+      { key: "asisportada", label: "Control de asistencia", icono: "✅" },
       { key: "asistencia", label: "Asistencia", icono: "📋" },
+      { key: "asisresumen", label: "Resumen por estudiante", icono: "📊" },
       { key: "alertasasistencia", label: "Alertas de asistencia", icono: "🚨" },
       { key: "evaluacion", label: "Evaluación y calificaciones", icono: "📝" },
       { key: "evcategorias", label: "Categorías y %", icono: "⚖️" },
