@@ -24,6 +24,7 @@ export const SECCIONES_CLARITY = [
   { key: "panel", label: "Panel de control", icono: "▦", emoji: "🏠",
     grupos: [
       { titulo: "Hoy", claves: ["inicio", "entregasrevisar", "reflexiones"] },
+      { titulo: "Agenda docente", claves: ["agendaportada", "agenda", "agendacalendario"] },
       { titulo: "Comunicar", claves: ["herr_anuncios"] },
       { titulo: "Configurar", claves: ["configanio"] },
     ] },
@@ -56,7 +57,7 @@ export const SECCIONES_CLARITY = [
     ] },
   { key: "reportes", label: "Informes y reportes", icono: "▥", emoji: "📊",
     grupos: [
-      { titulo: "Informes", claves: ["reportes", "imprimir", "herr_informe", "herr_encuestas"] },
+      { titulo: "Informes y seguimiento", claves: ["informesportada", "informecoord", "compromisos", "reportes", "imprimir", "herr_informe", "herr_encuestas"] },
       { titulo: "Rankings", claves: ["herr_rankingganancias", "herr_rankdiplomas", "tablero"] },
     ] },
   { key: "portafolio", label: "Portafolio docente", icono: "▨", emoji: "🗃️",
@@ -97,6 +98,8 @@ export const DESCRIPCIONES = {
   herr_trivia: "Juego Preguntados para repasar.", herr_quizvivo: "Quiz en vivo con respuestas en tiempo real.", herr_revisiontrivia: "Revisa respuestas sospechosas de Preguntados.",
   mundonota: "Convierte el avance en el Mundo en una nota.", vidanota: "Convierte la vida del juego en nota de comportamiento.",
   ficha: "Datos, notas por período, asistencia, observador y compromisos de un estudiante, listos para imprimir.",
+  informesportada: "Portada: para qué sirve el módulo y su ruta de trabajo.", informecoord: "Informe por período, asignatura y grupo con estudiantes en riesgo, en PDF y Excel.", compromisos: "Compromisos firmados con acudientes y fechas de seguimiento.",
+  agendaportada: "Portada: para qué sirve la agenda y tus próximos eventos.", agenda: "Reuniones, entregas, cierres de notas, tareas y recordatorios con alertas.", agendacalendario: "Tu mes en un calendario; agrega pendientes con un clic.",
   asisportada: "Portada del módulo: para qué sirve, qué registras y la ruta de trabajo de la asistencia.", asisresumen: "% de asistencia, fallas por asignatura, asistentes por clase y alerta de límite, con PDF y Excel.",
   evaluacion: "Portada del módulo: para qué sirve, qué registras y la ruta de trabajo de las notas.", evcategorias: "Categorías (Saber, Hacer, Ser…), su % por asignatura, escala y nota para aprobar.", evresultados: "Promedio por categoría, definitiva, desempeño y estado, con PDF y Excel.",
   planacademica: "Portada del módulo: para qué sirve, qué registras y la ruta de trabajo.", planformal: "Plan de clase formal para imprimir o guardar en PDF.", asignaturas: "Tus asignaturas con unidades, clases planeadas y dictadas.",
