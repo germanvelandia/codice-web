@@ -5,10 +5,16 @@ import { createPortal } from "react-dom";
 
 export function ImpresionPortal({ children, onFin }) {
   useEffect(() => {
-    const id = setTimeout(() => window.print(), 250);
+    // Espera a que carguen las imágenes (fotos, logo) para que salgan en el PDF; máximo 4 segundos.
+    let cancelado = false;
+    const esperar = () => Promise.race([
+      Promise.all(Array.from(document.querySelectorAll(".print-only img")).filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = r; i.onerror = r; }))),
+      new Promise((r) => setTimeout(r, 4000)),
+    ]);
+    const id = setTimeout(() => esperar().then(() => { if (!cancelado) window.print(); }), 250);
     const fin = () => onFin && onFin();
     window.addEventListener("afterprint", fin);
-    return () => { clearTimeout(id); window.removeEventListener("afterprint", fin); };
+    return () => { cancelado = true; clearTimeout(id); window.removeEventListener("afterprint", fin); };
   }, []);
   return createPortal(<div className="print-only" style={{ maxWidth: "182mm", margin: "0 auto" }}>{children}</div>, document.body);
 }
