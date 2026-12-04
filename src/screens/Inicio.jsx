@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabaseClient";
 import { esGrupoMixto } from "../lib/gruposMixtos";
 import { fetchSemaforoSeguimientos } from "../lib/compromisosApi";
 import { fetchConfigAnio } from "../lib/configAnio";
+import * as pa from "../lib/planAcademicoApi";
 import { fetchAlertasAsistencia, rangoDe } from "../lib/asistenciaAlertas";
 import { FotoLightbox } from "./Estudiantes";
 import { TextoEnriquecido, textoPlano } from "../components/RichText";
@@ -588,6 +589,8 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
   const [cargando, setCargando] = useState(true);
   const [nombreDocente, setNombreDocente] = useState("");
   const [pendientesHoy, setPendientesHoy] = useState({});
+  const [pendPA, setPendPA] = useState(null); // clases programadas por dictar (planeación nueva)
+  useEffect(() => { pa.contarPendientes().then(setPendPA).catch(() => {}); }, []);
   const [marcandoId, setMarcandoId] = useState(null);
   const [observacionAbiertaId, setObservacionAbiertaId] = useState(null);
   const [bitacoraAbierta, setBitacoraAbierta] = useState(null); // { gradoId, materiaId, materiaNombre, fecha }
@@ -629,7 +632,7 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
       const r = rev ? { ...r0, entregasPendientes: (rev.evaluaciones || []).reduce((a, e) => a + e.cantidad, 0), tareasSinCalificar: (rev.tareas || []).reduce((a, t) => a + t.cantidad, 0) } : r0;
       setStats(s); setResumen(r); setNombreDocente(perfil?.nombre || ""); setCargando(false);
       const pares = (r?.clasesHoy || []).filter((h) => h.materia_id && h.grado_id).map((h) => ({ materiaId: h.materia_id, gradoId: h.grado_id, horarioId: h.id }));
-      if (pares.length > 0) api.fetchClasesPendientesDeHoy(pares).then(setPendientesHoy);
+      if (pares.length > 0) pa.fetchPendientesHoy(pares).then(setPendientesHoy).catch(() => setPendientesHoy({}));
     });
   }, []);
 
@@ -638,13 +641,10 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
     if (!info) return;
     setMarcandoId(horarioId);
     try {
-      if (info.dictado) {
-        await api.editarDictado(info.dictado.id, { estado, fecha: new Date().toISOString().slice(0, 10) });
-      } else {
-        await api.crearDictado(info.clase.id, gradoId, new Date().toISOString().slice(0, 10), estado);
-      }
+      await pa.marcarPuestaHoy(info.dictado.id, estado);
+      pa.contarPendientes().then(setPendPA).catch(() => {});
       const pares = (resumen?.clasesHoy || []).filter((h) => h.materia_id && h.grado_id).map((h) => ({ materiaId: h.materia_id, gradoId: h.grado_id, horarioId: h.id }));
-      const actualizado = await api.fetchClasesPendientesDeHoy(pares);
+      const actualizado = await pa.fetchPendientesHoy(pares);
       setPendientesHoy(actualizado);
     } catch (e) {
       alert("Error al marcar: " + e.message);
@@ -655,10 +655,10 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
   const guardarObservacionRapida = async (horarioId) => {
     const info = pendientesHoy[horarioId];
     if (!info?.dictado) { alert("Marcá primero un estado (Dictada/Alterada/Aplazada) antes de agregar la nota."); return; }
-    await api.editarDictado(info.dictado.id, { observacion: observacionTemp.trim() || null });
+    await pa.actualizarPuesta(info.dictado.id, { observaciones: observacionTemp.trim() || null });
     setObservacionAbiertaId(null);
     const pares = (resumen?.clasesHoy || []).filter((h) => h.materia_id && h.grado_id).map((h) => ({ materiaId: h.materia_id, gradoId: h.grado_id, horarioId: h.id }));
-    api.fetchClasesPendientesDeHoy(pares).then(setPendientesHoy);
+    pa.fetchPendientesHoy(pares).then(setPendientesHoy).catch(() => {});
   };
 
   const hoy = new Date();
@@ -687,7 +687,7 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
     { col: "urgente", n: resumen.entregasPendientes || 0, label: "Entregas de evaluaciones por revisar", icono: "📝", onClick: irSeguro("evaluaciones") },
     { col: "urgente", n: resumen.tareasSinCalificar || 0, label: "Proyectos y Forja por calificar", icono: "📖", onClick: irSeguro("entregasrevisar") },
     { col: "urgente", n: resumen.codiceSinRevisar || 0, label: "Reflexiones del Códice sin revisar", icono: "🪞", onClick: irSeguro("reflexiones") },
-    { col: "proceso", n: resumen.clasesPendientes || 0, label: "Clases planeadas por dictar", icono: "🗓️", onClick: irSeguro("planeaciones") },
+    { col: "proceso", n: (pendPA ?? resumen.clasesPendientes ?? 0), label: "Clases planeadas por dictar", icono: "🗓️", onClick: irSeguro("planeaciones") },
     { col: "proceso", n: (resumen.clasesHoy || []).length, label: "Clases de hoy", icono: "🎓", onClick: irSeguro("asistencia") },
   ];
 
@@ -715,7 +715,7 @@ export function VistaInicio({ onIrA, soloEncabezado, accionSuperior, contenidoMe
           { icono: "▤", label: "Cursos configurados", valor: cursos.length, nota: "Grados activos", onClick: irSeguro("grupo:cursos") },
           { icono: "♙", label: "Estudiantes registrados", valor: totalEstudiantes, nota: "En todos los cursos", onClick: irSeguro("estudiantes") },
           { icono: "✓", label: "Por revisar", valor: totalPorRevisar, nota: "Entregas, proyectos y reflexiones", onClick: irSeguro("entregasrevisar") },
-          { icono: "▣", label: "Clases de hoy", valor: (resumen.clasesHoy || []).length, nota: `${resumen.clasesPendientes || 0} planeadas por dictar`, onClick: irSeguro("planeaciones") },
+          { icono: "▣", label: "Clases de hoy", valor: (resumen.clasesHoy || []).length, nota: `${(pendPA ?? resumen.clasesPendientes ?? 0)} planeadas por dictar`, onClick: irSeguro("planeaciones") },
         ].map((t) => (
           <button key={t.label} onClick={t.onClick} className="text-left bg-white rounded-2xl p-4 hover:shadow-md transition min-w-0" style={{ border: "1px solid #e1e8e4", boxShadow: "0 8px 24px rgba(24,55,43,.06)" }}>
             <span className="float-right w-9 h-9 rounded-xl grid place-items-center text-lg" style={{ background: "#e8f1ed", color: "#17483d" }}>{t.icono}</span>
