@@ -33,6 +33,17 @@ export function VistaAsignaturas({ onAbrir }) {
     return { m, ej: ej.length, cl: cl.length, periodos, cursos };
   }), [materias, ejes, clases, reg]);
 
+  const [renombrando, setRenombrando] = useState(null), [nuevoNombre, setNuevoNombre] = useState("");
+  const renombrar = async (m) => {
+    const n = nuevoNombre.trim(); if (!n || n.length > 80) return;
+    try { await api.renombrarMateria(m.id, n); setRenombrando(null); await cargar(); } catch (e) { setError(e.message || "No se pudo renombrar."); }
+  };
+  const eliminar = async (m) => {
+    const t = window.prompt(`Eliminar la asignatura «${m.nombre}» borra también sus notas, actividades y datos asociados. Esta acción no se puede deshacer.\n\nPara confirmar escribe el nombre exacto de la asignatura:`);
+    if (t === null) return;
+    if (t.trim() !== m.nombre) { setError("El nombre no coincide: no se eliminó nada."); return; }
+    try { await api.eliminarMateria(m.id); await cargar(); } catch (e) { setError(e.message || "No se pudo eliminar."); }
+  };
   const crear = async () => {
     const n = nombre.trim(); if (!n || n.length > 80) return;
     setOcupado(true);
@@ -50,7 +61,11 @@ export function VistaAsignaturas({ onAbrir }) {
       <div className="grid gap-3 lg:grid-cols-2 mb-5">
         {resumen.map(({ m, ej, cl, periodos, cursos }) => (
           <div key={m.id} className="rounded-2xl bg-white p-4" style={CAJA}>
-            <div className="font-bold" style={{ color: V.tinta }}>📚 {m.nombre}</div>
+            {renombrando === m.id ? (
+              <div className="flex gap-2 mb-1"><input autoFocus value={nuevoNombre} maxLength={80} onChange={(e) => setNuevoNombre(e.target.value)} onKeyDown={(e) => e.key === "Enter" && renombrar(m)} className="flex-1 text-sm rounded-lg px-3 py-1.5 border border-slate-300 outline-none" />
+                <button onClick={() => renombrar(m)} className="text-xs font-bold px-3 py-1.5 rounded-full text-white" style={{ background: V.verde }}>Guardar</button>
+                <button onClick={() => setRenombrando(null)} className={BTN2 + " !text-xs"} style={{ borderColor: V.borde }}>Cancelar</button></div>
+            ) : <div className="font-bold" style={{ color: V.tinta }}>📚 {m.nombre}</div>}
             <div className="text-xs mb-2" style={{ color: V.suave }}>{ej} eje(s) · {cl} clase(s) planeadas · períodos {periodos.length ? periodos.join(", ") : "—"}</div>
             {cursos.length === 0 ? <div className="text-xs mb-3" style={{ color: V.suave }}>Aún no hay clases programadas en cursos.</div> : (
               <div className="mb-3 space-y-1.5">
@@ -67,6 +82,8 @@ export function VistaAsignaturas({ onAbrir }) {
               <button onClick={() => onAbrir && onAbrir(String(m.id), "planeaciones")} className="text-xs font-bold px-3 py-1.5 rounded-full text-white" style={{ background: V.verde }}>Por períodos</button>
               <button onClick={() => onAbrir && onAbrir(String(m.id), "tablerosemanal")} className={BTN2 + " !text-xs"} style={{ borderColor: V.borde }}>Clases</button>
               <button onClick={() => onAbrir && onAbrir(String(m.id), "avanceclases")} className={BTN2 + " !text-xs"} style={{ borderColor: V.borde }}>Registro</button>
+              <button onClick={() => { setRenombrando(m.id); setNuevoNombre(m.nombre); }} className={BTN2 + " !text-xs"} style={{ borderColor: V.borde }}>✏️ Renombrar</button>
+              <button onClick={() => eliminar(m)} className={BTN2 + " !text-xs"} style={{ borderColor: "#f3c7bf", color: V.rojo }}>🗑 Eliminar</button>
             </div>
           </div>
         ))}
