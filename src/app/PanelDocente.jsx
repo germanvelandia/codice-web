@@ -55,6 +55,8 @@ import { VistaBiblioteca } from "../screens/Biblioteca";
 import { VistaProyectosPiex } from "../screens/ProyectosPiex";
 import { VistaAlertasAsistencia } from "../screens/AlertasAsistencia";
 import { VistaPlaneacionAcademica } from "../screens/PlaneacionAcademica";
+import { VistaAsistenciaPortada } from "../screens/AsistenciaPortada";
+import { VistaAsistenciaResumen } from "../screens/AsistenciaResumen";
 import { VistaEvaluacionPortada } from "../screens/EvaluacionPortada";
 import { VistaEvaluacionCategorias } from "../screens/EvaluacionCategorias";
 import { VistaEvaluacionResultados } from "../screens/EvaluacionResultados";
@@ -291,6 +293,8 @@ export function Panel({ session }) {
         {tab === "tablero" && grados.length > 0 && <MarcoSeccion zonaLabel="Gamificación — Tablero Mundial" icono="🌍"><VistaTableroMundial grados={grados} gradoActivo={gradoActivo} /></MarcoSeccion>}
         {tab === "puntosconducta" && <MarcoSeccion zonaLabel="Gamificación — Puntos por conducta" icono="🎮"><VistaPuntosConducta /></MarcoSeccion>}
         {tab === "reportes" && grados.length > 0 && <MarcoSeccion zonaLabel="Informes — Reportes" icono="📊"><VistaReportes grados={grados} gradoActivo={gradoActivo} /></MarcoSeccion>}
+        {tab === "asisportada" && <MarcoSeccion zonaLabel="Asistencia — Control de asistencia" icono="✅"><VistaAsistenciaPortada onIrA={irA} /></MarcoSeccion>}
+        {tab === "asisresumen" && grados.length > 0 && <MarcoSeccion zonaLabel="Asistencia — Resumen por estudiante" icono="📊"><VistaAsistenciaResumen grados={grados} gradoActivo={gradoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
         {tab === "evaluacion" && <MarcoSeccion zonaLabel="Académico — Evaluación y calificaciones" icono="📝"><VistaEvaluacionPortada onIrA={irA} /></MarcoSeccion>}
         {tab === "evcategorias" && grados.length > 0 && <MarcoSeccion zonaLabel="Académico — Categorías y %" icono="⚖️"><VistaEvaluacionCategorias grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
         {tab === "evresultados" && grados.length > 0 && <MarcoSeccion zonaLabel="Académico — Resultados" icono="🏁"><VistaEvaluacionResultados grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
