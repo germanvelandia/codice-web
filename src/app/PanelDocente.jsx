@@ -55,6 +55,12 @@ import { VistaBiblioteca } from "../screens/Biblioteca";
 import { VistaProyectosPiex } from "../screens/ProyectosPiex";
 import { VistaAlertasAsistencia } from "../screens/AlertasAsistencia";
 import { VistaPlaneacionAcademica } from "../screens/PlaneacionAcademica";
+import { VistaInformesPortada } from "../screens/InformesPortada";
+import { VistaInformeCoordinacion } from "../screens/InformeCoordinacion";
+import { VistaCompromisos } from "../screens/Compromisos";
+import { VistaAgendaPortada } from "../screens/AgendaPortada";
+import { VistaAgenda } from "../screens/AgendaDocente";
+import { VistaAgendaCalendario } from "../screens/AgendaCalendario";
 import { VistaAsistenciaPortada } from "../screens/AsistenciaPortada";
 import { VistaAsistenciaResumen } from "../screens/AsistenciaResumen";
 import { VistaEvaluacionPortada } from "../screens/EvaluacionPortada";
@@ -293,6 +299,12 @@ export function Panel({ session }) {
         {tab === "tablero" && grados.length > 0 && <MarcoSeccion zonaLabel="Gamificación — Tablero Mundial" icono="🌍"><VistaTableroMundial grados={grados} gradoActivo={gradoActivo} /></MarcoSeccion>}
         {tab === "puntosconducta" && <MarcoSeccion zonaLabel="Gamificación — Puntos por conducta" icono="🎮"><VistaPuntosConducta /></MarcoSeccion>}
         {tab === "reportes" && grados.length > 0 && <MarcoSeccion zonaLabel="Informes — Reportes" icono="📊"><VistaReportes grados={grados} gradoActivo={gradoActivo} /></MarcoSeccion>}
+        {tab === "informesportada" && <MarcoSeccion zonaLabel="Informes — Informes y seguimiento" icono="📊"><VistaInformesPortada onIrA={irA} /></MarcoSeccion>}
+        {tab === "informecoord" && grados.length > 0 && <MarcoSeccion zonaLabel="Informes — Informe para coordinación" icono="📑"><VistaInformeCoordinacion grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
+        {tab === "compromisos" && grados.length > 0 && <MarcoSeccion zonaLabel="Informes — Compromisos con acudientes" icono="🤝"><VistaCompromisos grados={grados} gradoActivo={gradoActivo} /></MarcoSeccion>}
+        {tab === "agendaportada" && <MarcoSeccion zonaLabel="Agenda — Agenda docente" icono="📅"><VistaAgendaPortada onIrA={irA} /></MarcoSeccion>}
+        {tab === "agenda" && <MarcoSeccion zonaLabel="Agenda — Pendientes" icono="🗒️"><VistaAgenda grados={grados} /></MarcoSeccion>}
+        {tab === "agendacalendario" && <MarcoSeccion zonaLabel="Agenda — Calendario mensual" icono="🗓️"><VistaAgendaCalendario grados={grados} /></MarcoSeccion>}
         {tab === "asisportada" && <MarcoSeccion zonaLabel="Asistencia — Control de asistencia" icono="✅"><VistaAsistenciaPortada onIrA={irA} /></MarcoSeccion>}
         {tab === "asisresumen" && grados.length > 0 && <MarcoSeccion zonaLabel="Asistencia — Resumen por estudiante" icono="📊"><VistaAsistenciaResumen grados={grados} gradoActivo={gradoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
         {tab === "evaluacion" && <MarcoSeccion zonaLabel="Académico — Evaluación y calificaciones" icono="📝"><VistaEvaluacionPortada onIrA={irA} /></MarcoSeccion>}
