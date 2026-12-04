@@ -6,6 +6,9 @@ export const MENU_PANEL_GRUPOS = [
     key: "inicio_grupo", label: "Inicio", icono: "🏠", items: [
       { key: "inicio", label: "Inicio", icono: "🏠" },
       { key: "entregasrevisar", label: "Entregas por revisar", icono: "📝" },
+      { key: "agendaportada", label: "Agenda docente", icono: "📅" },
+      { key: "agenda", label: "Agenda", icono: "🗒️" },
+      { key: "agendacalendario", label: "Calendario mensual", icono: "🗓️" },
     ],
   },
   {
@@ -116,6 +119,9 @@ export const MENU_PANEL_GRUPOS = [
   },
   {
     key: "informes", label: "Informes y ajustes", icono: "📊", items: [
+      { key: "informesportada", label: "Informes y seguimiento", icono: "📊" },
+      { key: "informecoord", label: "Informe para coordinación", icono: "📑" },
+      { key: "compromisos", label: "Compromisos con acudientes", icono: "🤝" },
       { key: "reportes", label: "Reportes", icono: "📊" },
       { key: "portafolio", label: "Portafolio docente", icono: "🗃️" },
       { key: "herr_informe", label: "Informe de impacto", icono: "📊" },
