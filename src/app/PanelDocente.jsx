@@ -46,13 +46,13 @@ import { VistaTableroMundial } from "../screens/TableroMundial";
 import { VistaPuntosConducta } from "../screens/PuntosConducta";
 import { VistaReportes } from "../screens/Reportes";
 import { VistaHorario } from "../screens/Horario";
-import { VistaPlaneaciones } from "../screens/Planeaciones";
-import { VistaTableroSemanal } from "../screens/TableroSemanal";
+import { VistaPlanPeriodos } from "../screens/PlanPeriodos";
+import { VistaPlanClases } from "../screens/PlanClases";
+import { VistaRegistroClases } from "../screens/RegistroClases";
 import { VistaRubricas } from "../screens/Rubricas";
 import { VistaBiblioteca } from "../screens/Biblioteca";
 import { VistaProyectosPiex } from "../screens/ProyectosPiex";
 import { VistaAlertasAsistencia } from "../screens/AlertasAsistencia";
-import { VistaAvanceClases } from "../screens/AvanceClases";
 import { VistaPlaneacionAcademica } from "../screens/PlaneacionAcademica";
 import { VistaPlanFormal } from "../screens/PlanFormal";
 import { VistaAsignaturas } from "../screens/Asignaturas";
@@ -287,17 +287,17 @@ export function Panel({ session }) {
         {tab === "puntosconducta" && <MarcoSeccion zonaLabel="Gamificación — Puntos por conducta" icono="🎮"><VistaPuntosConducta /></MarcoSeccion>}
         {tab === "reportes" && grados.length > 0 && <MarcoSeccion zonaLabel="Informes — Reportes" icono="📊"><VistaReportes grados={grados} gradoActivo={gradoActivo} /></MarcoSeccion>}
         {tab === "planacademica" && <MarcoSeccion zonaLabel="Planeación — Planeación académica" icono="🧭"><VistaPlaneacionAcademica onIrA={irA} /></MarcoSeccion>}
-        {tab === "planformal" && grados.length > 0 && <MarcoSeccion zonaLabel="Planeación — Plan formal" icono="🖨️"><VistaPlanFormal grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
+        {tab === "planformal" && grados.length > 0 && <MarcoSeccion zonaLabel="Planeación — Plan formal" icono="🖨️"><VistaPlanFormal grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} onIrA={irA} /></MarcoSeccion>}
         {tab === "asignaturas" && <MarcoSeccion zonaLabel="Planeación — Asignaturas" icono="📚"><VistaAsignaturas onAbrir={(materiaId, destino) => { setMateriaActiva(materiaId); irA(destino); }} /></MarcoSeccion>}
         {tab === "horario" && grados.length > 0 && <MarcoSeccion zonaLabel="Planeación — Horario" icono="🗓️"><VistaHorario grados={grados} /></MarcoSeccion>}
-        {tab === "planeaciones" && grados.length > 0 && <MarcoSeccion zonaLabel="Planeación — Por períodos" icono="🗺️"><VistaPlaneaciones grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
-        {tab === "tablerosemanal" && grados.length > 0 && <MarcoSeccion zonaLabel="Planeación — Semanal" icono="🗺️"><VistaTableroSemanal grados={grados} /></MarcoSeccion>}
+        {tab === "planeaciones" && grados.length > 0 && <MarcoSeccion zonaLabel="Planeación — Por períodos" icono="🗺️"><VistaPlanPeriodos grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} onIrA={irA} /></MarcoSeccion>}
+        {tab === "tablerosemanal" && grados.length > 0 && <MarcoSeccion zonaLabel="Planeación — Semanal" icono="🗓️"><VistaPlanClases grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} onIrA={irA} /></MarcoSeccion>}
         {tab === "rubricas" && <MarcoSeccion zonaLabel="Planeación — Rúbricas" icono="🗺️"><VistaRubricas /></MarcoSeccion>}
         {tab === "biblioteca" && grados.length > 0 && <MarcoSeccion zonaLabel="Planeación — Biblioteca" icono="🗺️"><VistaBiblioteca grados={grados} gradoActivo={gradoActivo} /></MarcoSeccion>}
         {tab === "evidencias" && <MarcoSeccion zonaLabel="Recursos — Banco de evidencias" icono="🗃️"><VistaBancoEvidencias grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
         {tab === "piex" && grados.length > 0 && <MarcoSeccion zonaLabel="Proyectos — PIEX" icono="🚀"><VistaProyectosPiex grados={grados} gradoActivo={gradoActivo} periodoActivo={periodoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
         {tab === "configanio" && <MarcoSeccion zonaLabel="Panel — Configuración del año" icono="⚙️"><VistaConfiguracionAnio onIrA={irA} institucion={institucion} onEditarInstitucion={esAdminEfectivo ? () => setInstitucionAbierta(true) : null} /></MarcoSeccion>}
-        {tab === "avanceclases" && grados.length > 0 && <MarcoSeccion zonaLabel="Planeación — Registro de clases" icono="📈"><VistaAvanceClases grados={grados} periodoActivo={periodoActivo} /></MarcoSeccion>}
+        {tab === "avanceclases" && <MarcoSeccion zonaLabel="Planeación — Registro de clases" icono="📈"><VistaRegistroClases grados={grados} /></MarcoSeccion>}
         {tab === "alertasasistencia" && <MarcoSeccion zonaLabel="Asistencia — Alertas" icono="🚨"><VistaAlertasAsistencia onIrA={irA} /></MarcoSeccion>}
         {tab === "comarca" && grados.length > 0 && (
           <MarcoSeccion zonaLabel="Comarca de Oakhaven" icono="🏛️">
