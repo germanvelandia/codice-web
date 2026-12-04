@@ -46,7 +46,7 @@ export const SECCIONES_CLARITY = [
     ] },
   { key: "convivencia", label: "Asistencia y convivencia", icono: "☑", emoji: "🤝",
     grupos: [
-      { titulo: "Asistencia", claves: ["asistencia", "alertasasistencia", "direccioncurso"] },
+      { titulo: "Control de asistencia", claves: ["asisportada", "asistencia", "asisresumen", "alertasasistencia", "direccioncurso"] },
       { titulo: "Convivencia", claves: ["anotaciones", "puntosconducta"] },
     ] },
   { key: "recursos", label: "Banco de recursos y evidencias", icono: "▤", emoji: "📚",
@@ -97,6 +97,7 @@ export const DESCRIPCIONES = {
   herr_trivia: "Juego Preguntados para repasar.", herr_quizvivo: "Quiz en vivo con respuestas en tiempo real.", herr_revisiontrivia: "Revisa respuestas sospechosas de Preguntados.",
   mundonota: "Convierte el avance en el Mundo en una nota.", vidanota: "Convierte la vida del juego en nota de comportamiento.",
   ficha: "Datos, notas por período, asistencia, observador y compromisos de un estudiante, listos para imprimir.",
+  asisportada: "Portada del módulo: para qué sirve, qué registras y la ruta de trabajo de la asistencia.", asisresumen: "% de asistencia, fallas por asignatura, asistentes por clase y alerta de límite, con PDF y Excel.",
   evaluacion: "Portada del módulo: para qué sirve, qué registras y la ruta de trabajo de las notas.", evcategorias: "Categorías (Saber, Hacer, Ser…), su % por asignatura, escala y nota para aprobar.", evresultados: "Promedio por categoría, definitiva, desempeño y estado, con PDF y Excel.",
   planacademica: "Portada del módulo: para qué sirve, qué registras y la ruta de trabajo.", planformal: "Plan de clase formal para imprimir o guardar en PDF.", asignaturas: "Tus asignaturas con unidades, clases planeadas y dictadas.",
   planeaciones: "Unidades de cada período con sus clases, estándares y DBA.", tablerosemanal: "Tu semana de clases en un tablero.", avanceclases: "Clases planeadas frente a clases dictadas, por asignatura y curso.", rubricas: "Rúbricas para evaluar con criterios.",
