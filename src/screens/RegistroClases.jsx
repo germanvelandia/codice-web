@@ -9,7 +9,7 @@ import { fetchConfigAnio } from "../lib/configAnio";
 import { supabase } from "../lib/supabaseClient";
 import { Aviso, SEL, BTN, BTN2, V, CAJA, hoyISO, fechaCo, diaDe } from "../components/FiltroPlan";
 
-function Fila({ p, nombreMateria, onGuardar, onError }) {
+function Fila({ p, nombreMateria, onGuardar, onEliminar, onError }) {
   const c = p.pa_clases || {};
   const [abierto, setAbierto] = useState(false), [d, setD] = useState(p), [ocupado, setOcupado] = useState(false);
   useEffect(() => setD(p), [p]);
@@ -29,7 +29,8 @@ function Fila({ p, nombreMateria, onGuardar, onError }) {
         </div>
         <span className="text-[11px] font-bold px-2 py-1 rounded-full" style={{ background: V.menta, color: info.color }}>{vencida ? "Sin registrar" : info.label}</span>
         {p.estado === "pendiente" && <button disabled={ocupado} onClick={() => guardar({ estado: "desarrollada" })} className={BTN2} style={{ borderColor: V.borde, color: "#236858" }}>✓ Desarrollada</button>}
-        <button onClick={() => setAbierto((a) => !a)} className={BTN2} style={{ borderColor: V.borde }}>{abierto ? "Cerrar" : "Registrar"}</button>
+        <button onClick={() => setAbierto((a) => !a)} className={BTN2} style={{ borderColor: V.borde }}>{abierto ? "Cerrar" : "✏️ Registrar / modificar"}</button>
+        <button onClick={() => onEliminar(p)} className={BTN2} style={{ borderColor: "#f3c7bf", color: V.rojo }} title="Quitar esta clase del curso">🗑 Eliminar</button>
       </div>
       {abierto && (
         <div className="grid gap-3 md:grid-cols-4 mt-3">
@@ -60,6 +61,7 @@ export function VistaRegistroClases({ grados = [] }) {
   }, []);
   const nombreMateria = (id) => materias.find((m) => String(m.id) === String(id))?.nombre || "";
 
+  const quitar = async (p) => { if (!window.confirm("¿Eliminar esta clase programada en el curso? Se pierde su registro (la clase planeada se conserva).")) return; try { await pa.eliminarPuesta(p.id); await cargar(); } catch (e) { setError(e.message || "No se pudo eliminar."); } };
   const guardar = async (id, d) => { await pa.actualizarPuesta(id, { estado: d.estado, fecha: d.fecha, tema_desarrollado: d.tema_desarrollado, observaciones: d.observaciones, evidencia: d.evidencia, asistentes: d.asistentes, ausentes: d.ausentes }); await cargar(); };
 
   const lista = useMemo(() => (filas || []).filter((p) => (!curso || p.curso_id === curso) && (!materia || String(p.pa_clases?.materia_id) === materia) && (!periodo || String(p.pa_clases?.periodo) === periodo) && (!estado || p.estado === estado))
@@ -90,7 +92,7 @@ export function VistaRegistroClases({ grados = [] }) {
       </div>
       <Aviso>{error}</Aviso>
       {total === 0 && <div className="rounded-2xl bg-white p-6 text-sm text-center" style={{ ...CAJA, color: V.suave }}>No hay clases programadas con este filtro. Programa tus clases en «Semanal» (botón «Poner esta clase en los cursos»).</div>}
-      {lista.map((p) => <Fila key={p.id} p={p} nombreMateria={nombreMateria} onGuardar={guardar} onError={setError} />)}
+      {lista.map((p) => <Fila key={p.id} p={p} nombreMateria={nombreMateria} onGuardar={guardar} onEliminar={quitar} onError={setError} />)}
 
       {imprimir && (
         <ImpresionPortal onFin={() => setImprimir(false)}>
