@@ -25,7 +25,7 @@ export async function fetchFichaEstudiante(id) {
   if (error) throw error;
   if (!est) throw new Error("No se encontró al estudiante o no tienes acceso.");
   const anio = cfg.anio || new Date().getFullYear();
-  const [acu, notas, asis, anot, actas, rem, tut, obs, mats] = await Promise.all([
+  const [acu, notas, asis, anot, actas, rem, tut, obs, mats, comAcu] = await Promise.all([
     seguro(supabase.from("acudientes").select("*").eq("estudiante_id", id).maybeSingle().then((r) => r.data), null),
     seguro(traer(() => supabase.from("notas_finales_periodo").select("materia_id, periodo, nota").eq("estudiante_id", id)), []),
     seguro(traer(() => supabase.from("asistencia").select("materia_id, codigo, fecha").eq("estudiante_id", id).order("fecha")), []),
@@ -35,6 +35,7 @@ export async function fetchFichaEstudiante(id) {
     seguro(supabase.from("tutorias_individuales").select("*").eq("estudiante_id", id).then((r) => r.data || []), []),
     seguro(supabase.from("ficha_observaciones").select("texto").eq("estudiante_id", id).eq("anio", anio).maybeSingle().then((r) => r.data?.texto || ""), ""),
     seguro(supabase.from("materias").select("id, nombre").then((r) => r.data || []), []),
+    seguro(supabase.from("compromisos_acudientes").select("*").eq("estudiante_id", id).then((r) => r.data || []), []),
   ]);
   const nombreMat = Object.fromEntries(mats.map((m) => [String(m.id), m.nombre]));
 
@@ -80,6 +81,7 @@ export async function fetchFichaEstudiante(id) {
   // --- Compromisos con el acudiente
   const h = hoy();
   const compromisos = [
+    ...comAcu.map((c) => { const d = c.fecha_seguimiento ? dias(h, c.fecha_seguimiento) : null; const E = { pendiente: "Pendiente", en_seguimiento: "En seguimiento", cumplido: "Cumplido", incumplido: "Incumplido" }; return { fecha: c.fecha, motivo: c.motivo || "", acudiente: [c.acudiente_nombre && `${c.acudiente_nombre}:`, c.compromiso_acudiente].filter(Boolean).join(" "), estudiante: c.compromiso_estudiante || "", seguimiento: c.fecha_seguimiento || "", estado: c.estado === "cumplido" ? "Cumplido" : d != null && d < 0 ? "Vencido" : (E[c.estado] || "Pendiente") + (c.firmado ? " · firmado" : "") }; }),
     ...tut.map((t) => { const d = t.proximo_seguimiento ? dias(h, t.proximo_seguimiento) : null; return { fecha: t.fecha, motivo: t.tema || "", acudiente: "", estudiante: t.compromisos || "", seguimiento: t.proximo_seguimiento || "", estado: d == null ? "Sin seguimiento programado" : d < 0 ? "Vencido" : d <= 7 ? "Por vencer" : "Programado" }; }),
     ...actas.filter((a) => a.compromisos || a.compromisos_academicos || a.compromisos_convivenciales).map((a) => { const reunion = a.tipo === "Reunión de Padres"; return { fecha: a.fecha, motivo: a.motivo || a.asunto || a.tipo || "", acudiente: reunion ? a.compromisos || "" : "", estudiante: [a.compromisos_academicos, a.compromisos_convivenciales, !reunion && a.compromisos].filter(Boolean).join("\n"), seguimiento: "", estado: ESTADO_NIV[a.estado] || "Registrado" }; }),
   ].sort((a, b) => String(b.fecha || "").localeCompare(String(a.fecha || "")));
