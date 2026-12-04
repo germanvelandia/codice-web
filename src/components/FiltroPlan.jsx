@@ -1,5 +1,5 @@
 // Piezas comunes de la Planeación académica: filtro (asignatura · grado · período), cuadro de texto y estilos.
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as api from "../lib/api";
 import { supabase } from "../lib/supabaseClient";
 import { fetchConfigAnio } from "../lib/configAnio";
@@ -20,7 +20,9 @@ export function useFiltroPlan({ grados = [], gradoActivo, periodoActivo, materia
   const niveles = useMemo(() => Array.from(new Set(grados.map((g) => nivelYCurso(g.id).nivel))).sort((a, b) => parseInt(a, 10) - parseInt(b, 10)), [grados]);
   const [materias, setMaterias] = useState([]), [materiaId, setMateriaId] = useState(materiaActiva ? String(materiaActiva) : "");
   const [nivel, setNivel] = useState(gradoActivo ? nivelYCurso(gradoActivo).nivel : "");
-  const [periodo, setPeriodo] = useState(periodoActivo ? String(periodoActivo) : "1"), [nPer, setNPer] = useState(4);
+  const [periodo, setPeriodoRaw] = useState(periodoActivo ? String(periodoActivo) : "1"), [nPer, setNPer] = useState(4);
+  const periodoPorDefecto = useRef(true); // el período vigente solo se aplica al abrir; si el usuario o una navegación lo elige, se respeta
+  const setPeriodo = (p) => { periodoPorDefecto.current = false; setPeriodoRaw(p); };
   const [institucion, setInstitucion] = useState(null), [docente, setDocente] = useState(""), [anio, setAnio] = useState(new Date().getFullYear());
   const [error, setError] = useState("");
 
@@ -40,7 +42,8 @@ export function useFiltroPlan({ grados = [], gradoActivo, periodoActivo, materia
     if (!materiaId) return;
     api.fetchNotasConfig(materiaId).then((c) => {
       const n = periodosDe(c).length; setNPer(Math.min(6, n));
-      if (!periodoActivo && c?.periodo_actual) setPeriodo(String(c.periodo_actual));
+      if (periodoPorDefecto.current && !periodoActivo && c?.periodo_actual) setPeriodoRaw(String(c.periodo_actual));
+      periodoPorDefecto.current = false;
     }).catch(() => {});
   }, [materiaId]);
 
