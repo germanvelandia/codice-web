@@ -25,10 +25,13 @@ export const MENU_PANEL_GRUPOS = [
   },
   {
     key: "planeacion", label: "Planear", icono: "🗺️", items: [
-      { key: "planeaciones", label: "Planeaciones", icono: "📝" },
-      { key: "tablerosemanal", label: "Tablero Semanal", icono: "🗓️" },
-      { key: "avanceclases", label: "Avance de clases", icono: "📈" },
-      { key: "horario", label: "Agenda", icono: "🗓️" },
+      { key: "planacademica", label: "Planeación académica", icono: "🧭" },
+      { key: "planeaciones", label: "Por períodos", icono: "📝" },
+      { key: "tablerosemanal", label: "Semanal", icono: "🗓️" },
+      { key: "planformal", label: "Plan formal", icono: "🖨️" },
+      { key: "avanceclases", label: "Registro de clases", icono: "📈" },
+      { key: "asignaturas", label: "Asignaturas", icono: "📚" },
+      { key: "horario", label: "Horario", icono: "⏰" },
       { key: "gcal", label: "Google Calendar", icono: "📆" },
       { key: "actividadesprogramadas", label: "Actividades Programadas", icono: "🎮" },
       { key: "rubricas", label: "Rúbricas", icono: "🎯" },
