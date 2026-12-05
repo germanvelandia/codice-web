@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { LayoutDashboard, CalendarDays, GraduationCap, UserSearch, HeartHandshake, FolderOpen, BarChart3, Briefcase, Gamepad2, Settings } from "lucide-react";
+import { LayoutDashboard, CalendarDays, CalendarCheck, GraduationCap, UserSearch, HeartHandshake, FolderOpen, BarChart3, Briefcase, Gamepad2, Settings } from "lucide-react";
 
-const ICONOS_SECCION = { panel: LayoutDashboard, planificador: CalendarDays, academica: GraduationCap, seguimiento: UserSearch, convivencia: HeartHandshake, recursos: FolderOpen, reportes: BarChart3, portafolio: Briefcase, gamificacion: Gamepad2, administracion: Settings };
+const ICONOS_SECCION = { panel: LayoutDashboard, agendadoc: CalendarCheck, planificador: CalendarDays, academica: GraduationCap, seguimiento: UserSearch, convivencia: HeartHandshake, recursos: FolderOpen, reportes: BarChart3, portafolio: Briefcase, gamificacion: Gamepad2, administracion: Settings };
 const CORTOS = { academica: "Gestión académica", convivencia: "Asistencia y convivencia", recursos: "Recursos y evidencias", gamificacion: "Proyectos y gamificación" };
 import * as api from "../lib/api";
 import { BuscadorEstudiantesGlobal } from "./MenuDocente";
@@ -24,9 +24,12 @@ export const SECCIONES_CLARITY = [
   { key: "panel", label: "Panel de control", icono: "▦", emoji: "🏠",
     grupos: [
       { titulo: "Hoy", claves: ["inicio", "entregasrevisar", "reflexiones"] },
-      { titulo: "Agenda docente", claves: ["agendaportada", "agenda", "agendacalendario"] },
       { titulo: "Comunicar", claves: ["herr_anuncios"] },
       { titulo: "Configurar", claves: ["configanio"] },
+    ] },
+  { key: "agendadoc", label: "Agenda docente", icono: "▤", emoji: "📅",
+    grupos: [
+      { titulo: "Agenda docente", claves: ["agendaportada", "agenda", "agendacalendario"] },
     ] },
   { key: "planificador", label: "Planificador pedagógico", icono: "▣", emoji: "🗺️",
     grupos: [
