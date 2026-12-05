@@ -62,9 +62,9 @@ export function VistaAsistenciaResumen({ grados = [], gradoActivo, materiaActiva
       {filas && !cargando && (
         <div className="rounded-2xl bg-white p-3 overflow-x-auto" style={CAJA}>
           <table className="w-full text-sm">
-            <thead><tr className="text-xs" style={{ color: V.suave }}><th className="text-left py-1 pr-2">Nº</th>{columnas.map((c, i) => <th key={i} className={`px-2 ${c.izq ? "text-left" : "text-center"}`}>{c.t}</th>)}</tr></thead>
+            <thead><tr className="text-xs" style={{ color: V.suave }}><th className="text-left py-1 pr-2">Nº</th>{columnas.map((c, i) => <th key={i} className={`px-2 ${c.izq ? "text-left sticky left-0 bg-white" : "text-center"}`}>{c.t}</th>)}</tr></thead>
             <tbody>
-              {filas.map((x, i) => <tr key={i} className="border-t" style={{ borderColor: V.borde }}><td className="py-1.5 pr-2" style={{ color: V.suave }}>{i + 1}</td>{columnas.map((c, j) => <td key={j} className={`px-2 ${c.izq ? "font-semibold" : "text-center"}`} style={{ color: c.color ? c.color(x) : V.tinta }}>{c.get(x)}</td>)}</tr>)}
+              {filas.map((x, i) => <tr key={i} className="border-t" style={{ borderColor: V.borde }}><td className="py-1.5 pr-2" style={{ color: V.suave }}>{i + 1}</td>{columnas.map((c, j) => <td key={j} className={`px-2 ${c.izq ? "font-semibold sticky left-0 bg-white" : "text-center"}`} style={{ color: c.color ? c.color(x) : V.tinta }}>{c.get(x)}</td>)}</tr>)}
               {filas.length === 0 && <tr><td colSpan={columnas.length + 1} className="py-4 text-xs" style={{ color: V.suave }}>No hay registros de asistencia en este rango.</td></tr>}
             </tbody>
           </table>
