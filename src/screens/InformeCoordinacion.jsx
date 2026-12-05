@@ -54,11 +54,11 @@ export function VistaInformeCoordinacion({ grados = [], gradoActivo, periodoActi
           </div>
           <div className="rounded-2xl bg-white p-3 overflow-x-auto" style={CAJA}>
             <table className="w-full text-sm">
-              <thead><tr className="text-xs" style={{ color: V.suave }}><th className="text-left py-1 pr-2">Nº</th><th className="text-left">Estudiante</th>{["Def.", "Desempeño", "% asist.", "Fallas", "Acad.", "Conv."].map((t) => <th key={t} className="px-2">{t}</th>)}<th className="text-left">Motivo</th></tr></thead>
+              <thead><tr className="text-xs" style={{ color: V.suave }}><th className="text-left py-1 pr-2">Nº</th><th className="text-left sticky left-0 bg-white">Estudiante</th>{["Def.", "Desempeño", "% asist.", "Fallas", "Acad.", "Conv."].map((t) => <th key={t} className="px-2">{t}</th>)}<th className="text-left">Motivo</th></tr></thead>
               <tbody>
                 {lista.map((x, i) => (
                   <tr key={x.id} className="border-t" style={{ borderColor: V.borde, background: x.riesgo ? "#fff7f5" : "transparent" }}>
-                    <td className="py-1.5 pr-2" style={{ color: V.suave }}>{i + 1}</td><td className="font-semibold pr-2" style={{ color: V.tinta }}>{x.nombre}</td>
+                    <td className="py-1.5 pr-2" style={{ color: V.suave }}>{i + 1}</td><td className="font-semibold pr-2 sticky left-0" style={{ color: V.tinta, background: x.riesgo ? "#fff7f5" : "#fff" }}>{x.nombre}</td>
                     <td className="text-center font-bold">{n1(x.def)}</td><td className="text-center" style={{ color: x.banda.color, fontWeight: 700 }}>{x.banda.label}</td>
                     <td className="text-center">{x.pctAsistencia == null ? "—" : x.pctAsistencia + "%"}</td><td className="text-center">{x.fallas}</td><td className="text-center">{x.acad}</td><td className="text-center">{x.conv}</td>
                     <td className="text-xs" style={{ color: V.rojo }}>{x.motivos.join("; ")}</td>
