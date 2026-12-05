@@ -29,7 +29,7 @@ export function VistaAgendaPortada({ onIrA }) {
         ))}
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2 rounded-2xl bg-white p-4" style={CAJA}>
+        <div className="lg:col-span-2 min-w-0 rounded-2xl bg-white p-4" style={CAJA}>
           <div className="flex items-center justify-between mb-2"><div className="font-bold" style={{ color: V.tinta }}>Próximos eventos</div><button className="text-xs font-bold" style={{ color: V.verde }} onClick={() => onIrA && onIrA("agenda")}>Ver agenda →</button></div>
           {error && <p className="text-xs text-rose-700">{error}</p>}
           {prox === null && <p className="text-xs" style={{ color: V.suave }}>Cargando…</p>}
@@ -41,7 +41,7 @@ export function VistaAgendaPortada({ onIrA }) {
               <span className="text-xs font-bold whitespace-nowrap" style={{ color: a.color }}>{a.label}</span>
             </div>); })}
         </div>
-        <div className="grid gap-3 content-start">
+        <div className="grid gap-3 content-start min-w-0">
           {ENTRADAS.map((e, i) => (
             <button key={e.key} onClick={() => onIrA && onIrA(e.key)} className="text-left rounded-2xl bg-white p-4 hover:-translate-y-0.5 transition" style={CAJA}>
               <div className="flex items-center gap-2 mb-1.5"><span className="w-9 h-9 rounded-xl grid place-items-center text-xl" style={{ background: V.menta }}>{e.icono}</span><span className="text-[11px] font-bold" style={{ color: V.suave }}>{i + 1}</span><span className="font-bold" style={{ color: V.tinta }}>{e.titulo}</span></div>
