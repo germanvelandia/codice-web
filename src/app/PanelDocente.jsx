@@ -55,6 +55,7 @@ import { VistaBiblioteca } from "../screens/Biblioteca";
 import { VistaProyectosPiex } from "../screens/ProyectosPiex";
 import { VistaAlertasAsistencia } from "../screens/AlertasAsistencia";
 import { VistaPlaneacionAcademica } from "../screens/PlaneacionAcademica";
+import { VistaComunicados } from "../screens/Comunicados";
 import { VistaInformesPortada } from "../screens/InformesPortada";
 import { VistaInformeCoordinacion } from "../screens/InformeCoordinacion";
 import { VistaCompromisos } from "../screens/Compromisos";
@@ -330,6 +331,7 @@ export function Panel({ session }) {
         )}
         {tab === "albumes" && <MarcoSeccion zonaLabel="Reconocimientos — Álbumes de colección" icono="📒"><VistaAlbumesDocente /></MarcoSeccion>}
         {tab === "riesgo" && grados.length > 0 && <MarcoSeccion zonaLabel="Convivencial — Estudiantes en riesgo" icono="🚨"><VistaEstudiantesRiesgo grados={grados} gradoActivo={gradoActivo} onIrA={irA} /></MarcoSeccion>}
+        {tab === "comunicados" && grados.length > 0 && <MarcoSeccion zonaLabel="Convivencial — Comunicados a acudientes" icono="✉️"><VistaComunicados grados={grados} gradoActivo={gradoActivo} /></MarcoSeccion>}
         {tab === "anotaciones" && <MarcoSeccion zonaLabel="Convivencial — Anotaciones" icono="🤝"><VistaAnotaciones /></MarcoSeccion>}
         {tab === "inclusion" && <MarcoSeccion zonaLabel="Convivencial — Inclusión" icono="🤝"><VistaInclusionGeneral /></MarcoSeccion>}
         {tab === "bajasvida" && <MarcoSeccion zonaLabel="Convivencial — Bajas de Vida" icono="🤝"><VistaBajasVida /></MarcoSeccion>}
