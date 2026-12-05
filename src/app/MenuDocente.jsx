@@ -65,6 +65,7 @@ export const MENU_PANEL_GRUPOS = [
       { key: "ficha", label: "Ficha y reporte del estudiante", icono: "🧑‍🎓" },
       { key: "riesgo", label: "Estudiantes en riesgo", icono: "🚨" },
       { key: "anotaciones", label: "Anotaciones", icono: "🗒️" },
+      { key: "comunicados", label: "Comunicados a acudientes", icono: "✉️" },
       { key: "inclusion", label: "Inclusión", icono: "🧩" },
       { key: "bajasvida", label: "Bajas de Vida", icono: "📉" },
       { key: "direccioncurso", label: "Dirección de Curso", icono: "🎓" },
