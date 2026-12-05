@@ -40,13 +40,14 @@ export const SECCIONES_CLARITY = [
     grupos: [
       { titulo: "Estudiantes por curso", claves: ["estudiantes", "corregirnombres"] },
       { titulo: "Evaluación y calificaciones", claves: ["evaluacion", "evcategorias", "calificaciones", "evresultados", "recuperaciones"] },
+      { titulo: "Currículo y logros", claves: ["logrosportada", "curriculo", "valorarlogros", "boletindescriptivo"] },
       { titulo: "Evaluar", claves: ["evaluaciones", "coevaluacion", "herr_bancopreguntas", "herr_formasexamen", "herr_consignas"] },
       { titulo: "Notas desde el juego", claves: ["mundonota", "vidanota"] },
     ] },
   { key: "seguimiento", label: "Seguimiento individual", icono: "♙", emoji: "🧑‍🏫",
     grupos: [
       { titulo: "Por estudiante", claves: ["seguimiento", "ficha"] },
-      { titulo: "Alertas y apoyos", claves: ["riesgo", "inclusion", "bajasvida"] },
+      { titulo: "Alertas y apoyos", claves: ["riesgo", "inclusion", "piaraula", "bajasvida"] },
     ] },
   { key: "convivencia", label: "Asistencia y convivencia", icono: "☑", emoji: "🤝",
     grupos: [
@@ -106,6 +107,9 @@ export const DESCRIPCIONES = {
   informesportada: "Portada: para qué sirve el módulo y su ruta de trabajo.", informecoord: "Informe por período, asignatura y grupo con estudiantes en riesgo, en PDF y Excel.", compromisos: "Compromisos firmados con acudientes y fechas de seguimiento.",
   agendaportada: "Portada: para qué sirve la agenda y tus próximos eventos.", agenda: "Reuniones, entregas, cierres de notas, tareas y recordatorios con alertas.", agendacalendario: "Tu mes en un calendario; agrega pendientes con un clic.",
   asisportada: "Portada del módulo: para qué sirve, qué registras y la ruta de trabajo de la asistencia.", asisresumen: "% de asistencia, fallas por asignatura, asistentes por clase y alerta de límite, con PDF y Excel.",
+  logrosportada: "Portada: para qué sirve el módulo de currículo, logros y boletín descriptivo, y su ruta de trabajo.", curriculo: "Estándares, DBA, competencias e indicadores por asignatura, grado y período; manual, desde Excel o desde tu planeación.",
+  valorarlogros: "Marca si cada estudiante logró, está en proceso o requiere refuerzo en cada indicador del período.", boletindescriptivo: "Nota, logros y tus observaciones en un texto editable; PDF por estudiante o por curso.",
+  piaraula: "Ajustes razonables del PIAR que aplicas en tu asignatura y su seguimiento por período.",
   evaluacion: "Portada del módulo: para qué sirve, qué registras y la ruta de trabajo de las notas.", evcategorias: "Categorías (Saber, Hacer, Ser…), su % por asignatura, escala y nota para aprobar.", evresultados: "Promedio por categoría, definitiva, desempeño y estado, con PDF y Excel.",
   planacademica: "Portada del módulo: para qué sirve, qué registras y la ruta de trabajo.", planformal: "Plan de clase formal para imprimir o guardar en PDF.", asignaturas: "Tus asignaturas con unidades, clases planeadas y dictadas.",
   planeaciones: "Unidades de cada período con sus clases, estándares y DBA.", tablerosemanal: "Tu semana de clases en un tablero.", avanceclases: "Clases planeadas frente a clases dictadas, por asignatura y curso.", rubricas: "Rúbricas para evaluar con criterios.",
