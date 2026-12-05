@@ -123,3 +123,20 @@ h1, h2, h3 {
   color: #94a3b8;
   pointer-events: none;
 }
+
+
+/* ===== Celular (pantallas de hasta 767 px) =====
+   Red de seguridad para toda la app: nada debe obligar a mover la página de lado,
+   los campos no deben provocar el zoom automático de iPhone y los botones deben ser fáciles de tocar. */
+@media screen and (max-width: 767px) {
+  html { -webkit-text-size-adjust: 100%; }
+  body { overflow-x: hidden; }
+  /* iPhone hace zoom si el texto de un campo mide menos de 16 px */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea { font-size: 16px !important; }
+  /* Tablas sueltas: se desplazan de lado dentro de su tarjeta (las que ya tienen contenedor con scroll no cambian) */
+  :not(.overflow-x-auto):not(.overflow-auto):not(.overflow-y-auto):not(.print-only) > table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  /* Zonas táctiles cómodas */
+  button, [role="button"], select { min-height: 36px; }
+  h1, h2, h3, p, label { overflow-wrap: anywhere; }
+  img, video, canvas { max-width: 100%; height: auto; }
+}
