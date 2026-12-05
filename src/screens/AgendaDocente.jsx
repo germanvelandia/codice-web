@@ -56,7 +56,22 @@ export function VistaAgenda({ grados = [] }) {
         {[["Vencidos", cuenta.vencido, V.rojo], ["Hoy", cuenta.hoy, "#c2680c"], ["Próximos 7 días", cuenta.proximo, V.ambar]].map(([t, v, c]) => <div key={t} className="rounded-2xl bg-white p-3 text-center" style={CAJA}><div className="text-2xl font-bold" style={{ color: c }}>{v}</div><div className="text-[11px] font-semibold" style={{ color: V.suave }}>{t}</div></div>)}
       </div>
       {form && <FormEvento key={form.id || "nuevo"} inicial={form} grados={grados} ocupado={ocupado} onGuardar={guardar} onCancelar={() => setForm(null)} />}
-      <div className="rounded-2xl bg-white p-3 overflow-x-auto" style={CAJA}>
+      {/* Celular: tarjetas, una por pendiente */}
+      <div className="md:hidden grid gap-2">
+        {visibles.map((e) => { const t = infoTipo(e.tipo), a = alertaDe(e, h), hecho = e.estado === "hecho" || e.estado === "cancelado"; return (
+          <div key={e.id} className="rounded-2xl bg-white p-3" style={{ ...CAJA, opacity: hecho ? 0.65 : 1 }}>
+            <div className="flex items-center justify-between gap-2 text-xs"><span className="font-bold" style={{ color: t.color }}>{t.icono} {t.label}</span><span className="font-bold" style={{ color: a.color }}>{a.label}</span></div>
+            <div className="font-semibold mt-1" style={{ color: V.tinta, textDecoration: hecho ? "line-through" : "none" }}>{e.titulo}</div>
+            <div className="text-xs mt-0.5" style={{ color: V.suave }}>{diaDe(e.fecha)} {fechaCo(e.fecha)}{e.hora ? ` · ${e.hora.slice(0, 5)}` : ""}{nombreGrupo(e.grupo) ? ` · ${nombreGrupo(e.grupo)}` : ""} · <span style={{ color: infoPrioridad(e.prioridad).color }}>{infoPrioridad(e.prioridad).label}</span></div>
+            {e.notas && <div className="text-xs mt-1" style={{ color: V.suave }}>{e.notas}</div>}
+            <div className="flex gap-1.5 flex-wrap mt-2">
+              {e.estado !== "hecho" ? <button className={BTN2} disabled={ocupado} onClick={() => ok(() => cambiarEstado(e.id, "hecho"))}>✓ Hecho</button> : <button className={BTN2} disabled={ocupado} onClick={() => ok(() => cambiarEstado(e.id, "pendiente"))}>↩ Reabrir</button>}
+              <button className={BTN2} onClick={() => setForm(e)}>✏️ Modificar</button><button className={BTN2} style={{ color: V.rojo }} disabled={ocupado} onClick={() => quitar(e)}>🗑️ Eliminar</button>
+            </div>
+          </div>); })}
+        {visibles.length === 0 && <div className="rounded-2xl bg-white p-4 text-xs" style={{ ...CAJA, color: V.suave }}>No hay pendientes con estos filtros.</div>}
+      </div>
+      <div className="hidden md:block rounded-2xl bg-white p-3 overflow-x-auto" style={CAJA}>
         <table className="w-full text-sm">
           <thead><tr className="text-left text-xs" style={{ color: V.suave }}><th className="py-1 pr-2">Fecha</th><th>Tipo</th><th>Título</th><th>Grupo</th><th>Prioridad</th><th>Alerta</th><th /></tr></thead>
           <tbody>
