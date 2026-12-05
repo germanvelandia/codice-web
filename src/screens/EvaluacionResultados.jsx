@@ -61,11 +61,11 @@ export function VistaEvaluacionResultados({ grados = [], gradoActivo, periodoAct
           </div>
           <div className="rounded-2xl bg-white p-3 overflow-x-auto" style={CAJA}>
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-xs" style={{ color: V.suave }}><th className="py-1 pr-2">Nº</th><th className="pr-3">Estudiante</th>{vista.columnas.map((c, i) => <th key={i} className="px-2 text-center">{c.t}</th>)}</tr></thead>
+              <thead><tr className="text-left text-xs" style={{ color: V.suave }}><th className="py-1 pr-2">Nº</th><th className="pr-3 sticky left-0 bg-white">Estudiante</th>{vista.columnas.map((c, i) => <th key={i} className="px-2 text-center">{c.t}</th>)}</tr></thead>
               <tbody>
                 {datos.estudiantes.map((s, i) => (
                   <tr key={s.id} className="border-t" style={{ borderColor: V.borde }}>
-                    <td className="py-1.5 pr-2" style={{ color: V.suave }}>{i + 1}</td><td className="pr-3 font-semibold" style={{ color: V.tinta }}>{s.nombre}</td>
+                    <td className="py-1.5 pr-2" style={{ color: V.suave }}>{i + 1}</td><td className="pr-3 font-semibold sticky left-0 bg-white" style={{ color: V.tinta }}>{s.nombre}</td>
                     {vista.columnas.map((c, j) => <td key={j} className="px-2 text-center" style={{ fontWeight: c.fuerte ? 700 : 400, color: c.color ? c.color(s) : V.tinta }}>{c.get(s)}</td>)}
                   </tr>
                 ))}
