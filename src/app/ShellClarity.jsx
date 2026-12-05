@@ -52,6 +52,7 @@ export const SECCIONES_CLARITY = [
     grupos: [
       { titulo: "Control de asistencia", claves: ["asisportada", "asistencia", "asisresumen", "alertasasistencia", "direccioncurso"] },
       { titulo: "Convivencia", claves: ["anotaciones", "puntosconducta"] },
+      { titulo: "Comunicación con acudientes", claves: ["comunicados"] },
     ] },
   { key: "recursos", label: "Banco de recursos y evidencias", icono: "▤", emoji: "📚",
     grupos: [
@@ -101,6 +102,7 @@ export const DESCRIPCIONES = {
   herr_trivia: "Juego Preguntados para repasar.", herr_quizvivo: "Quiz en vivo con respuestas en tiempo real.", herr_revisiontrivia: "Revisa respuestas sospechosas de Preguntados.",
   mundonota: "Convierte el avance en el Mundo en una nota.", vidanota: "Convierte la vida del juego en nota de comportamiento.",
   ficha: "Datos, notas por período, asistencia, observador y compromisos de un estudiante, listos para imprimir.",
+  comunicados: "Redacta con plantillas y abre WhatsApp o el correo con un clic; guarda el historial.",
   informesportada: "Portada: para qué sirve el módulo y su ruta de trabajo.", informecoord: "Informe por período, asignatura y grupo con estudiantes en riesgo, en PDF y Excel.", compromisos: "Compromisos firmados con acudientes y fechas de seguimiento.",
   agendaportada: "Portada: para qué sirve la agenda y tus próximos eventos.", agenda: "Reuniones, entregas, cierres de notas, tareas y recordatorios con alertas.", agendacalendario: "Tu mes en un calendario; agrega pendientes con un clic.",
   asisportada: "Portada del módulo: para qué sirve, qué registras y la ruta de trabajo de la asistencia.", asisresumen: "% de asistencia, fallas por asignatura, asistentes por clase y alerta de límite, con PDF y Excel.",
