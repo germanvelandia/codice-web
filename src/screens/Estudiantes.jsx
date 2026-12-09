@@ -3156,7 +3156,8 @@ function PapeleraModal({ onClose, onCambio }) {
   );
 }
 
-export function VistaGrados({ onElegirGrado }) {
+export function VistaGrados({ onElegirGrado, onGradosCambiaron }) {
+  const avisar = () => { if (onGradosCambiaron) onGradosCambiaron(); }; // el panel vuelve a leer los cursos (selectores de grado)
   const [grados, setGrados] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [nuevoGrado, setNuevoGrado] = useState("");
@@ -3186,18 +3187,18 @@ export function VistaGrados({ onElegirGrado }) {
     if (!nuevoGrado.trim()) return;
     await api.crearGrado(nuevoGrado.trim());
     setNuevoGrado("");
-    cargar();
+    cargar(); avisar();
   };
 
   const elegirColor = async (gradoId, color) => {
     await api.guardarColorGrado(gradoId, color);
     setEditandoColorDe(null);
-    cargar();
+    cargar(); avisar();
   };
 
   const toggleOculto = async (grado) => {
     await api.guardarOcultoGrado(grado.id, !grado.oculto);
-    cargar();
+    cargar(); avisar();
   };
 
   // Eliminar: uno (🗑 de la tarjeta), varios o todos (casillas). Pide escribir ELIMINAR y borra el curso completo en el servidor.
@@ -3209,7 +3210,7 @@ export function VistaGrados({ onElegirGrado }) {
     try {
       const r = await eliminarCursosCompleto(borrado.ids);
       setResultado(`Listo: ${borrado.ids.length} curso(s) eliminado(s)${r.estudiantes ? ` con ${r.estudiantes} estudiante(s)` : ""}${r.notas ? ` y ${r.notas} nota(s)` : ""}.`);
-      setSeleccion(new Set()); setBorrado(null); await cargar();
+      setSeleccion(new Set()); setBorrado(null); await cargar(); avisar();
     } catch (e) { setBorrado((b) => ({ ...b, ocupado: false, error: e.message || "No se pudo eliminar." })); }
   };
   const visibles = grados.filter((g) => String(g.id).toLowerCase().includes(busquedaCurso.trim().toLowerCase()));
@@ -3310,7 +3311,7 @@ export function VistaGrados({ onElegirGrado }) {
         </div>
       )}
       {importarAbierto && <ImportarDirectorioInstitucionalModal onClose={() => setImportarAbierto(false)} />}
-      {papeleraAbierta && <PapeleraModal onClose={() => setPapeleraAbierta(false)} onCambio={cargar} />}
+      {papeleraAbierta && <PapeleraModal onClose={() => setPapeleraAbierta(false)} onCambio={() => { cargar(); avisar(); }} />}
     </div>
   );
 }
