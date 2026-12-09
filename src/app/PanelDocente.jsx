@@ -124,6 +124,12 @@ export function Panel({ session }) {
 
   const cargarInstitucion = () => api.fetchInstitucion().then(setInstitucion);
 
+  // Vuelve a leer los cursos (tras crear, ocultar o eliminar en «Cursos y grupos») para que los selectores de grado queden al día.
+  const recargarGrados = () => api.fetchGrados().then((data) => {
+    setGrados(data);
+    setGradoActivo((prev) => (prev && data.some((g) => g.id === prev) ? prev : data[0]?.id || null));
+  }).catch(() => {});
+
   useEffect(() => {
     api.asegurarProfesor().then(() => asegurarGradosBaseSiCorresponde()).then(() => api.fetchGrados()).then((data) => {
       setGrados(data);
@@ -237,7 +243,7 @@ export function Panel({ session }) {
         {tab === "entregasrevisar" && <MarcoSeccion zonaLabel="Académico — Entregas por revisar" icono="🎓"><VistaEntregasPorRevisar onIrAGrado={irAGradoDesdeRevisar} /></MarcoSeccion>}
         {tab === "estudiantes" && (
           <MarcoSeccion zonaLabel="Académico — Estudiantes" icono="🎓">
-            {!grado && <VistaGrados onElegirGrado={(g) => { setGrado(g); setReino(null); setModoLista(true); }} />}
+            {!grado && <VistaGrados onElegirGrado={(g) => { setGrado(g); setReino(null); setModoLista(true); }} onGradosCambiaron={recargarGrados} />}
             {grado && !modoLista && !reino && (
               <VistaReinos
                 gradoId={grado}
