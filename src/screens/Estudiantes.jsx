@@ -8,6 +8,7 @@ import { EditorTexto, TextoEnriquecido } from "../components/RichText";
 
 // (REINO_COLORS ahora se importa directo desde gamification.js, ver arriba)
 import * as api from "../lib/api";
+import { eliminarCursosCompleto, asegurarGradosBaseSiCorresponde } from "../lib/cursosApi";
 import { ActasModal } from "./Actas";
 import { RemisionModal } from "./Remision";
 import { ResumenEstudianteModal } from "./Resumen";
@@ -3164,10 +3165,13 @@ export function VistaGrados({ onElegirGrado }) {
   const [papeleraAbierta, setPapeleraAbierta] = useState(false);
   const [busquedaCurso, setBusquedaCurso] = useState("");
   const [conteos, setConteos] = useState({});
+  const [seleccion, setSeleccion] = useState(() => new Set());
+  const [borrado, setBorrado] = useState(null); // { ids, texto, ocupado, error }
+  const [resultado, setResultado] = useState("");
 
   const cargar = async () => {
     setCargando(true);
-    await api.asegurarGradosBase();
+    await asegurarGradosBaseSiCorresponde();
     const data = await api.fetchGrados(true);
     setGrados(data);
     setCargando(false);
@@ -3196,30 +3200,22 @@ export function VistaGrados({ onElegirGrado }) {
     cargar();
   };
 
-  const eliminar = async (gradoId) => {
-    if (!confirm(`¿Eliminar el curso ${gradoId}? Si preferís no borrarlo, usá "Ocultar" en vez de esto.`)) return;
+  // Eliminar: uno (🗑 de la tarjeta), varios o todos (casillas). Pide escribir ELIMINAR y borra el curso completo en el servidor.
+  const eliminar = (gradoId) => { setResultado(""); setBorrado({ ids: [gradoId], texto: "", ocupado: false, error: "" }); };
+  const eliminarSeleccion = () => { if (seleccion.size) { setResultado(""); setBorrado({ ids: [...seleccion], texto: "", ocupado: false, error: "" }); } };
+  const confirmarEliminar = async () => {
+    if (!borrado || borrado.texto.trim().toUpperCase() !== "ELIMINAR") return;
+    setBorrado((b) => ({ ...b, ocupado: true, error: "" }));
     try {
-      await api.eliminarGrado(gradoId);
-      cargar();
-      return;
-    } catch (e) {
-      // Todavía tiene estudiantes (activos o solo "quitados") — se ofrece
-      // borrarlos también, de forma permanente, para poder seguir.
-      const restantes = await api.fetchTodosLosEstudiantesDelGrado(gradoId);
-      if (restantes.length === 0) { alert(e.message); return; }
-      const confirmacion = prompt(
-        `El curso ${gradoId} todavía tiene ${restantes.length} estudiante(s) registrados (algunos pueden estar "quitados" pero sus datos siguen ahí).\n\nPara eliminar el curso, también hay que eliminarlos a ELLOS de forma PERMANENTE (no queda en ninguna papelera).\n\nEscribí ELIMINAR para confirmar ambas cosas:`
-      );
-      if ((confirmacion || "").trim().toUpperCase() !== "ELIMINAR") return;
-      try {
-        await api.eliminarEstudiantesPermanente(restantes.map((s) => s.id));
-        await api.eliminarGrado(gradoId);
-        cargar();
-      } catch (e2) {
-        alert("Error al eliminar: " + e2.message);
-      }
-    }
+      const r = await eliminarCursosCompleto(borrado.ids);
+      setResultado(`Listo: ${borrado.ids.length} curso(s) eliminado(s)${r.estudiantes ? ` con ${r.estudiantes} estudiante(s)` : ""}${r.notas ? ` y ${r.notas} nota(s)` : ""}.`);
+      setSeleccion(new Set()); setBorrado(null); await cargar();
+    } catch (e) { setBorrado((b) => ({ ...b, ocupado: false, error: e.message || "No se pudo eliminar." })); }
   };
+  const visibles = grados.filter((g) => String(g.id).toLowerCase().includes(busquedaCurso.trim().toLowerCase()));
+  const todosMarcados = visibles.length > 0 && visibles.every((g) => seleccion.has(g.id));
+  const alternarTodos = () => setSeleccion((p) => { const n = new Set(p); if (todosMarcados) visibles.forEach((g) => n.delete(g.id)); else visibles.forEach((g) => n.add(g.id)); return n; });
+  const alternarUno = (id) => setSeleccion((p) => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
   return (
     <div>
@@ -3241,16 +3237,51 @@ export function VistaGrados({ onElegirGrado }) {
           className="flex-1 min-w-[200px] max-w-sm text-sm rounded-lg px-3 py-2 border outline-none bg-white" style={{ borderColor: "#dce5e0" }} />
         <span className="text-xs" style={{ color: "#6d7b75" }}>El color de cada curso se usa en el calendario y en otras pantallas. Toca el círculo para cambiarlo; los cursos atenuados están ocultos.</span>
       </div>
+      {grados.length > 0 && (
+        <div className="flex items-center gap-3 flex-wrap mb-3 text-sm">
+          <label className="inline-flex items-center gap-2 font-semibold cursor-pointer" style={{ color: "#1d2925" }}>
+            <input type="checkbox" checked={todosMarcados} onChange={alternarTodos} className="w-4 h-4" /> Seleccionar todos ({visibles.length})
+          </label>
+          {seleccion.size > 0 && (
+            <>
+              <span className="text-xs" style={{ color: "#6d7b75" }}>{seleccion.size} seleccionado(s)</span>
+              <button onClick={() => setSeleccion(new Set())} className="text-xs font-semibold px-3 py-1.5 rounded-lg border bg-white" style={{ borderColor: "#e1e8e4" }}>Quitar selección</button>
+              <button onClick={eliminarSeleccion} className="text-xs font-semibold px-3 py-1.5 rounded-lg text-white" style={{ background: "#b42318" }}>🗑 Eliminar seleccionados ({seleccion.size})</button>
+            </>
+          )}
+        </div>
+      )}
+      {resultado && <div className="rounded-xl p-3 mb-3 text-sm" style={{ background: "#e8f6ef", color: "#17483d", border: "1px solid #bfe3d0" }}>{resultado}</div>}
+      {borrado && (
+        <div className="rounded-xl p-4 mb-4" style={{ background: "#fff5f4", border: "1px solid #f3c4bf" }}>
+          <div className="font-bold text-sm mb-1" style={{ color: "#b42318" }}>Eliminar {borrado.ids.length} curso(s) de forma permanente</div>
+          <p className="text-xs mb-2 break-words" style={{ color: "#5b2a25" }}>
+            Cursos: <b>{borrado.ids.join(", ")}</b> ({borrado.ids.reduce((t, id) => t + (conteos[id] || 0), 0)} estudiantes activos). Se borran también los estudiantes (incluidos los «quitados»), sus notas, actividades, asistencia, puntos e historial.
+            <b> No se puede deshacer</b>; si tienes dudas, mejor usa «Ocultar» o haz antes una copia de seguridad. Solo el administrador puede hacerlo.
+          </p>
+          <div className="flex gap-2 flex-wrap items-center">
+            <input value={borrado.texto} onChange={(e) => setBorrado({ ...borrado, texto: e.target.value })} placeholder="Escribe ELIMINAR" disabled={borrado.ocupado}
+              className="text-sm rounded-lg px-3 py-2 border outline-none bg-white w-44" style={{ borderColor: "#f3c4bf" }} />
+            <button onClick={confirmarEliminar} disabled={borrado.ocupado || borrado.texto.trim().toUpperCase() !== "ELIMINAR"}
+              className="text-sm font-semibold px-4 py-2 rounded-lg text-white disabled:opacity-40" style={{ background: "#b42318" }}>{borrado.ocupado ? "Eliminando…" : "Eliminar definitivamente"}</button>
+            <button onClick={() => setBorrado(null)} disabled={borrado.ocupado} className="text-sm font-semibold px-3 py-2 rounded-lg border bg-white" style={{ borderColor: "#e1e8e4" }}>Cancelar</button>
+          </div>
+          {borrado.error && <p className="text-xs mt-2 font-semibold" style={{ color: "#b42318" }}>{borrado.error}</p>}
+        </div>
+      )}
       {cargando ? (
         <div className="text-sm text-slate-400">Cargando…</div>
       ) : (
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
-          {grados.filter((g) => String(g.id).toLowerCase().includes(busquedaCurso.trim().toLowerCase())).map((g) => {
+          {visibles.map((g) => {
             const color = colorGrado(g.id, grados);
             return (
               <div key={g.id} className={`relative bg-white rounded-xl p-4 ${g.oculto ? "opacity-50" : ""}`} style={{ border: "1px solid #e1e8e4", boxShadow: "0 8px 24px rgba(24,55,43,.06)" }}>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-lg font-bold" style={{ color: "#1d2925" }}>{g.id}{g.oculto ? " · oculto" : ""}</span>
+                  <span className="flex items-center gap-2 min-w-0">
+                    <input type="checkbox" checked={seleccion.has(g.id)} onChange={() => alternarUno(g.id)} className="w-4 h-4 shrink-0" aria-label={`Seleccionar curso ${g.id}`} />
+                    <span className="text-lg font-bold" style={{ color: "#1d2925" }}>{g.id}{g.oculto ? " · oculto" : ""}</span>
+                  </span>
                   <span className="flex items-center gap-2">
                     <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: "#e8f1ed", color: "#17483d" }}>{conteos[g.id] ?? "…"} estudiantes</span>
                     <button onClick={(e) => { e.stopPropagation(); setEditandoColorDe(editandoColorDe === g.id ? null : g.id); }}
