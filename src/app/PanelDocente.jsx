@@ -1,4 +1,5 @@
 import * as api from "../lib/api";
+import { asegurarGradosBaseSiCorresponde } from "../lib/cursosApi";
 import { fijarUsuarioPersistencia, useEstadoPersistente } from "../lib/api";
 import React, { useEffect, useState } from "react";
 import { SidebarClarity, BarraSuperiorClarity, PestanasSeccion, PantallaSeccionClarity, construirSecciones, seccionDeClave, useNombreDocente, COLOR_CLARITY } from "./ShellClarity";
@@ -124,7 +125,7 @@ export function Panel({ session }) {
   const cargarInstitucion = () => api.fetchInstitucion().then(setInstitucion);
 
   useEffect(() => {
-    api.asegurarProfesor().then(() => api.asegurarGradosBase()).then(() => api.fetchGrados()).then((data) => {
+    api.asegurarProfesor().then(() => asegurarGradosBaseSiCorresponde()).then(() => api.fetchGrados()).then((data) => {
       setGrados(data);
       setGradoActivo((prev) => (prev && data.some((g) => g.id === prev) ? prev : data[0]?.id || null));
     });
