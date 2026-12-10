@@ -112,6 +112,7 @@ export function Panel({ session }) {
   const [reino, setReino] = useEstadoPersistente("panel_estudiantes_reino", null);
   const [modoLista, setModoLista] = useEstadoPersistente("panel_estudiantes_lista", false);
   const [grados, setGrados] = useState([]);
+  const [gradosCargados, setGradosCargados] = useState(false);
   const [institucionAbierta, setInstitucionAbierta] = useState(false);
   const [mostrarCatalogo, setMostrarCatalogo] = useEstadoPersistente("panel_inicio_catalogo", false);
   const [institucion, setInstitucion] = useState(null);
@@ -126,13 +127,13 @@ export function Panel({ session }) {
 
   // Vuelve a leer los cursos (tras crear, ocultar o eliminar en «Cursos y grupos») para que los selectores de grado queden al día.
   const recargarGrados = () => api.fetchGrados().then((data) => {
-    setGrados(data);
+    setGrados(data); setGradosCargados(true);
     setGradoActivo((prev) => (prev && data.some((g) => g.id === prev) ? prev : data[0]?.id || null));
   }).catch(() => {});
 
   useEffect(() => {
     api.asegurarProfesor().then(() => asegurarGradosBaseSiCorresponde()).then(() => api.fetchGrados()).then((data) => {
-      setGrados(data);
+      setGrados(data); setGradosCargados(true);
       setGradoActivo((prev) => (prev && data.some((g) => g.id === prev) ? prev : data[0]?.id || null));
     });
     api.fetchMaterias().then((data) => {
@@ -218,6 +219,13 @@ export function Panel({ session }) {
       <div className="flex-1 min-w-0 lg:pl-[248px]">
       <BarraSuperiorClarity ruta={rutaActual} institucion={institucion} nombreDocente={nombreDocente} onMenu={() => setMenuMovilAbierto(true)} onInicio={() => setTab("inicio")} onBuscarEstudiante={irACalificacionesDesdeBusqueda} />
       <div className="p-4 md:p-8">
+        {gradosCargados && grados.length === 0 && tab !== "estudiantes" && tab !== "inicio" && (
+          <div role="status" className="rounded-2xl border border-amber-300 bg-amber-50 text-amber-900 p-4 mb-3 text-sm">
+            <b>Aún no tienes cursos.</b> Muchas secciones (como Mundo → nota, Planillas o Vida → nota) necesitan al menos un curso para mostrarse.
+            Crea uno en <b>Estudiantes → Cursos y grupos → Nuevo grado</b> (por ejemplo 801) y vuelve aquí.
+            <div className="mt-2"><button onClick={() => setTab("estudiantes")} className="rounded-lg bg-amber-600 text-white px-3 py-1.5 text-sm font-bold">Ir a Estudiantes</button></div>
+          </div>
+        )}
         {tab === "inicio" && (
           <VistaInicio
             onIrA={irA}
