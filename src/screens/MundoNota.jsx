@@ -4,6 +4,8 @@ import * as mn from "../lib/mundoNotaApi";
 import { CONFIG_DEFAULT, periodosDe } from "../lib/calificaciones";
 import Mundo3DDocente from "./Mundo3DDocente";
 import Mundo2DDocente from "./Mundo2DDocente";
+import Cronicas from "./Cronicas";
+import CronicasDocente from "./CronicasDocente";
 
 const hoy = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
 const haceDias = (n) => new Date(Date.now() - n * 86400000).toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
@@ -14,11 +16,11 @@ export function VistaMundoNota({ grados = [], gradoActivo, materiaActiva }) {
   return (
     <div className="w-full max-w-5xl mx-auto space-y-3">
       <div className="flex flex-wrap gap-1">
-        {[["calcular", "🌍 Calcular y pasar a la Planilla"], ["auto", "🔄 Columnas automáticas"], ["mundo3d", "🧊 Mundo 3D (observar, moderar y jugar)"], ["mundo2d", "🌍 Mundo 2D (jugar)"]].map(([k, l]) => (
+        {[["calcular", "🌍 Calcular y pasar a la Planilla"], ["auto", "🔄 Columnas automáticas"], ["mundo3d", "🧊 Mundo 3D (observar, moderar y jugar)"], ["mundo2d", "🌍 Mundo 2D (jugar)"], ["cronicas", "🗺️ Mundo 2.0 (probar)"], ["cronicasavance", "📊 Avance Mundo 2.0"]].map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)} className={`text-sm px-3 py-1.5 rounded-full border ${tab === k ? "bg-violet-600 text-white border-violet-600" : "bg-white text-slate-600 border-slate-200"}`}>{l}</button>
         ))}
       </div>
-      {tab === "calcular" ? <Calcular grados={grados} gradoActivo={gradoActivo} materiaActiva={materiaActiva} onCreadaAuto={() => setTab("auto")} /> : tab === "auto" ? <Automaticas grados={grados} /> : tab === "mundo2d" ? <Mundo2DDocente /> : <Mundo3DDocente />}
+      {tab === "calcular" ? <Calcular grados={grados} gradoActivo={gradoActivo} materiaActiva={materiaActiva} onCreadaAuto={() => setTab("auto")} /> : tab === "auto" ? <Automaticas grados={grados} /> : tab === "mundo2d" ? <Mundo2DDocente /> : tab === "cronicas" ? <Cronicas docente /> : tab === "cronicasavance" ? <CronicasDocente /> : <Mundo3DDocente />}
     </div>
   );
 }

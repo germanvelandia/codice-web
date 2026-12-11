@@ -23,7 +23,8 @@ export const MENU_CODICE_GRUPOS = [
   },
   {
     key: "diversion", label: "Diversión", icono: "🎡", items: [
-      { key: "mundo", label: "Mundo", icono: "🌍" },
+      { key: "mundo", label: "Mundo 2.0", icono: "🌍" },
+      { key: "mundoclasico", label: "Mundo clásico", icono: "🏘️" },
       { key: "mundo3d", label: "Códice Craft", icono: "🧊" },
       { key: "detectives", label: "Detectives del Códice", icono: "🕵️" },
       { key: "preguntados", label: "Preguntados", icono: "🎡" },

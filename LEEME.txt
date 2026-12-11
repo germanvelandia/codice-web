@@ -1,0 +1,34 @@
+CÓDICE · MUNDO 2.0 (Crónicas de los Ocho Reinos) — instalación
+================================================================
+
+Las carpetas del ZIP tienen la misma ruta que tu repositorio (codice-web). Copia cada archivo a su carpeta.
+
+1) SUPABASE (primero)
+   Abre el SQL Editor y ejecuta  sql/180_cronicas.sql  (se puede repetir sin problema).
+   Requiere que ya esté corrido el SQL 126 (_puede_actuar_por), que tu proyecto ya tiene.
+
+2) GITHUB (un solo commit con todo)
+   public/codice_0_2.html          -> public/codice_0_2.html        (el juego; reemplaza el anterior)
+   src/screens/Cronicas.jsx        -> src/screens/                  (nuevo)
+   src/screens/CronicasDocente.jsx -> src/screens/                  (nuevo)
+   src/screens/MundoNota.jsx       -> src/screens/                  (reemplaza)
+   src/app/MenuEstudiante.jsx      -> src/app/                      (reemplaza)
+   src/app/PortalEstudiante.jsx    -> src/app/                      (reemplaza)
+
+3) QUÉ CAMBIA
+   - Estudiantes: el menú Diversión > "Mundo" ahora es "Mundo 2.0" (Crónicas de los Ocho Reinos).
+     El mundo anterior sigue disponible como "Mundo clásico". Para quitarlo, borra esa línea en MenuEstudiante.jsx.
+   - El progreso, las evidencias y la reflexión se guardan en tu cuenta (Supabase), no solo en el navegador.
+   - Docente: Mundo -> nota tiene dos pestañas nuevas: "Mundo 2.0 (probar)" y "Avance Mundo 2.0" (tabla por curso, reflexiones y Excel).
+
+4) SEGURIDAD
+   - La tabla cronicas_partidas está cerrada (RLS sin políticas): nadie la lee ni escribe directo.
+   - El estudiante solo puede cargar/guardar SU partida (función valida su sesión); límite 200 KB y un guardado cada 3 s.
+   - El avance por curso solo lo ve un usuario con sesión de profesor.
+   - El juego no contiene llaves ni se conecta a Supabase: habla con CÓDICE por mensajes entre ventanas del mismo dominio.
+   - Aviso honesto: el juego corre en el navegador del estudiante, así que un estudiante muy técnico podría alterar su propio progreso.
+     Por eso las cifras son evidencias de aprendizaje, no notas automáticas.
+
+5) PRUEBA RÁPIDA
+   Entra como estudiante > Diversión > Mundo 2.0 > Nueva partida. Juega un momento, recarga la página y pulsa "Continuar".
+   Luego, como docente: Mundo -> nota > Avance Mundo 2.0 > elige el curso.

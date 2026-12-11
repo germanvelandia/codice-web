@@ -1,0 +1,1205 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>CÓDICE 0.2 — Crónicas de los Ocho Reinos</title>
+<style>
+:root{--oro:#e8c46a;--oro2:#b98a2c;--tinta:#0b1020;--panel:#161b36;--panel2:#1f2648;--txt:#f4efe1;--tenue:#a9a7c4;--bien:#4ade80;--mal:#f87171}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#05070f;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;user-select:none}
+#marco{position:absolute;left:50%;top:50%;width:960px;height:540px;transform-origin:center center;background:#000;overflow:hidden;border-radius:6px;box-shadow:0 0 0 2px #2a2f55,0 20px 60px #000}
+canvas#mundo{position:absolute;inset:0;width:960px;height:540px;image-rendering:auto}
+.serif{font-family:Georgia,"Times New Roman",serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:linear-gradient(#2c3566,#1f2648);border:1px solid #4a548f;border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px;color:var(--txt);transition:.12s}
+.btn:hover:not(:disabled){border-color:var(--oro);transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.oro{background:linear-gradient(#f0cf7c,#c99a3a);color:#2b1d03;border-color:#fff3c4}
+.btn.mal{background:linear-gradient(#7a2f3a,#561f29);border-color:#c0505f}
+#hud{position:absolute;left:10px;top:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.chip{background:#0b1020cc;border:1px solid #3b4377;border-radius:12px;padding:5px 10px;font-size:12px;font-weight:700;display:flex;gap:6px;align-items:center;backdrop-filter:blur(3px)}
+.barra{width:90px;height:8px;border-radius:5px;background:#252b52;overflow:hidden;border:1px solid #00000066}
+.barra>i{display:block;height:100%;background:linear-gradient(90deg,#fde68a,#f59e0b)}
+.barra.hp>i{background:linear-gradient(90deg,#86efac,#22c55e)}
+.barra.te>i{background:linear-gradient(90deg,#c4b5fd,#7c3aed)}
+#menuBtns{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+#menuBtns button{width:40px;height:40px;border-radius:12px;background:#0b1020d9;border:1px solid #3b4377;font-size:18px;padding:0}
+#menuBtns button:hover{border-color:var(--oro)}
+#zona{position:absolute;left:50%;top:64px;transform:translateX(-50%);padding:6px 18px;border-radius:20px;background:#0b1020d9;border:1px solid #3b4377;font-family:Georgia,serif;font-size:14px;letter-spacing:.06em;opacity:0;transition:opacity .6s;pointer-events:none}
+#aviso{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;z-index:80}
+#aviso div{background:#0b1020ee;border:1px solid var(--oro2);border-radius:12px;padding:7px 14px;font-size:13px;font-weight:600;animation:sube 3.2s forwards}
+@keyframes sube{0%{opacity:0;transform:translateY(8px)}10%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+#pista{position:absolute;display:none;padding:3px 9px;border-radius:9px;background:#fff;color:#111;font-weight:800;font-size:12px;transform:translate(-50%,-100%);pointer-events:none;box-shadow:0 2px 8px #0008}
+#dialogo{position:absolute;left:30px;right:30px;bottom:18px;background:linear-gradient(#1a2044f2,#10142cf5);border:2px solid var(--oro2);border-radius:16px;padding:14px 18px 12px;z-index:70;box-shadow:0 10px 40px #000a}
+#dialogo .quien{position:absolute;top:-16px;left:18px;background:linear-gradient(#f0cf7c,#c99a3a);color:#2b1d03;font-family:Georgia,serif;font-weight:800;padding:3px 14px;border-radius:10px;font-size:14px}
+#dialogo .texto{font-size:16px;line-height:1.5;min-height:48px;white-space:pre-wrap}
+#dialogo .ops{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+#dialogo .ops .btn{text-align:left;font-weight:600}
+#dialogo .sig{position:absolute;right:16px;bottom:8px;font-size:12px;color:var(--oro);animation:parpadea 1s infinite}
+@keyframes parpadea{50%{opacity:.2}}
+#panel,#batalla,#titulo,#mapaGeneral{position:absolute;inset:0}
+#panel{background:#05070fe6;z-index:40;display:flex;flex-direction:column;padding:14px 20px}
+#panel .tabs{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+#panel .tabs .btn.act{border-color:var(--oro);background:linear-gradient(#3a4585,#262e5e)}
+#panel .cuerpo{flex:1;overflow:auto;background:var(--panel);border:1px solid #3b4377;border-radius:14px;padding:14px;touch-action:pan-y}
+.rejilla{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tarj{background:var(--panel2);border:1px solid #3b4377;border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center}
+.tarj canvas{background:radial-gradient(#3a4585,#1a2044);border-radius:10px;flex:none}
+.tarj small{color:var(--tenue)}
+h3{font-family:Georgia,serif;margin:2px 0 8px;color:var(--oro)}
+.fila{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #2a3060;font-size:14px}
+.tag{display:inline-block;padding:1px 8px;border-radius:9px;font-size:11px;font-weight:800;color:#0b1020}
+#batalla{z-index:45;background:linear-gradient(#27406e 0%,#6aa3c9 45%,#4e8a3d 46%,#355f2a 100%);display:flex;flex-direction:column}
+#batalla.cueva{background:linear-gradient(#1b1630 0%,#2f2650 45%,#1f1b36 46%,#120f22 100%)}
+#bEscena{position:relative;flex:1}
+#bEscena canvas{position:absolute}
+.ficha{position:absolute;background:#0b1020e6;border:1px solid #4a548f;border-radius:12px;padding:8px 12px;min-width:220px}
+.ficha b{font-family:Georgia,serif}
+#bLog{height:62px;background:#0b1020f0;border-top:2px solid var(--oro2);padding:8px 16px;font-size:15px;line-height:1.35;overflow:hidden}
+#bAcc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 12px 10px;background:#0b1020}
+#bAcc .btn{padding:9px 6px;font-size:14px}
+#titulo{z-index:60;background:radial-gradient(ellipse at 50% 30%,#2a2f6a 0%,#10142e 60%,#05070f 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+#titulo h1{font-family:Georgia,serif;font-size:76px;letter-spacing:.18em;margin:0;color:var(--oro);text-shadow:0 0 30px #f59e0b88,0 4px 0 #6b4a0e}
+#titulo h2{font-family:Georgia,serif;font-weight:400;font-size:20px;letter-spacing:.3em;margin:0 0 14px;color:#cfd3ff}
+#titulo input[type=text]{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #4a548f;background:#0b1020;color:var(--txt);width:260px;text-align:center;font-size:16px}
+.capas{display:flex;gap:10px;justify-content:center}
+.capas button{width:34px;height:34px;border-radius:50%;border:3px solid #ffffff44}
+.capas button.sel{border-color:#fff;transform:scale(1.15)}
+.estrella{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.7;animation:parpadea 3s infinite}
+#tactil{position:absolute;inset:0;pointer-events:none;z-index:25;display:none}
+#tactil .pad{position:absolute;left:18px;bottom:18px;width:140px;height:140px;border-radius:50%;background:#ffffff1c;border:2px solid #ffffff44;pointer-events:auto}
+#tactil .pad i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#ffffff66}
+#tactil .bE{position:absolute;right:24px;bottom:30px;width:78px;height:78px;border-radius:50%;background:#e8c46acc;border:3px solid #fff;font-size:26px;font-weight:900;color:#2b1d03;pointer-events:auto}
+#girar{position:fixed;inset:0;background:#05070f;z-index:99;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:20px}
+.fin{position:absolute;inset:0;z-index:55;background:#05070fee;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:12px}
+textarea{width:100%;max-width:560px;height:110px;border-radius:10px;background:#0b1020;border:1px solid #4a548f;color:var(--txt);padding:10px;font:inherit;user-select:text}
+</style>
+</head>
+<body>
+<div id="girar">📱 Gira tu teléfono en horizontal para jugar CÓDICE.</div>
+<div id="marco">
+  <canvas id="mundo" width="960" height="540"></canvas>
+  <div id="hud" hidden></div>
+  <div id="menuBtns" hidden>
+    <button data-p="inv" title="Inventario (I)">🎒</button>
+    <button data-p="best" title="Bestiario (B)">📖</button>
+    <button data-p="diario" title="Diario (J)">📜</button>
+    <button data-p="mapa" title="Mapa de los reinos (M)">🗺️</button>
+  </div>
+  <div id="zona"></div>
+  <div id="pista">E</div>
+  <div id="aviso"></div>
+  <div id="dialogo" hidden></div>
+  <div id="panel" hidden></div>
+  <div id="batalla" hidden></div>
+  <div id="tactil"><div class="pad"><i></i></div><button class="bE">E</button></div>
+  <div id="titulo"></div>
+</div>
+<script>
+"use strict";
+/* =====================================================================================
+   CÓDICE 0.2 · Crónicas de los Ocho Reinos
+   Todo el CONTENIDO (reinos, criaturas, preguntas, diálogos) está en el bloque DATOS,
+   separado del motor, para poder moverlo después a archivos JSON o al panel docente.
+   ===================================================================================== */
+const DATOS = {
+  version: "0.2",
+  familias: {
+    naturaleza: { nombre: "Naturaleza", color: "#4ade80", esp: "Empatía y solidaridad" },
+    luz:        { nombre: "Luz",        color: "#fde047", esp: "Sabiduría y conocimiento" },
+    tierra:     { nombre: "Tierra",     color: "#c08457", esp: "Responsabilidad" },
+    cristal:    { nombre: "Cristal",    color: "#67e8f9", esp: "Justicia" },
+    sombra:     { nombre: "Sombra",     color: "#a78bfa", esp: "Confusión, indiferencia y prejuicios" },
+    espiritu:   { nombre: "Espíritu",   color: "#93c5fd", esp: "Discernimiento y sentido" },
+  },
+  reinos: [
+    { n: "I",    id: "sabiduria",    nombre: "Reino de la Sabiduría",      sello: "Sabiduría",       tema: "Biblioteca ancestral, archivos perdidos y acertijos", x: .20, y: .27 },
+    { n: "II",   id: "empatia",      nombre: "Bosque de la Empatía",       sello: "Dignidad",        tema: "Aldeas, criaturas y conflictos comunitarios",         x: .14, y: .68, jugable: true },
+    { n: "III",  id: "valor",        nombre: "Montañas del Valor",         sello: "Responsabilidad", tema: "Obstáculos, decisiones y pruebas de responsabilidad", x: .38, y: .83 },
+    { n: "IV",   id: "justicia",     nombre: "Valle de la Justicia",       sello: "Justicia",        tema: "Leyes, derechos, dilemas y conflictos",               x: .56, y: .62 },
+    { n: "V",    id: "convivencia",  nombre: "Ciudad de la Convivencia",   sello: "Bien Común",      tema: "Personajes, gremios y misiones cooperativas",         x: .40, y: .43 },
+    { n: "VI",   id: "sentido",      nombre: "Templo del Sentido",         sello: "Trascendencia",   tema: "Relatos, símbolos, preguntas sobre la existencia",    x: .60, y: .24 },
+    { n: "VII",  id: "discernimiento", nombre: "Tierras del Discernimiento", sello: "Discernimiento", tema: "Decisiones complejas y pensamiento crítico",         x: .79, y: .50 },
+    { n: "VIII", id: "sombras",      nombre: "Fortaleza de las Sombras",   sello: "Esperanza",       tema: "Enemigos finales y recuperación de los sellos",       x: .86, y: .20 },
+  ],
+  enlaces: [[1,2],[2,3],[3,4],[4,0],[4,5],[3,6],[6,7],[5,7],[0,1]],
+  // Cada criatura tiene 3 etapas. El aprendizaje (no la fuerza) las hace evolucionar.
+  criaturas: [
+    { id: "brizna", fam: "naturaleza", linea: ["Brizna", "Silvar", "Sylvarion"], hab: "Abrazo de hojas",
+      apren: ["reconocer emociones", "comprender perspectivas", "mediar conflictos y promover acuerdos"],
+      historia: "Nace donde alguien ayudó a otro sin esperar nada. Sus hojas se mueven según lo que siente quien está cerca." },
+    { id: "lumen", fam: "luz", linea: ["Lumen", "Lumínar", "Lumínaris"], hab: "Destello de duda",
+      apren: ["hacer preguntas", "contrastar fuentes", "argumentar con evidencias"],
+      historia: "Una chispa de curiosidad que se volvió criatura. Brilla más fuerte cuando alguien se atreve a preguntar." },
+    { id: "terron", fam: "tierra", linea: ["Terrón", "Roquel", "Roquelón"], hab: "Muro de compromiso",
+      apren: ["cumplir lo prometido", "asumir las consecuencias", "reparar el daño causado"],
+      historia: "Pequeño y terco. Cuando promete algo, ni un terremoto lo mueve de su sitio." },
+    { id: "faceta", fam: "cristal", linea: ["Faceta", "Facetal", "Facetarca"], hab: "Rayo de equidad",
+      apren: ["reconocer la dignidad", "defender derechos", "buscar soluciones justas"],
+      historia: "Cada cara de su cuerpo refleja una persona distinta, y todas brillan por igual." },
+    { id: "umbrilla", fam: "sombra", linea: ["Umbrilla", "Umbral", "Umbralis"], hab: "Niebla de dudas",
+      apren: ["detectar prejuicios", "cuestionar rumores", "romper la indiferencia"],
+      historia: "Nació del miedo a lo desconocido. Si alguien la escucha en vez de huir, se vuelve una gran aliada." },
+    { id: "halito", fam: "espiritu", linea: ["Hálito", "Anímula", "Animarión"], hab: "Silencio que ilumina",
+      apren: ["examinar opciones", "interpretar símbolos", "decidir con criterio propio"],
+      historia: "Aparece en los momentos de pausa, cuando alguien piensa antes de actuar." },
+  ],
+  // Preguntas de entrenamiento por criatura (cognitivo). ok = índice correcto.
+  entrenamiento: {
+    brizna: [
+      { q: "Un compañero se queda solo en el recreo y parece triste. ¿Qué respuesta es más empática?", ops: ["Reírte de que esté solo", "Acercarte, preguntarle cómo se siente y escucharlo", "Ignorarlo para no meterte en problemas", "Decirle que no exagere"], ok: 1, ex: "La empatía empieza por reconocer la emoción del otro y escucharlo sin juzgar." },
+      { q: "Comprender una perspectiva distinta a la tuya significa…", ops: ["Aceptar siempre lo que dice el otro", "Intentar entender por qué piensa así, aunque no coincidas", "Demostrar que está equivocado", "Quedarte callado"], ok: 1, ex: "Entender no es estar de acuerdo: es esforzarse por ver desde dónde mira la otra persona." },
+      { q: "Dos amigos discuten por un balón. Mediar es…", ops: ["Elegir al que te cae mejor", "Ayudar a que ambos expresen su punto y busquen un acuerdo", "Quitarles el balón", "Irte para no verlos"], ok: 1, ex: "Quien media no impone: ayuda a que las partes encuentren un acuerdo." },
+    ],
+    lumen: [
+      { q: "Te llega una noticia sorprendente por redes sociales. ¿Qué haces primero?", ops: ["Compartirla de inmediato", "Verificar la fuente y contrastarla con otras", "Creerla si tiene muchos «me gusta»", "Borrarla sin leerla"], ok: 1, ex: "Contrastar fuentes evita difundir desinformación." },
+      { q: "Para Sócrates, el comienzo de la sabiduría es…", ops: ["Saber muchas cosas", "Reconocer lo que no sabemos y preguntar", "Ganar todos los debates", "Tener buena memoria"], ok: 1, ex: "Sócrates sostenía que sabe más quien reconoce su ignorancia y sigue preguntando." },
+      { q: "Argumentar consiste en…", ops: ["Hablar más fuerte que el otro", "Dar razones y evidencias que sostienen una idea", "Repetir lo mismo muchas veces", "Burlarse de la otra postura"], ok: 1, ex: "Un argumento ofrece razones; gritar o burlarse no demuestra nada." },
+    ],
+    terron: [
+      { q: "Prometiste hacer tu parte de un trabajo en equipo y no la terminaste. Ser responsable es…", ops: ["Culpar a los demás", "Asumir tu parte, avisar y repararlo", "Esperar a que nadie note", "Decir que no importa"], ok: 1, ex: "Responsabilidad es responder por lo que hacemos y por lo que dejamos de hacer." },
+      { q: "La responsabilidad implica…", ops: ["Hacer solo lo que me conviene", "Responder por mis decisiones y sus consecuencias", "Obedecer sin pensar", "Evitar tomar decisiones"], ok: 1, ex: "Somos responsables cuando respondemos por los efectos de nuestras decisiones." },
+      { q: "Rompiste sin querer un objeto del salón. Lo más responsable es…", ops: ["Esconderlo", "Decirlo, disculparte y ayudar a repararlo", "Echarle la culpa a otro", "Esperar a que lo descubran"], ok: 1, ex: "Reparar el daño es la forma más completa de asumir una falta." },
+    ],
+    faceta: [
+      { q: "La justicia consiste en…", ops: ["Tratar igual a todos sin mirar sus necesidades", "Dar a cada persona lo que le corresponde, respetando su dignidad y sus derechos", "Que gane el más fuerte", "Que decida quien manda"], ok: 1, ex: "La justicia reconoce lo que corresponde a cada quien, con dignidad y equidad." },
+      { q: "Todos los seres humanos tenemos derechos porque…", ops: ["Los compramos", "Poseemos dignidad humana", "Obedecemos las normas", "Somos la mayoría"], ok: 1, ex: "Los derechos humanos se fundamentan en la dignidad inherente a cada persona." },
+      { q: "Un compañero es excluido de un grupo por su apariencia. Esto es…", ops: ["Algo normal", "Discriminación, que vulnera su dignidad", "Una broma sin importancia", "Un derecho del grupo"], ok: 1, ex: "Excluir por apariencia es discriminación." },
+    ],
+    umbrilla: [
+      { q: "Un prejuicio es…", ops: ["Un juicio basado en evidencia", "Una opinión formada de antemano, sin conocer a la persona", "Una ley", "Una emoción alegre"], ok: 1, ex: "Prejuzgar es opinar antes de conocer." },
+      { q: "Circula un rumor sobre un compañero. Lo mejor es…", ops: ["Pasarlo a otros", "No difundirlo y preguntarle directamente a la persona", "Inventar más detalles", "Burlarte"], ok: 1, ex: "Los rumores se detienen cuando alguien decide no repetirlos." },
+      { q: "La indiferencia ante el sufrimiento ajeno…", ops: ["Es neutral y no daña", "Puede dejar sin ayuda a quien la necesita", "Es una virtud", "Resuelve los problemas"], ok: 1, ex: "No actuar también tiene consecuencias: la indiferencia deja solas a las personas." },
+    ],
+    halito: [
+      { q: "Discernir es…", ops: ["Decidir rápido", "Examinar con calma las opciones y sus consecuencias antes de decidir", "Seguir al grupo", "Dejar que otro decida"], ok: 1, ex: "Discernir es pensar antes de actuar." },
+      { q: "En muchas tradiciones, símbolos como la luz o el agua sirven para…", ops: ["Solo decorar", "Expresar significados profundos que las palabras no alcanzan", "Reemplazar la razón", "Confundir a la gente"], ok: 1, ex: "Los símbolos comunican experiencias de sentido que no se reducen a una definición." },
+      { q: "Tomar una decisión autónoma significa…", ops: ["Hacer lo que quiera sin pensar", "Decidir con criterio propio, considerando a los demás", "Hacer lo que dice la mayoría", "No decidir"], ok: 1, ex: "La autonomía une libertad con razones y con cuidado de los otros." },
+    ],
+  },
+  // Preguntas del jefe del Bosque (Eco del Prejuicio)
+  eco: [
+    { q: "¿Cuál es una buena forma de combatir un prejuicio?", ops: ["Evitar a quienes son diferentes", "Conocer a las personas y buscar información confiable", "Juzgar por la apariencia", "Pensar igual que todos"], ok: 1, ex: "El prejuicio pierde fuerza con el encuentro y la información." },
+    { q: "La dignidad humana significa que…", ops: ["Vale más quien tiene más", "Toda persona tiene un valor que no depende de su origen, creencias o condición", "Solo los adultos la tienen", "Se gana por méritos"], ok: 1, ex: "La dignidad es un valor propio de toda persona." },
+    { q: "La «regla de oro», presente en muchas tradiciones éticas y religiosas, dice:", ops: ["Haz lo que quieras", "Trata a los demás como quieres que te traten", "Gana a toda costa", "Cada quien por su lado"], ok: 1, ex: "Es un principio de reciprocidad que atraviesa culturas y religiones." },
+    { q: "Dialogar para resolver un conflicto exige…", ops: ["Interrumpir para ganar", "Escuchar, expresar tu postura con respeto y buscar acuerdos", "Imponerte", "Evitar siempre el conflicto"], ok: 1, ex: "El diálogo une escucha, respeto y búsqueda de acuerdos." },
+  ],
+};
+
+/* ============================ UTILIDADES ============================ */
+const $ = (s, r = document) => r.querySelector(s);
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function semilla(n) { let s = n >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+const aleat = Math.random;
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* ============================ SONIDO (WebAudio, sin archivos) ============================ */
+const Snd = {
+  ctx: null,
+  ok() { if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* sin audio */ } } return this.ctx; },
+  tono(f, d = .12, tipo = "square", vol = .05, t0 = 0) {
+    const c = this.ok(); if (!c) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
+    o.type = tipo; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + .02);
+  },
+  p(tipo) {
+    if (tipo === "recoge") { this.tono(660, .08); this.tono(990, .12, "square", .05, .08); }
+    else if (tipo === "golpe") { this.tono(140, .15, "sawtooth", .07); }
+    else if (tipo === "bien") { [523, 659, 784, 1046].forEach((f, i) => this.tono(f, .14, "triangle", .06, i * .09)); }
+    else if (tipo === "mal") { this.tono(200, .2, "sawtooth", .05); this.tono(150, .25, "sawtooth", .05, .12); }
+    else if (tipo === "clic") { this.tono(440, .05, "square", .03); }
+    else if (tipo === "evo") { [392, 523, 659, 784, 1046, 1318].forEach((f, i) => this.tono(f, .2, "triangle", .06, i * .12)); }
+  },
+};
+
+/* ============================ DIBUJO DE PERSONAS ============================ */
+// Se dibujan con primitivas, así hay arte propio sin depender de imágenes externas.
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+// (x,y) = pies; dir: 0 abajo, 1 arriba, 2 izquierda, 3 derecha; fr = fase de la caminata
+function dibujarPersona(g, x, y, dir, fr, p) {
+  const sw = Math.sin(fr) * 3.2, bob = Math.abs(Math.sin(fr)) * 1.2;
+  g.save(); g.translate(Math.round(x), Math.round(y));
+  g.fillStyle = "#0000003a"; g.beginPath(); g.ellipse(0, 0, 11, 4.5, 0, 0, 7); g.fill();
+  const lado = dir >= 2, esp = dir === 3 ? -1 : 1;
+  if (p.larga) { g.fillStyle = p.ropa; rr(g, -8, -17 - bob, 16, 16 + sw * .15, 5); g.fill(); }
+  else {
+    g.fillStyle = p.pantalon || "#3b3250";
+    if (lado) { rr(g, -3 + sw * esp, -9, 5, 9, 2); g.fill(); rr(g, -2 - sw * esp, -9, 5, 9, 2); g.fill(); }
+    else { rr(g, -6, -9 + (sw > 0 ? 0 : 1), 5, 9 - (sw > 0 ? 0 : 1), 2); g.fill(); rr(g, 1, -9 + (sw < 0 ? 0 : 1), 5, 9 - (sw < 0 ? 0 : 1), 2); g.fill(); }
+  }
+  if (p.capa && (dir === 1 || lado)) { g.fillStyle = p.capa; rr(g, -9, -23 - bob, 18, 19, 6); g.fill(); g.fillStyle = "#00000022"; rr(g, -9, -12 - bob, 18, 8, 5); g.fill(); }
+  if (!p.larga) { g.fillStyle = p.ropa; rr(g, -7, -18 - bob, 14, 12, 4); g.fill(); g.fillStyle = "#00000026"; g.fillRect(-7, -9 - bob, 14, 1.4); }
+  g.fillStyle = p.ropa2 || p.ropa; // brazos
+  if (lado) { rr(g, -2 - sw * esp * .5, -17 - bob, 4.6, 9, 2); g.fill(); }
+  else { rr(g, -10, -17 - bob + (sw > 0 ? 1 : 0), 4, 9, 2); g.fill(); rr(g, 6, -17 - bob + (sw < 0 ? 1 : 0), 4, 9, 2); g.fill(); g.fillStyle = p.piel; g.fillRect(-10, -9 - bob + (sw > 0 ? 1 : 0), 4, 2.4); g.fillRect(6, -9 - bob + (sw < 0 ? 1 : 0), 4, 2.4); }
+  if (p.capa && dir === 0) { g.fillStyle = p.capa; g.fillRect(-8, -19 - bob, 3, 3); g.fillRect(5, -19 - bob, 3, 3); }
+  // cabeza
+  g.fillStyle = p.piel; g.beginPath(); g.arc(0, -24 - bob, 7.6, 0, 7); g.fill();
+  g.fillStyle = p.pelo;
+  if (dir === 1) { g.beginPath(); g.arc(0, -24.5 - bob, 8, 0, 7); g.fill(); }
+  else { g.beginPath(); g.arc(0, -26 - bob, 8, Math.PI * 1.02, Math.PI * 1.98); g.fill(); g.fillRect(-8, -26 - bob, 3, 5); g.fillRect(5, -26 - bob, 3, 5); if (lado) { g.fillRect(esp > 0 ? -8 : 2, -27 - bob, 6, 9); } }
+  if (p.barba && dir !== 1) { g.fillStyle = p.barba; g.beginPath(); g.arc(0, -21 - bob, 6.2, .1, Math.PI - .1); g.fill(); }
+  g.fillStyle = "#1a1030";
+  if (dir === 0) { g.fillRect(-4, -24 - bob, 2, 3); g.fillRect(2, -24 - bob, 2, 3); }
+  else if (lado) { g.fillRect(esp > 0 ? -3.4 : 1.6, -24 - bob, 2, 3); }
+  if (p.sombrero) { g.fillStyle = p.sombrero; g.beginPath(); g.ellipse(0, -30 - bob, 11, 3.4, 0, 0, 7); g.fill(); rr(g, -6, -38 - bob, 12, 9, 3); g.fill(); }
+  if (p.capucha) { g.fillStyle = p.capucha; g.beginPath(); g.arc(0, -25 - bob, 9, Math.PI * .95, Math.PI * 2.05); g.fill(); g.fillRect(-9, -25 - bob, 3, 8); g.fillRect(6, -25 - bob, 3, 8); }
+  if (p.corona) { g.fillStyle = "#facc15"; g.fillRect(-6, -33 - bob, 12, 3); g.fillRect(-6, -36 - bob, 2.4, 3); g.fillRect(-1.2, -37 - bob, 2.4, 4); g.fillRect(3.6, -36 - bob, 2.4, 3); }
+  g.restore();
+}
+const CAPAS = ["#2563eb", "#dc2626", "#16a34a", "#9333ea"];
+const paletaJugador = (capa) => ({ piel: "#f1c9a0", pelo: "#4a2c17", ropa: "#e8dcc0", ropa2: "#d9ccaa", capa, pantalon: "#3b3250" });
+
+/* ============================ CRIATURAS (arte procedural) ============================ */
+// Dibujo en un lienzo de 100x100 lógicos con centro en (50,52). et = etapa 0..2, t = tiempo (animación)
+function dibujarCriatura(g, id, et, t = 0, opciones = {}) {
+  const fam = DATOS.familias[DATOS.criaturas.find((c) => c.id === id).fam], col = fam.color;
+  const sc = [.78, .95, 1.12][et] || .8, bob = Math.sin(t * 3) * 2.2, resp = 1 + Math.sin(t * 3) * .02;
+  g.save(); g.translate(50, 56); g.scale(sc, sc);
+  if (opciones.silueta) g.filter = "brightness(0)";
+  if (et === 2) { const gr = g.createRadialGradient(0, -6, 6, 0, -6, 52); gr.addColorStop(0, col + "88"); gr.addColorStop(1, col + "00"); g.fillStyle = gr; g.beginPath(); g.arc(0, -6, 52, 0, 7); g.fill(); }
+  g.fillStyle = "#0000003c"; g.beginPath(); g.ellipse(0, 30, 24 - bob, 6, 0, 0, 7); g.fill();
+  g.translate(0, bob * (id === "halito" || id === "umbrilla" || id === "lumen" ? 1.8 : .6)); g.scale(1, resp);
+  const ojos = (x1, x2, y, r = 5.2, brillo = "#fff") => { for (const x of [x1, x2]) { g.fillStyle = brillo; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = "#1a1030"; g.beginPath(); g.arc(x + .8, y + .6, r * .55, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(x + 1.8, y - 1, r * .22, 0, 7); g.fill(); } };
+  const grad = (a, b, y0 = -26, y1 = 28) => { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, a); gr.addColorStop(1, b); return gr; };
+  const sonrisa = (y = 5, w = 5) => { g.strokeStyle = "#1a1030"; g.lineWidth = 1.8; g.lineCap = "round"; g.beginPath(); g.arc(0, y, w, .15 * Math.PI, .85 * Math.PI); g.stroke(); };
+  if (id === "brizna") {
+    g.fillStyle = "#3f7a3a"; g.fillRect(-12, 20, 7, 10); g.fillRect(5, 20, 7, 10);
+    g.fillStyle = grad("#86efac", "#22a55a"); g.beginPath(); g.ellipse(0, 6, 27, 25, 0, 0, 7); g.fill();
+    g.fillStyle = "#ffffff44"; g.beginPath(); g.ellipse(-9, -6, 9, 6, -.5, 0, 7); g.fill();
+    g.fillStyle = "#2f9e4f"; const hojas = et === 0 ? 2 : et === 1 ? 3 : 5;
+    for (let i = 0; i < hojas; i++) { const a = -Math.PI / 2 + (i - (hojas - 1) / 2) * .62 + Math.sin(t * 2 + i) * .06; g.save(); g.translate(0, -18); g.rotate(a + Math.PI / 2); g.fillStyle = i % 2 ? "#4ade80" : "#22c55e"; g.beginPath(); g.ellipse(0, -14, 6, 14, 0, 0, 7); g.fill(); g.strokeStyle = "#166534"; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -2); g.lineTo(0, -26); g.stroke(); g.restore(); }
+    if (et >= 1) { g.fillStyle = "#fda4af"; for (const [x, y] of [[-20, -2], [20, -2]]) { g.beginPath(); g.arc(x, y, 3.4, 0, 7); g.fill(); } }
+    if (et === 2) { g.fillStyle = "#fbcfe8"; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(-18 + i * 7, 26 + Math.sin(i) * 1.5, 2.4, 0, 7); g.fill(); } }
+    ojos(-9, 9, 2); sonrisa(10);
+  } else if (id === "lumen") {
+    const pulso = 1 + Math.sin(t * 4) * .06;
+    const gr = g.createRadialGradient(0, 0, 4, 0, 0, 44 * pulso); gr.addColorStop(0, "#fff7b0cc"); gr.addColorStop(1, "#fde04700"); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 44 * pulso, 0, 7); g.fill();
+    g.fillStyle = "#fef9c3"; for (const s of [-1, 1]) { g.save(); g.translate(s * 18, -2); g.rotate(s * (.5 + Math.sin(t * 8) * .18)); g.beginPath(); g.ellipse(s * 10, -4, 15, 8 + et * 2, 0, 0, 7); g.fill(); g.restore(); }
+    g.fillStyle = grad("#fffbe0", "#fcd34d"); g.beginPath(); g.arc(0, 2, 24, 0, 7); g.fill();
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 2; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 8, -20); g.quadraticCurveTo(s * 14, -34, s * 12, -40 - et * 3); g.stroke(); g.fillStyle = "#fde047"; g.beginPath(); g.arc(s * 12, -41 - et * 3, 4 + et, 0, 7); g.fill(); }
+    if (et >= 1) { g.fillStyle = "#f59e0b"; g.beginPath(); g.moveTo(0, -23); g.lineTo(4, -15); g.lineTo(-4, -15); g.fill(); }
+    if (et === 2) { g.strokeStyle = "#fde047"; g.lineWidth = 2.4; g.beginPath(); g.arc(0, -4, 36 + Math.sin(t * 3) * 2, 0, 7); g.stroke(); }
+    ojos(-8, 8, 0); sonrisa(8, 4);
+  } else if (id === "terron") {
+    g.fillStyle = "#7c5a3c"; rr(g, -22, 14, 16, 16, 4); g.fill(); rr(g, 6, 14, 16, 16, 4); g.fill();
+    g.fillStyle = grad("#d6a77a", "#8a5a38"); g.beginPath(); g.moveTo(-28, 14); g.quadraticCurveTo(-30, -22, -4, -26); g.quadraticCurveTo(26, -26, 28, 14); g.closePath(); g.fill();
+    g.fillStyle = "#5a8f3f"; for (const [x, y, r] of [[-18, -14, 6], [14, -20, 5], [-4, -24, 5], [20, -6, 4]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    g.fillStyle = "#00000022"; g.beginPath(); g.ellipse(14, 4, 7, 4, .4, 0, 7); g.fill(); g.beginPath(); g.ellipse(-16, 8, 5, 3, -.3, 0, 7); g.fill();
+    g.fillStyle = "#a47550"; rr(g, -38, -4, 12, 20, 5); g.fill(); rr(g, 26, -4, 12, 20, 5); g.fill();
+    if (et >= 1) { g.fillStyle = "#cbd5e1"; for (const x of [-12, 0, 12]) { g.beginPath(); g.moveTo(x - 4, -24); g.lineTo(x, -34 - et * 3); g.lineTo(x + 4, -24); g.fill(); } }
+    if (et === 2) { g.fillStyle = "#67e8f9"; g.beginPath(); g.moveTo(-6, -30); g.lineTo(0, -48); g.lineTo(6, -30); g.fill(); }
+    ojos(-9, 9, -4, 4.4); g.strokeStyle = "#1a1030"; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-14, -11); g.lineTo(-5, -9); g.moveTo(14, -11); g.lineTo(5, -9); g.stroke(); sonrisa(8, 4);
+  } else if (id === "faceta") {
+    const brillo = (Math.sin(t * 2.4) + 1) / 2;
+    g.fillStyle = "#0e7490"; g.beginPath(); g.moveTo(-12, 24); g.lineTo(-6, 32); g.lineTo(0, 24); g.lineTo(6, 32); g.lineTo(12, 24); g.fill();
+    const pts = [[0, -32], [24, -8], [16, 22], [-16, 22], [-24, -8]];
+    g.fillStyle = grad("#cffafe", "#06b6d4"); g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill();
+    g.fillStyle = "#ffffff55"; g.beginPath(); g.moveTo(0, -32); g.lineTo(24, -8); g.lineTo(0, 0); g.closePath(); g.fill();
+    g.fillStyle = "#0891b255"; g.beginPath(); g.moveTo(0, 0); g.lineTo(16, 22); g.lineTo(-16, 22); g.closePath(); g.fill();
+    g.strokeStyle = "#ecfeff"; g.lineWidth = 1.4; g.beginPath(); pts.forEach(([x, y]) => { g.moveTo(0, 0); g.lineTo(x, y); }); g.stroke();
+    g.fillStyle = `rgba(255,255,255,${.4 + brillo * .5})`; g.beginPath(); g.arc(-12, -14, 3.4, 0, 7); g.fill();
+    if (et >= 1) { g.fillStyle = "#a5f3fc"; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 24, -6); g.lineTo(s * 40, -14 - et * 3); g.lineTo(s * 30, 6); g.closePath(); g.fill(); } }
+    if (et === 2) { g.fillStyle = "#fff"; g.beginPath(); g.moveTo(0, -48); g.lineTo(5, -36); g.lineTo(-5, -36); g.fill(); }
+    ojos(-8, 8, -2, 4.6); sonrisa(9, 3.6);
+  } else if (id === "umbrilla") {
+    const on = Math.sin(t * 3);
+    g.fillStyle = grad("#8b5cf6", "#4c1d95", -30, 34); g.beginPath(); g.moveTo(-26, 4); g.quadraticCurveTo(-28, -30, 0, -30); g.quadraticCurveTo(28, -30, 26, 4);
+    for (let i = 0; i < 5; i++) { const x = 26 - i * 13; g.quadraticCurveTo(x - 6, 20 + on * 3 * (i % 2 ? 1 : -1), x - 13, 6 + (i % 2) * 8); }
+    g.closePath(); g.fill();
+    g.fillStyle = "#c4b5fd33"; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(-18 + i * 12 + on * 2, -34 - i % 2 * 8 - et * 3, 6 - i * .6, 0, 7); g.fill(); }
+    g.fillStyle = "#facc15"; for (const x of [-9, 9]) { g.beginPath(); g.ellipse(x, -8, 5.6, 7, 0, 0, 7); g.fill(); g.fillStyle = "#1a1030"; g.beginPath(); g.ellipse(x + .6, -7, 2.2, 4, 0, 0, 7); g.fill(); g.fillStyle = "#facc15"; }
+    g.strokeStyle = "#1a1030"; g.lineWidth = 2; g.beginPath(); g.moveTo(-6, 8); g.quadraticCurveTo(0, 4, 6, 8); g.stroke();
+    if (et >= 1) { g.fillStyle = "#ddd6fe"; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 16, -22); g.lineTo(s * 24, -38 - et * 2); g.lineTo(s * 8, -26); g.fill(); } }
+    if (et === 2) { g.strokeStyle = "#a78bfa"; g.lineWidth = 2; g.beginPath(); g.arc(0, -8, 38, .3, Math.PI * 2 - .3); g.stroke(); }
+  } else if (id === "halito") {
+    g.fillStyle = "#93c5fd55"; g.beginPath(); g.ellipse(0, 6, 36, 34, 0, 0, 7); g.fill();
+    g.fillStyle = grad("#f0f9ff", "#93c5fd", -28, 30); g.beginPath(); g.moveTo(-22, 8); g.quadraticCurveTo(-26, -28, 0, -28); g.quadraticCurveTo(26, -28, 22, 8);
+    g.quadraticCurveTo(26, 22, 14, 30); g.quadraticCurveTo(6 + Math.sin(t * 3) * 3, 40, -2, 34); g.quadraticCurveTo(-12 - Math.sin(t * 3) * 3, 40, -16, 28); g.quadraticCurveTo(-26, 20, -22, 8); g.fill();
+    g.strokeStyle = "#60a5fa"; g.lineWidth = 2; g.beginPath(); for (let a = 0; a < 9; a += .3) { const r = a * 1.3; const x = Math.cos(a + t) * r, y = -6 + Math.sin(a + t) * r * .8; a ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+    ojos(-9, 9, -2, 4.6, "#e0f2fe");
+    if (et >= 1) { g.fillStyle = "#bfdbfe"; for (let i = 0; i < 3 + et * 2; i++) { const a = t * 1.2 + i * 1.7; g.beginPath(); g.arc(Math.cos(a) * 34, Math.sin(a) * 26 - 4, 3, 0, 7); g.fill(); } }
+    if (et === 2) { g.strokeStyle = "#dbeafe"; g.lineWidth = 2; g.beginPath(); g.ellipse(0, -34, 14, 4, 0, 0, 7); g.stroke(); }
+    sonrisa(10, 3.4);
+  }
+  g.restore();
+}
+function lienzoCriatura(id, et, tam = 64, opciones) {
+  const c = el("canvas"); c.width = c.height = tam; c.style.width = c.style.height = tam + "px"; c.className = "mini";
+  const g = c.getContext("2d"); g.scale(tam / 100, tam / 100); dibujarCriatura(g, id, et, 0, opciones); return c;
+}
+
+/* ============================ MAPAS ============================ */
+const TS = 32;
+const T = { PASTO: 0, CAMINO: 1, AGUA: 2, PUENTE: 3, ARENA: 4, PLAZA: 5, MADERA: 6, CUEVA: 7, MURO: 8, ALFOMBRA: 9 };
+const MAPAS = {};
+function nuevoMapa(id, w, h, nombre, extra = {}) {
+  return Object.assign({ id, w, h, nombre, t: new Uint8Array(w * h), sol: new Uint8Array(w * h), arboles: [], rocas: [], edificios: [], muebles: [], puertas: [], deco: [], interior: false, oscuro: false, estatico: null }, extra);
+}
+const idx = (m, x, y) => y * m.w + x;
+const dentro = (m, x, y) => x >= 0 && y >= 0 && x < m.w && y < m.h;
+function rellenar(m, x, y, w, h, t) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (dentro(m, i, j)) m.t[idx(m, i, j)] = t; }
+function solidoRect(m, x, y, w, h, v = 1) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (dentro(m, i, j)) m.sol[idx(m, i, j)] = v; }
+function camino(m, x1, y1, x2, y2, ancho = 2) { // trazado en L
+  const ax = Math.min(x1, x2), bx = Math.max(x1, x2), ay = Math.min(y1, y2), by = Math.max(y1, y2);
+  for (let i = ax; i <= bx; i++) for (let k = 0; k < ancho; k++) if (dentro(m, i, y1 + k) && m.t[idx(m, i, y1 + k)] !== T.AGUA) m.t[idx(m, i, y1 + k)] = T.CAMINO;
+  for (let j = ay; j <= by; j++) for (let k = 0; k < ancho; k++) if (dentro(m, x2 + k, j) && m.t[idx(m, x2 + k, j)] !== T.AGUA) m.t[idx(m, x2 + k, j)] = T.CAMINO;
+}
+const rioX = (y) => 54 + Math.round(1.6 * Math.sin(y / 7));
+
+function crearAldea() {
+  const m = nuevoMapa("aldea", 80, 60, "Aldea del Códice · Bosque de la Empatía");
+  const R = semilla(20260);
+  // río
+  for (let y = 0; y < m.h; y++) { const rx = rioX(y); rellenar(m, rx - 3, y, 1, 1, T.ARENA); rellenar(m, rx - 2, y, 4, 1, T.AGUA); rellenar(m, rx + 2, y, 1, 1, T.ARENA); }
+  // caminos principales
+  camino(m, 1, 29, 78, 29, 2); camino(m, 20, 41, 66, 41, 2); camino(m, 34, 22, 34, 42, 2);
+  camino(m, 66, 29, 66, 14, 2); camino(m, 66, 14, 70, 13, 1);
+  // plaza
+  rellenar(m, 28, 22, 14, 7, T.PLAZA);
+  // puentes (sobre el río)
+  for (const fy of [29, 41]) { const rx = rioX(fy); rellenar(m, rx - 3, fy, 6, 2, T.PUENTE); }
+  // edificios
+  const defs = [
+    { id: "casa", x: 23, y: 16, w: 6, h: 4, tejado: "#b4452f", muro: "#e8d9b8", nombre: "Casa de Lía" },
+    { id: "biblioteca", x: 31, y: 15, w: 8, h: 5, tejado: "#355c9a", muro: "#e2d3b0", nombre: "Biblioteca" },
+    { id: "taller", x: 41, y: 16, w: 6, h: 4, tejado: "#6b7a3a", muro: "#dccfae", nombre: "Taller" },
+    { id: "mercado", x: 23, y: 34, w: 6, h: 4, tejado: "#c2842b", muro: "#eadcb9", nombre: "Mercado" },
+    { id: "posada", x: 41, y: 34, w: 6, h: 4, tejado: "#8a3a52", muro: "#e6d6b4", nombre: "Posada" },
+  ];
+  for (const d of defs) {
+    d.puerta = { x: d.x + Math.floor(d.w / 2), y: d.y + d.h - 1 };
+    m.edificios.push(d); solidoRect(m, d.x, d.y, d.w, d.h, 1); m.sol[idx(m, d.puerta.x, d.puerta.y)] = 0;
+    camino(m, d.puerta.x, d.puerta.y + 1, d.puerta.x, d.y < 30 ? 29 : 41, 1);
+  }
+  // cueva (entrada rocosa)
+  const cv = { id: "cueva", x: 69, y: 10, w: 3, h: 3, puerta: { x: 70, y: 12 }, nombre: "Cueva del Eco" };
+  m.edificios.push(cv); solidoRect(m, 69, 10, 3, 3, 1); m.sol[idx(m, 70, 12)] = 0;
+  // fuente de la plaza
+  m.muebles.push({ x: 34, y: 24, w: 2, h: 2, tipo: "fuente" }); solidoRect(m, 34, 24, 2, 2, 1);
+  // parcela del farol y carteles
+  m.parcela = { x: 62, y: 35 };
+  // bloqueos para no plantar árboles
+  const libre = (x, y) => {
+    const t = m.t[idx(m, x, y)]; if (t !== T.PASTO) return false;
+    for (const d of m.edificios) if (x >= d.x - 1 && x <= d.x + d.w && y >= d.y - 1 && y <= d.y + d.h + 1) return false;
+    if (x >= 27 && x <= 42 && y >= 21 && y <= 29) return false;
+    if (Math.abs(x - m.parcela.x) < 4 && Math.abs(y - m.parcela.y) < 4) return false;
+    return true;
+  };
+  const claros = [[6, 12, 5], [12, 21, 4.5], [5, 36, 5], [13, 35, 4], [13, 47, 5], [7, 54, 4], [8, 23, 3], [65, 50, 4], [70, 36, 4], [64, 52, 3]];
+  const enClaro = (x, y) => claros.some(([cx, cy, r]) => Math.hypot(x - cx, y - cy) < r);
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+    const borde = x < 2 || y < 2 || x > m.w - 3 || y > m.h - 3;
+    if (!libre(x, y)) continue;
+    if (y === 28 || y === 31 || y === 40 || y === 43) { if (!borde) continue; }
+    let p = 0;
+    if (borde) p = 1; else if (x < 19) p = enClaro(x, y) ? 0 : .5; else if (x < 24 || y < 10 || y > 50) p = .16; else if (x > 60 && y < 22) p = 0; else p = .05;
+    if (x >= rioX(y) - 4 && x <= rioX(y) + 3) p = 0;
+    if (R() < p) { const pino = x > 58 && y < 26; m.arboles.push({ x, y, v: pino ? 2 : (R() < .5 ? 0 : 1), s: R() }); m.sol[idx(m, x, y)] = 1; }
+  }
+  // peñascos de la zona rocosa
+  for (let k = 0; k < 40; k++) { const x = 60 + Math.floor(R() * 19), y = 2 + Math.floor(R() * 20); if (!libre(x, y) || m.sol[idx(m, x, y)] || Math.hypot(x - 70, y - 13) < 3) continue; m.rocas.push({ x, y, v: R() < .5 ? 0 : 1 }); m.sol[idx(m, x, y)] = 1; }
+  for (let k = 0; k < 10; k++) { const x = 4 + Math.floor(R() * 50), y = 3 + Math.floor(R() * 54); if (!libre(x, y) || m.sol[idx(m, x, y)] || enClaro(x, y)) continue; m.rocas.push({ x, y, v: 2 }); m.sol[idx(m, x, y)] = 1; }
+  // flores y hierba decorativas (no sólidas)
+  for (let k = 0; k < 420; k++) { const x = Math.floor(R() * m.w), y = Math.floor(R() * m.h); if (m.t[idx(m, x, y)] === T.PASTO && !m.sol[idx(m, x, y)]) m.deco.push({ x: x * TS + 4 + R() * 24, y: y * TS + 4 + R() * 24, c: ["#fde047", "#fb7185", "#fff", "#c4b5fd"][Math.floor(R() * 4)] }); }
+  // límites del mapa
+  for (let i = 0; i < m.w; i++) { m.sol[idx(m, i, 0)] = 1; m.sol[idx(m, i, m.h - 1)] = 1; }
+  for (let j = 0; j < m.h; j++) { m.sol[idx(m, 0, j)] = 1; m.sol[idx(m, m.w - 1, j)] = 1; }
+  m.puertas = [
+    { x: 35, y: 19, tipo: "entrar", mapa: "biblioteca", sx: 8, sy: 9 },
+    { x: 70, y: 12, tipo: "entrar", mapa: "cueva", sx: 10, sy: 12, cond: "cueva" },
+    { x: 26, y: 19, tipo: "msg", texto: "La casa de Lía está cerrada. (Se abrirá en una próxima versión.)" },
+    { x: 44, y: 19, tipo: "msg", texto: "El taller aún está en obras. (Se abrirá en una próxima versión.)" },
+    { x: 26, y: 37, tipo: "msg", texto: "El Mercado vende al aire libre: habla con el mercader." },
+    { x: 44, y: 37, tipo: "posada" },
+  ];
+  m.dentroSpawn = { x: 34, y: 31 };
+  return m;
+}
+
+function crearBiblioteca() {
+  const m = nuevoMapa("biblioteca", 16, 11, "Biblioteca de la Aldea", { interior: true });
+  rellenar(m, 0, 0, 16, 11, T.MADERA); rellenar(m, 0, 0, 16, 2, T.MURO); rellenar(m, 0, 10, 16, 1, T.MURO); rellenar(m, 6, 4, 4, 5, T.ALFOMBRA);
+  for (let i = 0; i < 16; i++) { m.sol[idx(m, i, 0)] = 1; m.sol[idx(m, i, 1)] = 1; m.sol[idx(m, i, 10)] = 1; } for (let j = 0; j < 11; j++) { m.sol[idx(m, 0, j)] = 1; m.sol[idx(m, 15, j)] = 1; }
+  m.t[idx(m, 8, 10)] = T.MADERA; m.sol[idx(m, 8, 10)] = 0;
+  for (const x of [1, 2, 3, 5, 6, 9, 10, 12, 13, 14]) m.muebles.push({ x, y: 1, w: 1, h: 1, tipo: "estante", v: x });
+  m.muebles.push({ x: 1, y: 4, w: 1, h: 2, tipo: "estante2" }); solidoRect(m, 1, 4, 1, 2, 1);
+  m.muebles.push({ x: 14, y: 4, w: 1, h: 2, tipo: "estante2" }); solidoRect(m, 14, 4, 1, 2, 1);
+  m.muebles.push({ x: 12, y: 7, w: 2, h: 1, tipo: "mesa" }); solidoRect(m, 12, 7, 2, 1, 1);
+  m.muebles.push({ x: 3, y: 7, w: 2, h: 1, tipo: "mesa" }); solidoRect(m, 3, 7, 2, 1, 1);
+  m.puertas = [{ x: 8, y: 10, tipo: "salir", mapa: "aldea", sx: 35, sy: 21 }];
+  return m;
+}
+function crearCueva() {
+  const m = nuevoMapa("cueva", 20, 14, "Cueva del Eco", { interior: true, oscuro: true });
+  rellenar(m, 0, 0, 20, 14, T.CUEVA); const R = semilla(77);
+  for (let i = 0; i < 20; i++) { m.t[idx(m, i, 0)] = T.MURO; m.t[idx(m, i, 13)] = T.MURO; m.sol[idx(m, i, 0)] = 1; m.sol[idx(m, i, 13)] = 1; }
+  for (let j = 0; j < 14; j++) { m.t[idx(m, 0, j)] = T.MURO; m.t[idx(m, 19, j)] = T.MURO; m.sol[idx(m, 0, j)] = 1; m.sol[idx(m, 19, j)] = 1; }
+  m.t[idx(m, 10, 13)] = T.CUEVA; m.sol[idx(m, 10, 13)] = 0;
+  for (const [x, y] of [[4, 4], [5, 4], [14, 5], [15, 5], [3, 9], [16, 9], [7, 7], [12, 8], [8, 10], [11, 2], [2, 2], [17, 3]]) { m.rocas.push({ x, y, v: R() < .5 ? 0 : 1 }); m.sol[idx(m, x, y)] = 1; }
+  for (const [x, y] of [[2, 6], [17, 6], [6, 3], [13, 3], [9, 11], [4, 11], [15, 11]]) m.deco.push({ x: x * TS + 16, y: y * TS + 24, cristal: true, h: 14 + R() * 12 });
+  m.puertas = [{ x: 10, y: 13, tipo: "salir", mapa: "aldea", sx: 70, sy: 14 }];
+  return m;
+}
+MAPAS.aldea = crearAldea(); MAPAS.biblioteca = crearBiblioteca(); MAPAS.cueva = crearCueva();
+
+/* ============================ RENDER ESTÁTICO ============================ */
+function pintarTile(g, m, x, y, R) {
+  const t = m.t[idx(m, x, y)], X = x * TS, Y = y * TS;
+  const base = { [T.PASTO]: "#5cab4a", [T.CAMINO]: "#cfae72", [T.AGUA]: "#2f7cc0", [T.PUENTE]: "#8f5d2d", [T.ARENA]: "#e8d79d", [T.PLAZA]: "#bdb8a8", [T.MADERA]: "#a9743d", [T.CUEVA]: "#37314f", [T.MURO]: "#5a5470", [T.ALFOMBRA]: "#8b2f3f" }[t];
+  const v = (R() - .5) * (t === T.PASTO ? 16 : (t === T.CAMINO || t === T.PLAZA || t === T.ARENA) ? 10 : 4); g.fillStyle = shade(base, v); g.fillRect(X, Y, TS, TS);
+  if (t === T.PASTO) { for (let i = 0; i < 7; i++) { g.strokeStyle = R() < .5 ? "#4a9a3d" : "#74c15f"; g.lineWidth = 1.4; const a = X + R() * TS, b = Y + 4 + R() * 26; g.beginPath(); g.moveTo(a, b); g.lineTo(a + (R() - .5) * 3, b - 4 - R() * 3); g.stroke(); } }
+  else if (t === T.CAMINO) { g.fillStyle = "#00000014"; for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(X + R() * TS, Y + R() * TS, 1.6 + R() * 2, 1.2 + R(), 0, 0, 7); g.fill(); } g.fillStyle = "#ffffff22"; g.fillRect(X + R() * 28, Y + R() * 28, 3, 2); }
+  else if (t === T.ARENA) { g.fillStyle = "#c9b56e55"; for (let i = 0; i < 6; i++) g.fillRect(X + R() * 30, Y + R() * 30, 2, 2); }
+  else if (t === T.PLAZA) { g.strokeStyle = "#8d887c"; g.lineWidth = 1; g.strokeRect(X + .5, Y + .5, TS - 1, TS - 1); g.fillStyle = "#ffffff1a"; g.fillRect(X + 2, Y + 2, 12, 2); }
+  else if (t === T.PUENTE) { g.fillStyle = "#6b3f1a"; for (let k = 0; k < 4; k++) g.fillRect(X, Y + k * 8, TS, 1.5); g.fillStyle = "#00000022"; g.fillRect(X + R() * 20, Y, 2, TS); const s = m.t[idx(m, x, y - 1)] === T.PUENTE, a = m.t[idx(m, x, y + 1)] === T.PUENTE; if (!s) { g.fillStyle = "#4a2a0e"; g.fillRect(X, Y, TS, 5); g.fillStyle = "#b9824a"; g.fillRect(X, Y, TS, 2); } if (!a) { g.fillStyle = "#4a2a0e"; g.fillRect(X, Y + TS - 6, TS, 6); g.fillStyle = "#b9824a"; g.fillRect(X, Y + TS - 6, TS, 2); } }
+  else if (t === T.MADERA) { g.fillStyle = "#00000024"; g.fillRect(X, Y + 15, TS, 1.4); g.fillRect(X + (y % 2 ? 8 : 22), Y, 1.4, 15); g.fillRect(X + (y % 2 ? 22 : 8), Y + 16, 1.4, 16); }
+  else if (t === T.CUEVA) { g.fillStyle = "#00000028"; for (let i = 0; i < 3; i++) g.fillRect(X + R() * 28, Y + R() * 28, 3 + R() * 4, 2); g.fillStyle = "#ffffff10"; g.fillRect(X + R() * 28, Y + R() * 28, 2, 2); }
+  else if (t === T.MURO) { g.strokeStyle = "#00000044"; g.lineWidth = 1.2; for (let k = 0; k < 4; k++) { const yy = Y + k * 8; g.beginPath(); g.moveTo(X, yy); g.lineTo(X + TS, yy); g.stroke(); const off = (k + y) % 2 ? 10 : 22; g.beginPath(); g.moveTo(X + off, yy); g.lineTo(X + off, yy + 8); g.stroke(); } }
+  else if (t === T.ALFOMBRA) { g.strokeStyle = "#e8c46a"; g.lineWidth = 1.5; if (!(m.t[idx(m, x - 1, y)] === T.ALFOMBRA)) { g.beginPath(); g.moveTo(X + 2, Y); g.lineTo(X + 2, Y + TS); g.stroke(); } if (!(m.t[idx(m, x + 1, y)] === T.ALFOMBRA)) { g.beginPath(); g.moveTo(X + TS - 2, Y); g.lineTo(X + TS - 2, Y + TS); g.stroke(); } }
+}
+function shade(hex, d) { const n = parseInt(hex.slice(1), 16); const c = (v) => clamp(Math.round(v + d), 0, 255); return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`; }
+function pintarEdificio(g, d) {
+  const X = d.x * TS, Y = d.y * TS, W = d.w * TS, H = d.h * TS;
+  if (d.id === "cueva") {
+    g.fillStyle = "#00000040"; g.beginPath(); g.ellipse(X + W / 2, Y + H, W / 2 + 6, 10, 0, 0, 7); g.fill();
+    g.fillStyle = "#6b6878"; g.beginPath(); g.moveTo(X - 14, Y + H); g.quadraticCurveTo(X - 12, Y - 18, X + W / 2, Y - 22); g.quadraticCurveTo(X + W + 12, Y - 18, X + W + 14, Y + H); g.closePath(); g.fill();
+    g.fillStyle = "#858297"; g.beginPath(); g.moveTo(X + 10, Y + 30); g.quadraticCurveTo(X + 14, Y - 6, X + W / 2, Y - 14); g.quadraticCurveTo(X + W - 10, Y - 6, X + W - 6, Y + 26); g.fill();
+    g.fillStyle = "#0a0716"; g.beginPath(); g.moveTo(X + 22, Y + H); g.quadraticCurveTo(X + 20, Y + 18, X + W / 2, Y + 14); g.quadraticCurveTo(X + W - 20, Y + 18, X + W - 22, Y + H); g.fill();
+    g.fillStyle = "#a78bfa"; for (const [a, b] of [[-6, 40], [W + 2, 30], [6, 70]]) { g.beginPath(); g.moveTo(X + a, Y + b); g.lineTo(X + a + 5, Y + b - 14); g.lineTo(X + a + 10, Y + b); g.fill(); }
+    return;
+  }
+  g.fillStyle = "#00000038"; g.beginPath(); g.ellipse(X + W / 2, Y + H + 2, W / 2 + 8, 9, 0, 0, 7); g.fill();
+  const rh = H - 2 * TS + 10; // alto del tejado
+  g.fillStyle = d.muro; g.fillRect(X + 2, Y + rh - 10, W - 4, H - rh + 10);
+  g.fillStyle = "#00000018"; g.fillRect(X + 2, Y + H - 8, W - 4, 8);
+  g.strokeStyle = "#7a5a33"; g.lineWidth = 3; g.strokeRect(X + 3.5, Y + rh - 8.5, W - 7, H - rh + 8);
+  g.beginPath(); g.moveTo(X + 3, Y + H - 36); g.lineTo(X + W - 3, Y + H - 36); g.stroke();
+  const vent = (vx) => { g.fillStyle = "#5a3a1a"; g.fillRect(vx - 1, Y + H - 62, 22, 22); g.fillStyle = "#fde68a"; g.fillRect(vx + 1, Y + H - 60, 18, 18); g.fillStyle = "#5a3a1a"; g.fillRect(vx + 9, Y + H - 60, 2, 18); g.fillRect(vx + 1, Y + H - 52, 18, 2); };
+  if (d.id !== "biblioteca" || true) { vent(X + 14); vent(X + W - 36); }
+  // tejado
+  const col = d.tejado; g.fillStyle = shade(col, -18); g.beginPath(); g.moveTo(X - 10, Y + rh); g.lineTo(X + W * .18, Y); g.lineTo(X + W * .82, Y); g.lineTo(X + W + 10, Y + rh); g.closePath(); g.fill();
+  g.save(); g.fillStyle = col; g.beginPath(); g.moveTo(X - 10, Y + rh); g.lineTo(X + W * .18, Y + 4); g.lineTo(X + W * .82, Y + 4); g.lineTo(X + W + 10, Y + rh); g.closePath(); g.fill(); g.clip();
+  g.strokeStyle = shade(col, -35); g.lineWidth = 1.4; for (let k = 1; k < 4; k++) { const yy = Y + 4 + (rh - 4) * k / 4; g.beginPath(); g.moveTo(X - 10 + k * 3, yy); g.lineTo(X + W + 10 - k * 3, yy); g.stroke(); for (let q = 0; q < W / 20; q++) { const xx = X + q * 20 + (k % 2) * 10; g.beginPath(); g.moveTo(xx, yy - (rh - 4) / 4); g.lineTo(xx, yy); g.stroke(); } }
+  g.restore(); g.fillStyle = "#ffffff30"; g.fillRect(X + W * .2, Y + 4, W * .6, 3);
+  g.fillStyle = shade(col, -45); g.fillRect(X - 10, Y + rh - 3, W + 20, 5);
+  // puerta
+  const px = d.puerta.x * TS, py = d.puerta.y * TS;
+  g.fillStyle = "#3a230f"; rr(g, px + 2, py - 14, TS - 4, TS + 14, 8); g.fill(); g.fillStyle = "#74481f"; rr(g, px + 5, py - 11, TS - 10, TS + 11, 6); g.fill(); g.fillStyle = "#facc15"; g.beginPath(); g.arc(px + TS - 9, py + 8, 1.8, 0, 7); g.fill();
+  // letrero
+  g.font = "bold 11px Georgia"; g.textAlign = "center"; const tw = g.measureText(d.nombre).width + 14;
+  g.fillStyle = "#3a230f"; g.fillRect(px + TS / 2 - tw / 2 - 1, py - 38, tw + 2, 17); g.fillStyle = "#e9d7a8"; g.fillRect(px + TS / 2 - tw / 2, py - 37, tw, 15); g.fillStyle = "#3a230f"; g.fillText(d.nombre, px + TS / 2, py - 26);
+}
+function pintarRoca(g, r, X, Y) {
+  g.fillStyle = "#0000003a"; g.beginPath(); g.ellipse(X + 16, Y + 28, 16, 5, 0, 0, 7); g.fill();
+  const tam = [1, .85, .65][r.v] || 1, cols = r.v === 2 ? ["#8a8a90", "#a4a4ac"] : ["#7b7888", "#9b98ab"];
+  g.fillStyle = cols[0]; g.beginPath(); g.moveTo(X + 2, Y + 29); g.quadraticCurveTo(X, Y + 28 - 18 * tam, X + 10, Y + 28 - 22 * tam); g.quadraticCurveTo(X + 22, Y + 28 - 24 * tam, X + 30, Y + 29); g.closePath(); g.fill();
+  g.fillStyle = cols[1]; g.beginPath(); g.moveTo(X + 8, Y + 22); g.quadraticCurveTo(X + 10, Y + 28 - 20 * tam, X + 16, Y + 28 - 20 * tam); g.quadraticCurveTo(X + 20, Y + 28 - 18 * tam, X + 22, Y + 18); g.fill();
+  if (r.v === 2) { g.fillStyle = "#5e9a47"; g.beginPath(); g.ellipse(X + 12, Y + 12, 7, 3, 0, 0, 7); g.fill(); }
+}
+function pintarMueble(g, f) {
+  const X = f.x * TS, Y = f.y * TS;
+  if (f.tipo === "estante") { g.fillStyle = "#4a2d14"; g.fillRect(X, Y - 10, TS, TS + 10); g.fillStyle = "#6d4421"; g.fillRect(X + 2, Y - 8, TS - 4, TS + 6); for (let r = 0; r < 3; r++) { const yy = Y - 6 + r * 11; g.fillStyle = "#3a230f"; g.fillRect(X + 2, yy + 9, TS - 4, 2); for (let k = 0; k < 5; k++) { g.fillStyle = ["#b4452f", "#355c9a", "#c2842b", "#4a7c3a", "#7a3a8a"][(k + f.v + r) % 5]; g.fillRect(X + 4 + k * 5.2, yy + (k % 2), 4, 9 - (k % 2)); } } }
+  else if (f.tipo === "estante2") { g.fillStyle = "#4a2d14"; g.fillRect(X + 2, Y, TS - 4, TS * 2); g.fillStyle = "#6d4421"; g.fillRect(X + 5, Y + 3, TS - 10, TS * 2 - 6); for (let r = 0; r < 5; r++) { g.fillStyle = "#3a230f"; g.fillRect(X + 5, Y + 3 + r * 12 + 10, TS - 10, 2); g.fillStyle = ["#b4452f", "#355c9a", "#c2842b"][r % 3]; g.fillRect(X + 7, Y + 5 + r * 12, 3, 9); g.fillStyle = ["#4a7c3a", "#7a3a8a"][r % 2]; g.fillRect(X + 12, Y + 6 + r * 12, 3, 8); } }
+  else if (f.tipo === "mesa") { g.fillStyle = "#0000002a"; g.fillRect(X + 2, Y + 24, f.w * TS - 4, 8); g.fillStyle = "#7a4a22"; rr(g, X, Y + 6, f.w * TS, 20, 4); g.fill(); g.fillStyle = "#9a6232"; rr(g, X, Y + 4, f.w * TS, 16, 4); g.fill(); g.fillStyle = "#e9d7a8"; g.fillRect(X + 8, Y + 8, 14, 8); g.fillStyle = "#3a230f"; g.fillRect(X + 10, Y + 10, 10, 1); g.fillRect(X + 10, Y + 13, 8, 1); g.fillStyle = "#fde68a"; g.fillRect(X + f.w * TS - 14, Y + 2, 4, 10); g.fillStyle = "#fb923c"; g.beginPath(); g.arc(X + f.w * TS - 12, Y, 3, 0, 7); g.fill(); }
+  else if (f.tipo === "fuente") { const cx = X + TS, cy = Y + TS + 6; g.fillStyle = "#0000002a"; g.beginPath(); g.ellipse(cx, cy + 14, 40, 12, 0, 0, 7); g.fill(); g.fillStyle = "#9d998a"; g.beginPath(); g.ellipse(cx, cy + 6, 38, 17, 0, 0, 7); g.fill(); g.fillStyle = "#6fb4e8"; g.beginPath(); g.ellipse(cx, cy + 4, 32, 13, 0, 0, 7); g.fill(); g.fillStyle = "#b7b3a4"; g.fillRect(cx - 6, cy - 22, 12, 24); g.fillStyle = "#cfe9ff"; g.beginPath(); g.ellipse(cx, cy - 22, 12, 4, 0, 0, 7); g.fill(); }
+}
+function prepararMapa(m) {
+  const c = document.createElement("canvas"); c.width = m.w * TS; c.height = m.h * TS; const g = c.getContext("2d"); const R = semilla(m.w * 31 + m.h);
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) pintarTile(g, m, x, y, R);
+  if (m.id === "aldea") for (const d of m.deco) { g.fillStyle = d.c; g.beginPath(); g.arc(d.x, d.y, 1.8, 0, 7); g.fill(); g.fillStyle = "#facc15"; g.fillRect(d.x - .5, d.y - .5, 1, 1); }
+  for (const r of m.rocas) pintarRoca(g, r, r.x * TS, r.y * TS);
+  for (const d of m.edificios) pintarEdificio(g, d);
+  for (const f of m.muebles) pintarMueble(g, f);
+  if (m.interior) for (const p of m.puertas) if (p.tipo === "salir") { const X = p.x * TS, Y = p.y * TS; g.fillStyle = m.oscuro ? "#0d0a18" : "#3a230f"; rr(g, X + 2, Y - 18, TS - 4, TS + 18, 8); g.fill(); g.fillStyle = m.oscuro ? "#1a1430" : "#74481f"; rr(g, X + 5, Y - 15, TS - 10, TS + 15, 6); g.fill(); g.fillStyle = "#e8c46a"; g.font = "bold 9px system-ui"; g.textAlign = "center"; g.fillText("SALIDA", X + TS / 2, Y + 30); }
+  if (m.id === "cueva") for (const d of m.deco) if (d.cristal) { g.fillStyle = "#00000030"; g.beginPath(); g.ellipse(d.x, d.y + 2, 9, 3, 0, 0, 7); g.fill(); g.fillStyle = "#a78bfa"; g.beginPath(); g.moveTo(d.x - 7, d.y); g.lineTo(d.x - 2, d.y - d.h); g.lineTo(d.x + 2, d.y - d.h * .6); g.lineTo(d.x + 8, d.y); g.fill(); g.fillStyle = "#ddd6fe"; g.beginPath(); g.moveTo(d.x - 2, d.y); g.lineTo(d.x - 1, d.y - d.h + 3); g.lineTo(d.x + 2, d.y); g.fill(); }
+  m.estatico = c;
+}
+// árboles pre-dibujados
+const ARBOLES = [];
+(function () {
+  const mk = (v) => { const c = document.createElement("canvas"); c.width = 64; c.height = 84; const g = c.getContext("2d");
+    g.fillStyle = "#0000003a"; g.beginPath(); g.ellipse(32, 78, 18, 5, 0, 0, 7); g.fill();
+    g.fillStyle = "#6b4423"; g.fillRect(28, 50, 8, 28); g.fillStyle = "#4a2d14"; g.fillRect(32, 50, 4, 28);
+    if (v === 2) { for (let k = 0; k < 4; k++) { g.fillStyle = ["#1f5a3c", "#2a7048", "#33835a", "#3c9467"][k]; const yy = 54 - k * 13, w = 28 - k * 4; g.beginPath(); g.moveTo(32 - w, yy + 10); g.lineTo(32, yy - 14); g.lineTo(32 + w, yy + 10); g.closePath(); g.fill(); } g.fillStyle = "#ffffff55"; g.beginPath(); g.moveTo(32, 2); g.lineTo(36, 14); g.lineTo(28, 14); g.fill(); }
+    else { const cols = v ? ["#2f7a38", "#3f9446", "#58b05a"] : ["#357f3b", "#4aa34c", "#6dc467"]; [[32, 34, 26], [18, 44, 16], [46, 44, 16], [32, 22, 18]].forEach(([x, y, r], i) => { g.fillStyle = cols[i % 2]; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }); g.fillStyle = cols[2]; g.beginPath(); g.arc(26, 22, 11, 0, 7); g.fill(); g.beginPath(); g.arc(40, 36, 8, 0, 7); g.fill(); g.fillStyle = "#ffffff22"; g.beginPath(); g.arc(24, 18, 5, 0, 7); g.fill(); }
+    return c; };
+  ARBOLES.push(mk(0), mk(1), mk(2));
+})();
+
+/* ============================ ESTADO DE LA PARTIDA ============================ */
+const QS = new URLSearchParams(location.search);
+const CLAVE = "codice02_partida" + (QS.get("id") ? "_" + QS.get("id").replace(/[^\w-]/g, "").slice(0, 24) : "");
+const nuevaPartida = (nombre, capa) => ({
+  v: 2, nombre, capa, nivel: 1, xp: 0, oro: 10, inv: { lazo: 3, pocion: 1, cristal: 0 }, criaturas: [], companero: -1,
+  vistos: {}, capturados: {}, mision: 0, flags: {}, rep: 0, evid: [], diario: "", sellos: {}, mapa: "aldea",
+  x: 34 * TS + 16, y: 31 * TS + 8, dir: 0,
+});
+let S = null;
+// Nube: si el juego está incrustado en CÓDICE (?nube=1), el marco padre guarda y carga en Supabase (el servidor valida al estudiante).
+const NUBE = { on: window.parent !== window && QS.get("nube") === "1", cargada: null, error: false, pend: false, ult: 0 };
+const pendientes = new Map();
+function pedir(tipo, datos) {
+  return new Promise((res) => {
+    const id = Math.random().toString(36).slice(2); const t = setTimeout(() => { pendientes.delete(id); res({ ok: false, error: "tiempo_agotado" }); }, 6000);
+    pendientes.set(id, (r) => { clearTimeout(t); res(r); });
+    try { window.parent.postMessage({ fuente: "codice02", tipo, id, datos }, location.origin); } catch (e) { clearTimeout(t); pendientes.delete(id); res({ ok: false, error: "sin_padre" }); }
+  });
+}
+addEventListener("message", (e) => { if (e.origin !== location.origin || e.source !== window.parent) return; const m = e.data; if (!m || m.fuente !== "codice02-padre") return; const f = pendientes.get(m.id); if (f) { pendientes.delete(m.id); f(m); } });
+const guardar = () => { if (!S) return; S.t = Date.now(); try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch (e) { /* sin almacenamiento */ } NUBE.pend = true; };
+const valida = (o) => o && typeof o === "object" && o.v === 2 && typeof o.nombre === "string" && Array.isArray(o.criaturas);
+const mejorPartida = () => { const l = leerPartida(), n = valida(NUBE.cargada) ? NUBE.cargada : null; if (l && n) return (n.t || 0) > (l.t || 0) ? n : l; return n || l; };
+const leerPartida = () => { try { const j = localStorage.getItem(CLAVE); const o = j ? JSON.parse(j) : null; return o && o.v === 2 ? o : null; } catch (e) { return null; } };
+
+const umbralXP = (n) => 40 + (n - 1) * 20;
+const maxHp = (c) => 26 + c.et * 14 + (S.nivel - 1) * 3;
+const companero = () => (S.companero >= 0 ? S.criaturas[S.companero] : null);
+const nomCria = (id, et) => DATOS.criaturas.find((c) => c.id === id).linea[et];
+const famDe = (id) => DATOS.criaturas.find((c) => c.id === id).fam;
+const VENTAJAS = { naturaleza: ["tierra"], tierra: ["cristal"], cristal: ["sombra"], luz: ["sombra"], sombra: ["espiritu"], espiritu: ["luz"] };
+const debilDe = (fam) => Object.keys(VENTAJAS).filter((f) => VENTAJAS[f].includes(fam));
+function barajar(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(aleat() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function evidencia(tipo, ref, ok = null) { S.evid.push({ t: tipo, r: ref, ok, f: Date.now() }); if (S.evid.length > 500) S.evid.shift(); }
+function aviso(txt) { const d = el("div", "", esc(txt)); $("#aviso").appendChild(d); setTimeout(() => d.remove(), 3300); }
+function ganarXP(n) {
+  S.xp += n; let subio = false;
+  while (S.xp >= umbralXP(S.nivel)) { S.xp -= umbralXP(S.nivel); S.nivel++; subio = true; }
+  if (subio) { aviso(`⭐ ¡Subes al nivel ${S.nivel}!`); Snd.p("bien"); const c = companero(); if (c) c.hp = maxHp(c); }
+  hud();
+}
+
+/* ============================ MUNDO EN EJECUCIÓN ============================ */
+const cv = $("#mundo"), g = cv.getContext("2d");
+const VW = 960, VH = 540;
+let bloqueo = 0, ahora = 0, jug = { fr: 0, mov: false }, cam = { x: 0, y: 0 }, estela = [];
+const teclas = {}, stick = { x: 0, y: 0 };
+const mapaAct = () => MAPAS[S.mapa];
+const px = (t) => t * TS + 16, pyp = (t) => t * TS + 28;
+
+function libreCerca(m, tx, ty) {
+  for (let r = 0; r < 14; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+    if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; const x = tx + i, y = ty + j;
+    if (dentro(m, x, y) && !m.sol[idx(m, x, y)] && m.t[idx(m, x, y)] !== T.AGUA && m.t[idx(m, x, y)] !== T.PUENTE) return { x, y };
+  } return { x: tx, y: ty };
+}
+const NPCS = [
+  { id: "cronista", mapa: "biblioteca", tx: 8, ty: 4, nombre: "Cronista Aurelio", p: { piel: "#e8b88a", pelo: "#dcdce6", ropa: "#3b3a8a", larga: true, barba: "#e5e5ee", sombrero: "#2b2a66" } },
+  { id: "mercader", mapa: "aldea", tx: 25, ty: 39, nombre: "Mercader Bruno", p: { piel: "#d9a273", pelo: "#3a2412", ropa: "#b4452f", ropa2: "#8a2f20", sombrero: "#c2842b", barba: "#3a2412" } },
+  { id: "elda", mapa: "aldea", tx: rioX(28) - 6, ty: 28, nombre: "Sabia Elda", p: { piel: "#f0c9a8", pelo: "#c9c9d6", ropa: "#2f7a5a", larga: true, capucha: "#2f7a5a" } },
+  { id: "teo", mapa: "aldea", tx: 13, ty: 34, nombre: "Teo", esc: .84, p: { piel: "#f1c9a0", pelo: "#8a4b1a", ropa: "#4a7cc0", pantalon: "#5a4a3a" } },
+  { id: "aldric", mapa: "aldea", tx: 68, ty: 14, nombre: "Guardián Aldric", p: { piel: "#c68e63", pelo: "#222", ropa: "#6b6f7a", ropa2: "#4a4e58", sombrero: "#8a8f9c" } },
+];
+NPCS.forEach((n) => { const l = libreCerca(MAPAS[n.mapa], n.tx, n.ty); n.x = px(l.x); n.y = pyp(l.y); n.dir = 0; });
+const OBJETOS = [
+  { id: "cartel", mapa: "aldea", tx: 2, ty: 28, nombre: "Cartel del camino" },
+  { id: "parcela", mapa: "aldea", tx: MAPAS.aldea.parcela.x, ty: MAPAS.aldea.parcela.y, nombre: "Parcela del Farol" },
+  { id: "cofre", mapa: "cueva", tx: 16, ty: 3, nombre: "Cofre antiguo" },
+  { id: "eco", mapa: "cueva", tx: 10, ty: 4, nombre: "Eco del Prejuicio" },
+];
+OBJETOS.forEach((o) => { const l = o.id === "cofre" || o.id === "eco" || o.id === "cartel" ? { x: o.tx, y: o.ty } : libreCerca(MAPAS[o.mapa], o.tx, o.ty); o.x = px(l.x); o.y = pyp(l.y); });
+const CRISTALES = [[9, 22], [6, 44], [66, 50]].map(([tx, ty], i) => { const l = libreCerca(MAPAS.aldea, tx, ty); return { id: "cr" + i, mapa: "aldea", x: px(l.x), y: pyp(l.y), tomado: false }; });
+const HOGARES = [["brizna", 6, 12], ["brizna", 12, 21], ["lumen", 5, 36], ["terron", 13, 47], ["faceta", 8, 23], ["umbrilla", 7, 54], ["halito", 65, 50], ["lumen", 70, 36]];
+const SILV = HOGARES.map(([id, tx, ty], i) => { const l = libreCerca(MAPAS.aldea, tx, ty); return { k: i, id, et: 0, mapa: "aldea", hx: px(l.x), hy: pyp(l.y), x: px(l.x), y: pyp(l.y), vx: 0, vy: 0, cd: aleat() * 2, activo: true, vuelve: 0, fase: aleat() * 6 }; });
+
+function choca(m, x, y) {
+  const x0 = Math.floor((x - 6) / TS), x1 = Math.floor((x + 6) / TS), y0 = Math.floor((y - 6) / TS), y1 = Math.floor((y - 1) / TS);
+  for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { if (!dentro(m, i, j)) return true; if (m.sol[idx(m, i, j)] || m.t[idx(m, i, j)] === T.AGUA) return true; }
+  return false;
+}
+function bloqueaNPC(m, x, y) { for (const n of NPCS) if (n.mapa === m.id && Math.abs(x - n.x) < 13 && Math.abs(y - n.y) < 8) return true; for (const o of OBJETOS) if (o.mapa === m.id && o.id === "eco" && !S.flags.eco && Math.abs(x - o.x) < 16 && Math.abs(y - o.y) < 8) return true; return false; }
+
+function entrarMapa(id, tx, ty, dir = 0) {
+  S.mapa = id; S.x = px(tx); S.y = pyp(tx === undefined ? 0 : ty) ; S.dir = dir; estela = []; jug.fr = 0;
+  const m = mapaAct(); if (!m.estatico) prepararMapa(m); guardar();
+  const z = $("#zona"); z.textContent = m.nombre; z.style.opacity = 1; setTimeout(() => (z.style.opacity = 0), 2600);
+}
+let fade = null;
+async function irA(id, tx, ty, dir = 0) {
+  bloqueo++; if (!fade) { fade = el("div"); fade.style.cssText = "position:absolute;inset:0;background:#000;opacity:0;transition:opacity .25s;z-index:65;pointer-events:none"; $("#marco").appendChild(fade); }
+  fade.style.opacity = 1; await dormir(280); entrarMapa(id, tx, ty, dir); await dormir(60); fade.style.opacity = 0; bloqueo--;
+}
+
+/* ============================ ACTUALIZACIÓN ============================ */
+let ultPuerta = 0, ultMsg = 0;
+function actualizar(dt) {
+  const m = mapaAct();
+  // silvestres (aunque haya diálogo, se mueven poco; en batalla no)
+  for (const s of SILV) {
+    if (s.mapa !== S.mapa) continue;
+    if (!s.activo) { if (ahora > s.vuelve) { s.activo = true; const a = aleat() * 6.28; s.x = s.hx + Math.cos(a) * 40; s.y = s.hy + Math.sin(a) * 30; s.et = aleat() < .22 + S.nivel * .03 ? 1 : 0; } continue; }
+    if (bloqueo) continue;
+    s.cd -= dt; if (s.cd <= 0) { const a = aleat() * 6.28, v = aleat() < .35 ? 0 : 22; s.vx = Math.cos(a) * v; s.vy = Math.sin(a) * v * .7; s.cd = 1 + aleat() * 2.2; }
+    const nx = s.x + s.vx * dt, ny = s.y + s.vy * dt;
+    if (Math.hypot(nx - s.hx, ny - s.hy) < 110 && !choca(m, nx, s.y) ) s.x = nx; else s.vx = -s.vx;
+    if (Math.hypot(s.x - s.hx, ny - s.hy) < 110 && !choca(m, s.x, ny)) s.y = ny; else s.vy = -s.vy;
+  }
+  if (bloqueo) return;
+  // movimiento
+  let dx = (teclas.ArrowRight || teclas.d || teclas.D ? 1 : 0) - (teclas.ArrowLeft || teclas.a || teclas.A ? 1 : 0), dy = (teclas.ArrowDown || teclas.s || teclas.S ? 1 : 0) - (teclas.ArrowUp || teclas.w || teclas.W ? 1 : 0);
+  if (!dx && !dy) { dx = stick.x; dy = stick.y; }
+  const l = Math.hypot(dx, dy); jug.mov = l > .15;
+  if (jug.mov) {
+    dx /= Math.max(1, l); dy /= Math.max(1, l); const v = 112 * dt;
+    let nx = S.x + dx * v, ny = S.y + dy * v;
+    if (choca(m, nx, S.y) || bloqueaNPC(m, nx, S.y)) nx = S.x; if (choca(m, nx, ny) || bloqueaNPC(m, nx, ny)) ny = S.y;
+    S.x = nx; S.y = ny; jug.fr += dt * 11;
+    S.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : (dy > 0 ? 0 : 1);
+    estela.unshift({ x: S.x, y: S.y }); if (estela.length > 40) estela.pop();
+  }
+  // puertas por pisada
+  const tx = Math.floor(S.x / TS), ty = Math.floor((S.y - 2) / TS);
+  for (const p of m.puertas) if (p.x === tx && p.y === ty && (p.tipo === "entrar" || p.tipo === "salir") && ahora - ultPuerta > 1) {
+    if (p.cond === "cueva" && S.mision < 4) { if (ahora - ultMsg > 3) { aviso("🔒 La entrada está sellada. Habla primero con el Cronista y con el guardián."); ultMsg = ahora; } continue; }
+    ultPuerta = ahora; irA(p.mapa, p.sx, p.sy, p.tipo === "salir" ? 0 : 1); return;
+  }
+  // cristales
+  if (S.mapa === "aldea" && S.mision >= 1) for (const c of CRISTALES) if (!c.tomado && Math.hypot(S.x - c.x, S.y - c.y) < 22) {
+    c.tomado = true; S.inv.cristal++; S.flags["c_" + c.id] = 1; Snd.p("recoge"); aviso(`💎 Cristal luminoso (${S.inv.cristal})`);
+    if (S.mision === 1 && S.inv.cristal >= 3) { S.mision = 2; evidencia("procedimental", "reunir cristales", true); aviso("📜 Misión actualizada: construye el Farol"); }
+    hud(); guardar();
+  }
+  // regeneración lenta del compañero
+  const c = companero(); if (c && c.hp < maxHp(c)) { c.hpAc = (c.hpAc || 0) + dt; if (c.hpAc > 3) { c.hpAc = 0; c.hp++; hudCompanero(); } }
+}
+
+/* ============================ INTERACCIÓN ============================ */
+function interactuables() {
+  const m = mapaAct(), L = [];
+  for (const n of NPCS) if (n.mapa === m.id) L.push({ tipo: "npc", ref: n, x: n.x, y: n.y - 14, r: 60, tx: "Hablar" });
+  for (const s of SILV) if (s.mapa === m.id && s.activo) L.push({ tipo: "silv", ref: s, x: s.x, y: s.y - 10, r: 48, tx: "Acercarte" });
+  for (const o of OBJETOS) if (o.mapa === m.id) { if (o.id === "eco" && S.flags.eco) continue; L.push({ tipo: "obj", ref: o, x: o.x, y: o.y - 8, r: o.id === "eco" ? 84 : 54, tx: o.id === "eco" ? "Enfrentar" : "Examinar" }); }
+  for (const p of m.puertas) if (p.tipo === "msg" || p.tipo === "posada") L.push({ tipo: "puerta", ref: p, x: p.x * TS + 16, y: p.y * TS + 16, r: 54, tx: p.tipo === "posada" ? "Descansar" : "Examinar" });
+  return L;
+}
+function masCercano() { let mejor = null, d0 = 1e9; for (const o of interactuables()) { const d = Math.hypot(S.x - o.x, S.y - o.y); if (d < o.r && d < d0) { d0 = d; mejor = o; } } return mejor; }
+async function interactuar() {
+  if (bloqueo) return; const o = masCercano(); if (!o) return; Snd.p("clic");
+  const dirA = (a) => { S.dir = Math.abs(a.x - S.x) > Math.abs(a.y - S.y) ? (a.x > S.x ? 3 : 2) : (a.y > S.y ? 0 : 1); };
+  if (o.tipo === "npc") { dirA(o); o.ref.dir = S.dir === 0 ? 1 : S.dir === 1 ? 0 : S.dir === 2 ? 3 : 2; await Historia.hablaCon(o.ref.id); o.ref.dir = 0; guardar(); }
+  else if (o.tipo === "silv") await Historia.encuentro(o.ref);
+  else if (o.tipo === "obj") await Historia.objeto(o.ref.id);
+  else if (o.tipo === "puerta") { if (o.ref.tipo === "posada") await Historia.posada(); else await hablar("", o.ref.texto); }
+  hud(); guardar();
+}
+
+/* ============================ DIBUJO ============================ */
+const viñeta = (() => { const c = document.createElement("canvas"); c.width = VW; c.height = VH; const x = c.getContext("2d"); const gr = x.createRadialGradient(VW / 2, VH / 2, 220, VW / 2, VH / 2, 620); gr.addColorStop(0, "#00000000"); gr.addColorStop(1, "#000000aa"); x.fillStyle = gr; x.fillRect(0, 0, VW, VH); return c; })();
+const luzCueva = (() => { const c = document.createElement("canvas"); c.width = 1400; c.height = 1000; const x = c.getContext("2d"); x.fillStyle = "#07040f"; x.globalAlpha = .93; x.fillRect(0, 0, 1400, 1000); x.globalCompositeOperation = "destination-out"; x.globalAlpha = 1; const gr = x.createRadialGradient(700, 500, 20, 700, 500, 330); gr.addColorStop(0, "#000f"); gr.addColorStop(.65, "#000b"); gr.addColorStop(1, "#0000"); x.fillStyle = gr; x.fillRect(0, 0, 1400, 1000); return c; })();
+const luciernagas = Array.from({ length: 34 }, () => ({ x: aleat() * VW, y: aleat() * VH, f: aleat() * 6, v: .4 + aleat() * .8 }));
+function dibujarEco(gx, t, k = 1) {
+  gx.save(); gx.translate(0, Math.sin(t * 2) * 4); gx.scale(k, k);
+  const gr = gx.createRadialGradient(0, -20, 10, 0, -20, 90); gr.addColorStop(0, "#7c3aed66"); gr.addColorStop(1, "#7c3aed00"); gx.fillStyle = gr; gx.beginPath(); gx.arc(0, -20, 90, 0, 7); gx.fill();
+  gx.fillStyle = "#1c1233"; gx.beginPath(); gx.moveTo(-34, 30); gx.quadraticCurveTo(-46, -30, -20, -56); gx.quadraticCurveTo(0, -72, 20, -56); gx.quadraticCurveTo(46, -30, 34, 30);
+  for (let i = 0; i < 6; i++) gx.quadraticCurveTo(28 - i * 11 - 5, 30 + 12 + Math.sin(t * 3 + i) * 5, 28 - i * 11 - 11, 30); gx.fill();
+  gx.fillStyle = "#2c1f50"; gx.beginPath(); gx.ellipse(0, -30, 20, 24, 0, 0, 7); gx.fill();
+  for (const [x, y, r] of [[-10, -34, 5], [10, -34, 5], [0, -22, 3.4], [-17, -20, 3], [17, -20, 3], [0, -46, 3]]) { gx.fillStyle = "#facc15"; gx.beginPath(); gx.ellipse(x, y, r, r * 1.2, 0, 0, 7); gx.fill(); gx.fillStyle = "#1a1030"; gx.beginPath(); gx.ellipse(x, y, r * .4, r * .9, 0, 0, 7); gx.fill(); }
+  gx.strokeStyle = "#c4b5fd"; gx.lineWidth = 2; gx.beginPath(); gx.moveTo(-10, -8); for (let i = 0; i < 6; i++) gx.lineTo(-10 + i * 4, -8 + (i % 2 ? 3 : -3)); gx.stroke();
+  gx.restore();
+}
+function dibujar(t) {
+  const m = mapaAct(); if (!m.estatico) prepararMapa(m);
+  const mw = m.w * TS, mh = m.h * TS;
+  const tx = clamp(S.x - VW / 2, 0, Math.max(0, mw - VW)), ty = clamp(S.y - VH / 2 - 20, 0, Math.max(0, mh - VH));
+  cam.x += (tx - cam.x) * .18; cam.y += (ty - cam.y) * .18; if (Math.abs(tx - cam.x) < .3) cam.x = tx; if (Math.abs(ty - cam.y) < .3) cam.y = ty;
+  const ox = mw < VW ? (VW - mw) / 2 : -Math.round(cam.x), oy = mh < VH ? (VH - mh) / 2 : -Math.round(cam.y);
+  g.fillStyle = m.interior ? "#05030a" : "#2f7a38"; g.fillRect(0, 0, VW, VH);
+  g.drawImage(m.estatico, ox, oy);
+  // agua animada
+  if (m.id === "aldea") {
+    const x0 = Math.max(0, Math.floor(-ox / TS)), x1 = Math.min(m.w - 1, Math.floor((-ox + VW) / TS)), y0 = Math.max(0, Math.floor(-oy / TS)), y1 = Math.min(m.h - 1, Math.floor((-oy + VH) / TS));
+    g.lineWidth = 1.6; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (m.t[idx(m, x, y)] === T.AGUA) {
+      const X = x * TS + ox, Y = y * TS + oy; g.strokeStyle = "#ffffff55"; g.beginPath(); const o = Math.sin(t * 2 + x * .9 + y * .5) * 4; g.moveTo(X + 4, Y + 10 + o * .3); g.quadraticCurveTo(X + 14, Y + 6 + o, X + 26, Y + 10 + o * .3); g.stroke();
+      g.strokeStyle = "#ffffff30"; g.beginPath(); g.moveTo(X + 2, Y + 24 - o * .3); g.quadraticCurveTo(X + 12, Y + 20 - o, X + 22, Y + 24 - o * .3); g.stroke();
+    }
+  }
+  // entidades ordenadas por y
+  const L = [];
+  if (m.id === "aldea") {
+    for (const a of m.arboles) { const X = a.x * TS + 16 - 32 + ox, Y = (a.y + 1) * TS - 82 + oy; if (X > -70 && X < VW + 10 && Y > -90 && Y < VH + 10) L.push({ y: (a.y + 1) * TS, f: () => g.drawImage(ARBOLES[a.v], X, Y) }); }
+    if (S.flags.farol) { const p = OBJETOS[1]; L.push({ y: p.y, f: () => { const X = p.x + ox, Y = p.y + oy; g.fillStyle = "#0003"; g.beginPath(); g.ellipse(X, Y, 14, 5, 0, 0, 7); g.fill(); g.fillStyle = "#4a3a2a"; g.fillRect(X - 3, Y - 60, 6, 60); g.fillStyle = "#2a2018"; g.fillRect(X - 10, Y - 74, 20, 4); g.fillRect(X - 10, Y - 54, 20, 3); const gl = g.createRadialGradient(X, Y - 64, 3, X, Y - 64, 80); const q = .55 + Math.sin(t * 5) * .08; gl.addColorStop(0, `rgba(255,220,120,${q})`); gl.addColorStop(1, "rgba(255,220,120,0)"); g.fillStyle = gl; g.beginPath(); g.arc(X, Y - 64, 80, 0, 7); g.fill(); g.fillStyle = "#fde68a"; g.fillRect(X - 7, Y - 70, 14, 16); g.strokeStyle = "#2a2018"; g.lineWidth = 2; g.strokeRect(X - 7, Y - 70, 14, 16); } }); }
+    else { const p = OBJETOS[1]; L.push({ y: p.y - 30, f: () => { const X = p.x + ox, Y = p.y + oy; g.strokeStyle = "#00000044"; g.lineWidth = 3; g.setLineDash([6, 5]); g.strokeRect(X - 24, Y - 22, 48, 30); g.setLineDash([]); g.fillStyle = "#fde68a55"; g.fillRect(X - 24, Y - 22, 48, 30); } }); }
+    const car = OBJETOS[0]; L.push({ y: car.y, f: () => { const X = car.x + ox, Y = car.y + oy; g.fillStyle = "#5a3a1a"; g.fillRect(X - 3, Y - 30, 6, 32); g.fillStyle = "#9a6a32"; g.fillRect(X - 18, Y - 38, 36, 16); g.fillStyle = "#e9d7a8"; g.font = "bold 9px Georgia"; g.textAlign = "center"; g.fillText("REINOS", X, Y - 28); g.fillText("→ I y III", X, Y - 25 + 8); } });
+  }
+  for (const c of CRISTALES) if (c.mapa === S.mapa && !c.tomado && S.mision >= 1) L.push({ y: c.y, f: () => { const X = c.x + ox, Y = c.y + oy - 8 + Math.sin(t * 3 + c.x) * 3; const gl = g.createRadialGradient(X, Y, 2, X, Y, 26); gl.addColorStop(0, "#67e8f988"); gl.addColorStop(1, "#67e8f900"); g.fillStyle = gl; g.beginPath(); g.arc(X, Y, 26, 0, 7); g.fill(); g.fillStyle = "#a5f3fc"; g.beginPath(); g.moveTo(X, Y - 12); g.lineTo(X + 7, Y); g.lineTo(X, Y + 10); g.lineTo(X - 7, Y); g.closePath(); g.fill(); g.fillStyle = "#ffffffaa"; g.beginPath(); g.moveTo(X, Y - 12); g.lineTo(X + 7, Y); g.lineTo(X, Y); g.fill(); } });
+  for (const o of OBJETOS) if (o.mapa === S.mapa) {
+    if (o.id === "eco" && !S.flags.eco) L.push({ y: o.y, f: () => { g.save(); g.translate(o.x + ox, o.y + oy - 10); dibujarEco(g, t, .8); g.restore(); } });
+    if (o.id === "cofre") L.push({ y: o.y, f: () => { const X = o.x + ox, Y = o.y + oy; g.fillStyle = "#0004"; g.beginPath(); g.ellipse(X, Y, 16, 5, 0, 0, 7); g.fill(); g.fillStyle = "#7a4a22"; rr(g, X - 14, Y - 20, 28, 20, 3); g.fill(); g.fillStyle = "#9a6232"; rr(g, X - 14, Y - 24, 28, 10, 5); g.fill(); g.fillStyle = "#facc15"; g.fillRect(X - 14, Y - 14, 28, 3); g.fillRect(X - 2, Y - 16, 4, 7); if (S.flags.cofre) { g.fillStyle = "#00000055"; g.fillRect(X - 14, Y - 24, 28, 24); } } });
+  }
+  for (const n of NPCS) if (n.mapa === S.mapa) L.push({ y: n.y, f: () => { g.save(); g.translate(n.x + ox, n.y + oy); const e = n.esc || 1; g.scale(e, e); dibujarPersona(g, 0, 0, n.dir, t * 2 + n.x, n.p); g.restore(); const gx = n.x + ox, gy = n.y + oy - 46 * (n.esc || 1); g.font = "bold 10px system-ui"; g.textAlign = "center"; const w = g.measureText(n.nombre).width + 10; g.fillStyle = "#0b1020bb"; rr(g, gx - w / 2, gy - 10, w, 14, 7); g.fill(); g.fillStyle = "#f4efe1"; g.fillText(n.nombre, gx, gy); } });
+  for (const s of SILV) if (s.mapa === S.mapa && s.activo) L.push({ y: s.y, f: () => { g.save(); const k = .5 + s.et * .08; g.translate(s.x + ox - 50 * k, s.y + oy - 84 * k); g.scale(k, k); dibujarCriatura(g, s.id, s.et, t + s.fase); g.restore(); } });
+  // compañero
+  const c = companero(); if (c) { const q = estela[Math.min(estela.length - 1, 16)] || { x: S.x - 18, y: S.y }; L.push({ y: q.y, f: () => { g.save(); const k = .36 + c.et * .05; g.translate(q.x + ox - 50 * k, q.y + oy - 84 * k); g.scale(k, k); dibujarCriatura(g, c.id, c.et, t * 1.3); g.restore(); } }); }
+  L.push({ y: S.y, f: () => dibujarPersona(g, S.x + ox, S.y + oy, S.dir, jug.mov ? jug.fr : 0, paletaJugador(CAPAS[S.capa || 0])) });
+  L.sort((a, b) => a.y - b.y); for (const e of L) e.f();
+  // ambiente
+  if (m.id === "aldea") { for (const f of luciernagas) { f.f += .02; const x = (f.x + Math.sin(f.f) * 30 + t * f.v * 6) % VW, y = f.y + Math.cos(f.f * 1.3) * 20; g.fillStyle = `rgba(253,240,138,${.35 + Math.sin(f.f * 3) * .3})`; g.beginPath(); g.arc(x, y, 1.8, 0, 7); g.fill(); } }
+  if (m.oscuro) g.drawImage(luzCueva, S.x + ox - 700, S.y + oy - 520);
+  g.drawImage(viñeta, 0, 0);
+  // pista
+  const o = bloqueo ? null : masCercano(), p = $("#pista");
+  if (o) { p.style.display = "block"; p.style.left = o.x + ox + "px"; p.style.top = Math.max(40, o.y + oy - 56) + "px"; p.textContent = "E · " + o.tx; } else p.style.display = "none";
+}
+let ult = 0;
+function bucle(ms) {
+  requestAnimationFrame(bucle); if (!S) return;
+  const dt = Math.min(.05, (ms - ult) / 1000 || .016); ult = ms; ahora = ms / 1000;
+  actualizar(dt); dibujar(ahora);
+}
+
+/* ============================ DIÁLOGOS ============================ */
+let dlgAvance = null, dlgOpciones = null;
+function dlg() { return $("#dialogo"); }
+async function mostrarTexto(quien, texto, opciones) {
+  bloqueo++;
+  const d = dlg(); d.hidden = false; d.innerHTML = "";
+  if (quien) d.appendChild(el("div", "quien", esc(quien)));
+  const tx = el("div", "texto"); d.appendChild(tx);
+  let i = 0, listo = false; const total = texto.length;
+  const resultado = new Promise((res) => {
+    const terminar = () => { listo = true; tx.textContent = texto; clearInterval(iv); if (opciones) pintarOpciones(res); else { const s = el("div", "sig", "▼ E / clic"); d.appendChild(s); dlgAvance = () => { dlgAvance = null; res(0); }; } };
+    const iv = setInterval(() => { i += 2; tx.textContent = texto.slice(0, i); if (i >= total) terminar(); }, 16);
+    dlgAvance = () => { if (!listo) terminar(); };
+    d.onclick = (e) => { if (e.target.closest(".ops")) return; if (dlgAvance) dlgAvance(); };
+  });
+  function pintarOpciones(res) {
+    const o = el("div", "ops"); dlgOpciones = [];
+    opciones.forEach((t, k) => { const b = el("button", "btn", `<span style="color:var(--oro)">${k + 1}</span> · ${esc(t)}`); b.onclick = (e) => { e.stopPropagation(); Snd.p("clic"); dlgOpciones = null; res(k); }; o.appendChild(b); dlgOpciones.push(() => b.click()); });
+    d.appendChild(o); dlgAvance = null;
+  }
+  const r = await resultado; d.hidden = true; d.innerHTML = ""; dlgAvance = null; dlgOpciones = null; bloqueo--; return r;
+}
+const hablar = (quien, texto) => mostrarTexto(quien, texto);
+const elegir = (quien, texto, ops) => mostrarTexto(quien, texto, ops);
+async function preguntar(quien, q, ref = "") {
+  const mezcla = barajar(q.ops.map((t, i) => ({ t, i })));
+  const k = await elegir(quien, q.q, mezcla.map((o) => o.t)); const ok = mezcla[k].i === q.ok;
+  evidencia("cognitivo", ref, ok); Snd.p(ok ? "bien" : "mal");
+  await hablar(quien, (ok ? "✅ ¡Correcto! " : "❌ No exactamente. ") + q.ex); return ok;
+}
+async function dilema(quien, texto, ops, ref) { // ops: [{t, rep, r}]
+  const k = await elegir(quien, texto, ops.map((o) => o.t)); const o = ops[k];
+  S.rep += o.rep || 0; evidencia("actitudinal", ref + ":" + k, (o.rep || 0) > 0 ? true : (o.rep || 0) < 0 ? false : null);
+  if (o.r) await hablar(quien, o.r); return k;
+}
+
+/* ============================ HUD ============================ */
+function hud() {
+  if (!S) return; const h = $("#hud"); h.hidden = false; $("#menuBtns").hidden = false;
+  const c = companero();
+  h.innerHTML = `<div class="chip">🛡️ ${esc(S.nombre)} · Nv ${S.nivel}<div class="barra"><i style="width:${Math.round(S.xp / umbralXP(S.nivel) * 100)}%"></i></div></div>
+  <div class="chip">🪙 ${S.oro}</div><div class="chip">🪢 ${S.inv.lazo}</div><div class="chip">💎 ${S.inv.cristal}</div>
+  ${c ? `<div class="chip" id="chipComp"><span id="hudComp"></span><span>${esc(nomCria(c.id, c.et))}</span><div class="barra hp"><i id="hudHp" style="width:${Math.round(c.hp / maxHp(c) * 100)}%"></i></div></div>` : ""}
+  ${Object.keys(S.sellos).length ? `<div class="chip">🔱 ${Object.keys(S.sellos).length}/8</div>` : ""}`;
+  if (c) $("#hudComp").appendChild(lienzoCriatura(c.id, c.et, 28));
+}
+function hudCompanero() { const c = companero(), b = $("#hudHp"); if (c && b) b.style.width = Math.round(c.hp / maxHp(c) * 100) + "%"; }
+
+/* ============================ PANELES ============================ */
+let panelTab = null, detalleBest = null;
+function abrirPanel(tab) {
+  if (!S || (bloqueo && !panelTab)) return; if (!panelTab) bloqueo++; panelTab = tab; const p = $("#panel"); p.hidden = false; p.innerHTML = "";
+  const tabs = el("div", "tabs");
+  [["inv", "🎒 Inventario"], ["best", "📖 Bestiario"], ["diario", "📜 Diario"], ["mapa", "🗺️ Mapa"]].forEach(([k, l]) => { const b = el("button", "btn" + (k === tab ? " act" : ""), l); b.onclick = () => abrirPanel(k); tabs.appendChild(b); });
+  const x = el("button", "btn mal", "✕ Cerrar"); x.style.marginLeft = "auto"; x.onclick = cerrarPanel; tabs.appendChild(x); p.appendChild(tabs);
+  const cu = el("div", "cuerpo"); p.appendChild(cu);
+  ({ inv: pInventario, best: pBestiario, diario: pDiario, mapa: pMapa })[tab](cu);
+}
+function cerrarPanel() { if (!panelTab) return; panelTab = null; $("#panel").hidden = true; bloqueo--; hud(); guardar(); }
+function pInventario(cu) {
+  const c = companero();
+  cu.innerHTML = `<h3>Tu mochila</h3>
+  <div class="fila"><span>🪙 Oro</span><b>${S.oro}</b></div>
+  <div class="fila"><span>🪢 Lazos de empatía <small style="color:var(--tenue)">(permiten acompañar a una criatura)</small></span><b>${S.inv.lazo}</b></div>
+  <div class="fila"><span>🧪 Pociones <small style="color:var(--tenue)">(+30 de vida al compañero)</small></span><span><b>${S.inv.pocion}</b> <button class="btn" id="usaPo" ${S.inv.pocion > 0 && c && c.hp < maxHp(c) ? "" : "disabled"}>Usar</button></span></div>
+  <div class="fila"><span>💎 Cristales luminosos</span><b>${S.inv.cristal}</b></div>
+  <h3 style="margin-top:14px">Tu personaje</h3>
+  <div class="fila"><span>Nivel</span><b>${S.nivel} · ${S.xp}/${umbralXP(S.nivel)} XP</b></div>
+  <div class="fila"><span>Reputación en la aldea</span><b>${S.rep}</b></div>
+  <div class="fila"><span>Compañero</span><b>${c ? esc(nomCria(c.id, c.et)) + ` (${Math.max(0, c.hp)}/${maxHp(c)} vida)` : "—"}</b></div>
+  <p style="color:var(--tenue);font-size:13px;margin-top:12px">Controles: flechas o WASD para moverte · E para interactuar · I mochila · B bestiario · J diario · M mapa · Esc para cerrar.</p>`;
+  const b = $("#usaPo"); if (b) b.onclick = () => { S.inv.pocion--; c.hp = Math.min(maxHp(c), c.hp + 30); Snd.p("bien"); abrirPanel("inv"); hud(); };
+}
+function pBestiario(cu) {
+  cu.innerHTML = "";
+  cu.appendChild(el("h3", "", `Tu equipo (${S.criaturas.length}/6)`));
+  if (!S.criaturas.length) cu.appendChild(el("p", "", "<small style='color:var(--tenue)'>Aún no tienes criaturas. El Cronista te dará a tu primer compañero.</small>"));
+  const eq = el("div", "rejilla"); cu.appendChild(eq);
+  S.criaturas.forEach((k, i) => {
+    const d = DATOS.criaturas.find((q) => q.id === k.id), f = DATOS.familias[d.fam];
+    const t = el("div", "tarj"); t.appendChild(lienzoCriatura(k.id, k.et, 76));
+    const inf = el("div", "", `<b>${esc(d.linea[k.et])}</b> ${i === S.companero ? "⭐" : ""}<br><span class="tag" style="background:${f.color}">${f.nombre}</span><br><small>Vida ${Math.max(0, k.hp)}/${maxHp(k)}</small><br><small>${k.et < 2 ? `Aprendizaje: ${k.ap}/3 → <i>${esc(d.apren[k.et + 1] || "")}</i>` : "Forma final ✨"}</small>`);
+    const bt = el("div", ""); bt.style.cssText = "display:flex;gap:6px;margin-top:6px;flex-wrap:wrap";
+    const b1 = el("button", "btn", "Compañero"); b1.disabled = i === S.companero; b1.onclick = () => { S.companero = i; abrirPanel("best"); hud(); };
+    const b2 = el("button", "btn oro", "Entrenar"); b2.disabled = k.et >= 2 && k.ap >= 3; b2.onclick = () => entrenar(i);
+    bt.append(b1, b2); inf.appendChild(bt); t.appendChild(inf); eq.appendChild(t);
+  });
+  cu.appendChild(el("h3", "", "Bestiario de los Ocho Reinos")); cu.lastChild.style.marginTop = "16px";
+  const rj = el("div", "rejilla"); cu.appendChild(rj);
+  DATOS.criaturas.forEach((d) => {
+    const visto = S.vistos[d.id] || 0, f = DATOS.familias[d.fam];
+    const t = el("div", "tarj"); t.style.cursor = "pointer"; t.appendChild(lienzoCriatura(d.id, Math.max(0, visto - 1), 64, visto ? undefined : { silueta: true }));
+    t.appendChild(el("div", "", visto ? `<b>${esc(d.linea[Math.max(0, visto - 1)])}</b><br><span class="tag" style="background:${f.color}">${f.nombre}</span><br><small>${esc(f.esp)}</small>` : "<b>???</b><br><small>Aún no la has encontrado</small>"));
+    t.onclick = () => { detalleBest = visto ? d.id : null; abrirPanel("best"); setTimeout(() => { const x = $("#detBest"); if (x) x.scrollIntoView({ block: "nearest" }); }, 20); }; rj.appendChild(t);
+  });
+  if (detalleBest) {
+    const d = DATOS.criaturas.find((q) => q.id === detalleBest), f = DATOS.familias[d.fam], visto = S.vistos[d.id] || 0, tuyas = Math.max(-1, ...S.criaturas.filter((k) => k.id === d.id).map((k) => k.et));
+    const dt = el("div", "tarj"); dt.id = "detBest"; dt.style.cssText = "margin-top:12px;flex-wrap:wrap;align-items:flex-start";
+    const evo = el("div", ""); evo.style.cssText = "display:flex;gap:8px";
+    for (let e = 0; e < 3; e++) { const w = el("div", ""); w.style.textAlign = "center"; w.appendChild(lienzoCriatura(d.id, e, 84, e <= tuyas || e < visto ? undefined : { silueta: true })); w.appendChild(el("div", "", `<small>${e <= tuyas || e < visto ? esc(d.linea[e]) : "???"}</small>`)); evo.appendChild(w); }
+    dt.appendChild(evo);
+    dt.appendChild(el("div", "", `<h3 style="margin:0">${esc(d.linea[0])} → ${esc(d.linea[1])} → ${esc(d.linea[2])}</h3><span class="tag" style="background:${f.color}">${f.nombre}</span> <small>${esc(f.esp)}</small><p style="margin:8px 0">${esc(d.historia)}</p><small><b>Habilidad:</b> ${esc(d.hab)}<br><b>Evoluciona aprendiendo:</b> ${d.apren.map((a, i) => `${i + 1}. ${esc(a)}`).join(" · ")}<br><b>Débil ante:</b> ${debilDe(d.fam).map((q) => DATOS.familias[q].nombre).join(", ") || "—"}</small>`));
+    cu.appendChild(dt);
+  }
+}
+async function entrenar(i) {
+  const k = S.criaturas[i], d = DATOS.criaturas.find((q) => q.id === k.id), pool = DATOS.entrenamiento[k.id];
+  const q = pool[Math.floor(aleat() * pool.length)];
+  const ok = await preguntar(d.linea[k.et], { ...q, q: `Entrenamiento (${d.apren[Math.min(2, k.et + (k.ap >= 3 ? 0 : 0))]}): ` + q.q }, "entrenar:" + k.id);
+  if (ok) { k.ap = Math.min(3, k.ap + 1); ganarXP(6); if (k.ap >= 3 && k.et < 2) { k.et++; k.ap = 0; k.hp = maxHp(k); S.vistos[k.id] = Math.max(S.vistos[k.id] || 0, k.et + 1); Snd.p("evo"); await hablar("✨ Evolución", `¡${d.linea[k.et - 1]} evolucionó a ${d.linea[k.et]}!\nAprendió a: ${d.apren[k.et]}.`); evidencia("procedimental", "evolución:" + k.id, true); } }
+  abrirPanel("best");
+}
+function textoMision() {
+  return ["Habla con el Cronista Aurelio, en la Biblioteca de la aldea.",
+    `Reúne 3 cristales luminosos en el bosque y las orillas del río (${Math.min(3, S.inv.cristal)}/3).`,
+    "Construye el Farol del Bosque en la parcela vacía, al este del río, junto al camino.",
+    "Cuéntale al Cronista que el farol ya brilla.",
+    "Enfrenta al Eco del Prejuicio en la Cueva del Eco (al noreste, más allá del río). Puedes vencerlo atacando… o comprendiéndolo.",
+    "Regresa con el Cronista: el Eco ha sido enfrentado.",
+    "¡Sello de la Dignidad recuperado! Consulta el mapa: otros reinos esperan."][S.mision];
+}
+function pDiario(cu) {
+  const ev = S.evid, cog = ev.filter((e) => e.t === "cognitivo"), cogOk = cog.filter((e) => e.ok).length, act = ev.filter((e) => e.t === "actitudinal"), pro = ev.filter((e) => e.t === "procedimental"), aut = ev.filter((e) => e.t === "autoevaluacion");
+  cu.innerHTML = `<h3>Misión actual</h3><p style="margin:0 0 10px">${esc(textoMision())}</p>
+  <h3>Sellos recuperados</h3><div class="fila"><span>🔱 Sello de la Dignidad (Bosque de la Empatía)</span><b>${S.sellos.dignidad ? "✔ Recuperado" : "pendiente"}</b></div>
+  <h3 style="margin-top:14px">Progresión académica <small style="color:var(--tenue);font-weight:400">(independiente del nivel del personaje)</small></h3>
+  <div class="fila"><span>🧠 Cognitivo — resolver problemas, interpretar y argumentar</span><b>${cogOk}/${cog.length} respuestas acertadas</b></div>
+  <div class="fila"><span>🛠️ Procedimental — completar misiones y aplicar estrategias</span><b>${pro.length} logros</b></div>
+  <div class="fila"><span>💛 Actitudinal — decisiones observables</span><b>${act.length} decisiones · reputación ${S.rep}</b></div>
+  <div class="fila"><span>🪞 Autoevaluación — diario de reflexión</span><b>${aut.length ? "escrito" : "pendiente"}</b></div>
+  <div class="fila"><span>🤝 Coevaluación — trabajo grupal</span><b>llega con el modo cooperativo</b></div>
+  <h3 style="margin-top:14px">Diario de reflexión</h3>
+  <textarea id="dia" maxlength="3000" placeholder="Escribe qué aprendiste hoy, qué decisiones tomaste y por qué…">${esc(S.diario)}</textarea><div style="margin-top:8px"><button class="btn oro" id="guDia">Guardar reflexión</button> <span id="okDia" style="color:var(--bien)"></span></div>`;
+  $("#guDia").onclick = () => { const v = $("#dia").value.trim(); S.diario = v; if (v.length > 20) { if (!S.flags.diario) { S.flags.diario = 1; evidencia("autoevaluacion", "diario", true); ganarXP(10); } } guardar(); $("#okDia").textContent = "Guardado ✔"; };
+}
+function pMapa(cu) {
+  cu.innerHTML = `<h3>Los Ocho Reinos</h3><canvas id="cMapa" width="880" height="330" style="width:100%;border-radius:12px;background:#0f1530"></canvas><p id="infoMapa" style="margin:8px 0 0;font-size:14px">Toca un reino para ver su información.</p>`;
+  const c = $("#cMapa"), x = c.getContext("2d"), W = 880, H = 330;
+  const estado = (r, i) => (r.jugable ? (S.sellos.dignidad ? "recuperado" : "actual") : (S.sellos.dignidad && (i === 0 || i === 2) ? "proximo" : "bloqueado"));
+  const pintar = (t) => {
+    const gr = x.createLinearGradient(0, 0, W, H); gr.addColorStop(0, "#1a2a52"); gr.addColorStop(1, "#2a1f4a"); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#ffffff18"; for (let i = 0; i < 50; i++) x.fillRect((i * 97) % W, (i * 53) % H, 2, 2);
+    DATOS.enlaces.forEach(([a, b]) => { const A = DATOS.reinos[a], B = DATOS.reinos[b], ok = estado(A, a) !== "bloqueado" && estado(B, b) !== "bloqueado"; x.strokeStyle = ok ? "#e8c46a" : "#4a548f"; x.lineWidth = 3; x.setLineDash(ok ? [] : [6, 6]); x.beginPath(); x.moveTo(A.x * W, A.y * H); x.lineTo(B.x * W, B.y * H); x.stroke(); }); x.setLineDash([]);
+    DATOS.reinos.forEach((r, i) => { const e = estado(r, i), X = r.x * W, Y = r.y * H, R = 24 + (e === "actual" ? Math.sin(t * 4) * 2.5 : 0);
+      const col = { actual: "#4ade80", recuperado: "#e8c46a", proximo: "#93c5fd", bloqueado: "#4a548f" }[e];
+      if (e !== "bloqueado") { const gl = x.createRadialGradient(X, Y, 6, X, Y, 50); gl.addColorStop(0, col + "88"); gl.addColorStop(1, col + "00"); x.fillStyle = gl; x.beginPath(); x.arc(X, Y, 50, 0, 7); x.fill(); }
+      x.fillStyle = "#10142e"; x.beginPath(); x.arc(X, Y, R, 0, 7); x.fill(); x.lineWidth = 4; x.strokeStyle = col; x.stroke();
+      x.fillStyle = col; x.font = "bold 15px Georgia"; x.textAlign = "center"; x.fillText(r.n, X, Y + 5); x.font = "11px system-ui"; x.fillStyle = "#e9e6f8"; x.fillText(r.nombre, X, Y + R + 16);
+      x.font = "15px system-ui"; x.fillText(e === "recuperado" ? "🔱" : e === "bloqueado" ? "🔒" : e === "actual" ? "📍" : "✨", X + R - 2, Y - R + 6); });
+  };
+  let vivo = true; const bucleM = (ms) => { if (!vivo || !document.body.contains(c)) return; pintar(ms / 1000); requestAnimationFrame(bucleM); }; requestAnimationFrame(bucleM);
+  c.onclick = (ev) => { const b = c.getBoundingClientRect(), k = W / b.width, mx = (ev.clientX - b.left) * k, my = (ev.clientY - b.top) * (H / b.height); const i = DATOS.reinos.findIndex((r) => Math.hypot(r.x * W - mx, r.y * H - my) < 32); if (i < 0) return; const r = DATOS.reinos[i], e = estado(r, i);
+    $("#infoMapa").innerHTML = `<b>${r.n} · ${esc(r.nombre)}</b> — Sello de ${esc(r.sello)}.<br>${esc(r.tema)}.<br><i style="color:var(--oro)">${e === "actual" ? "Estás aquí." : e === "recuperado" ? "Sello recuperado ✔" : e === "proximo" ? "El camino se ha abierto: se podrá recorrer en una próxima versión." : "Bloqueado. Se desbloquea al recuperar sellos."}</i>`; };
+}
+
+/* ============================ BATALLA ============================ */
+const ACCION = { resolver: null };
+async function batalla(en) {
+  const comp = companero(); if (!comp) { await hablar("", "Necesitas un compañero para enfrentar esto."); return { res: "huiste" }; }
+  bloqueo++; const raiz = $("#batalla"); raiz.hidden = false; raiz.className = mapaAct().oscuro ? "cueva" : "";
+  const cap = en.capturable;
+  raiz.innerHTML = `<div id="bEscena"><canvas id="bE" width="300" height="300" style="right:90px;top:20px;width:300px;height:300px"></canvas><canvas id="bA" width="300" height="300" style="left:80px;bottom:-30px;width:300px;height:300px"></canvas>
+   <div class="ficha" style="left:20px;top:16px"><b id="nE"></b> <span class="tag" id="fE"></span><div style="font-size:11px;margin-top:4px">Vida</div><div class="barra hp" style="width:200px"><i id="hE"></i></div><div style="font-size:11px;margin-top:4px">Conflicto / tensión</div><div class="barra te" style="width:200px"><i id="tE"></i></div></div>
+   <div class="ficha" style="right:20px;bottom:12px"><b id="nA"></b> <span class="tag" id="fA"></span><div style="font-size:11px;margin-top:4px">Vida</div><div class="barra hp" style="width:200px"><i id="hA"></i></div></div></div>
+   <div id="bLog"></div><div id="bAcc"><button class="btn" data-a="atacar">⚔️ Atacar</button><button class="btn" data-a="defender">🛡️ Defender</button><button class="btn" data-a="analizar">🔍 Analizar</button><button class="btn oro" data-a="dialogar">💬 Dialogar</button>
+   ${cap ? `<button class="btn" data-a="capturar">🪢 Lazo (${S.inv.lazo})</button>` : "<span></span>"}<button class="btn" data-a="pocion">🧪 Poción (${S.inv.pocion})</button><span></span><button class="btn mal" data-a="huir">🏃 Huir</button></div>`;
+  const e = { ...en, hp: en.hpMax, tension: 100, analizado: false }, dA = DATOS.criaturas.find((q) => q.id === comp.id), fA = DATOS.familias[dA.fam];
+  const log = (t) => { $("#bLog").textContent = t; };
+  const barras = () => { $("#hE").style.width = Math.max(0, e.hp / e.hpMax * 100) + "%"; $("#tE").style.width = Math.max(0, e.tension) + "%"; $("#hA").style.width = Math.max(0, comp.hp / maxHp(comp) * 100) + "%"; $("#nA").textContent = `${dA.linea[comp.et]} · Nv ${S.nivel}`; };
+  $("#nE").textContent = e.nombre; const fe = e.fam ? DATOS.familias[e.fam] : null; $("#fE").textContent = fe ? fe.nombre : "Sombra"; $("#fE").style.background = fe ? fe.color : "#a78bfa"; $("#nA").textContent = ""; $("#fA").textContent = fA.nombre; $("#fA").style.background = fA.color; barras();
+  let vivo = true, tag = 0, sacudE = 0, sacudA = 0;
+  const cE = $("#bE").getContext("2d"), cA = $("#bA").getContext("2d");
+  const anim = (ms) => { if (!vivo) return; const t = ms / 1000; cE.clearRect(0, 0, 300, 300); cA.clearRect(0, 0, 300, 300);
+    cE.save(); cE.translate(sacudE > 0 ? (aleat() - .5) * 14 : 0, 0); if (e.id === "eco") { cE.translate(150, 190); dibujarEco(cE, t, 2.1); } else { cE.scale(3, 3); dibujarCriatura(cE, e.id, e.et, t); } cE.restore();
+    cA.save(); cA.translate(sacudA > 0 ? (aleat() - .5) * 14 : 0, 0); cA.scale(3, 3); dibujarCriatura(cA, comp.id, comp.et, t + 1); cA.restore(); sacudE--; sacudA--; requestAnimationFrame(anim); };
+  requestAnimationFrame(anim);
+  const flot = (txt, lado, col) => { const f = el("div", "", esc(txt)); f.style.cssText = `position:absolute;${lado === "E" ? "right:200px;top:70px" : "left:200px;bottom:110px"};font:900 28px Georgia;color:${col};text-shadow:0 2px 6px #000;animation:sube 1.4s forwards;pointer-events:none;z-index:5`; $("#bEscena").appendChild(f); setTimeout(() => f.remove(), 1500); };
+  const botones = (on) => raiz.querySelectorAll("#bAcc .btn").forEach((b) => { b.disabled = !on; if (on) { const a = b.dataset.a; if (a === "capturar") b.disabled = S.inv.lazo <= 0 || !(e.tension <= (e.id === "umbrilla" ? 40 : 65) || e.hp <= e.hpMax * .4); if (a === "pocion") b.disabled = S.inv.pocion <= 0 || comp.hp >= maxHp(comp); } });
+  raiz.querySelectorAll("#bAcc .btn").forEach((b) => { b.onclick = () => { if (ACCION.resolver) { const r = ACCION.resolver; ACCION.resolver = null; r(b.dataset.a); } }; });
+  const esperar = () => new Promise((r) => { ACCION.resolver = r; botones(true); });
+  log(e.intro || `¡${e.nombre} aparece!`); await dormir(900);
+  let defiende = false, res = null;
+  const golpeEnemigo = async () => {
+    const base = e.atk + Math.floor(aleat() * 3) - 1, d = Math.max(1, Math.round(base * (.7 + e.tension / 200) * (defiende ? .5 : 1)));
+    comp.hp -= d; sacudA = 12; Snd.p("golpe"); flot("-" + d, "A", "#f87171"); barras(); log(`${e.nombre} te ataca: ${defiende ? "¡lo bloqueas a medias!" : ""} −${d} de vida.`); defiende = false; await dormir(900);
+    if (comp.hp <= 0) { comp.hp = 0; res = "derrota"; }
+  };
+  while (!res) {
+    log("¿Qué hará tu compañero?"); const a = await esperar(); botones(false);
+    if (a === "atacar") {
+      const mult = e.debil && e.debil.includes(dA.fam) ? 1.6 : 1, d = Math.max(1, Math.round((6 + comp.et * 4 + (S.nivel - 1)) * mult * (.85 + aleat() * .3)));
+      e.hp -= d; e.tension = Math.min(100, e.tension + 8); sacudE = 12; Snd.p("golpe"); flot("-" + d, "E", "#fde047"); barras();
+      log(`${dA.linea[comp.et]} usa «${dA.hab}». ${mult > 1 ? "¡Es muy eficaz! " : ""}−${d}. Atacar aumenta la tensión…`); await dormir(1000);
+      if (e.hp <= 0) { res = "dispersa"; break; }
+    } else if (a === "defender") { defiende = true; comp.hp = Math.min(maxHp(comp), comp.hp + 4); barras(); log("Te proteges y recuperas un poco de vida."); await dormir(800); }
+    else if (a === "analizar") {
+      if (e.analizado) { log("Ya analizaste a este rival."); await dormir(700); continue; }
+      e.analizado = true; e.tension = Math.max(0, e.tension - 5); barras(); evidencia("procedimental", "analizar:" + e.id, true);
+      await hablar("🔍 Análisis", e.analisis || `${e.nombre} es de la familia ${fe ? fe.nombre : "Sombra"}. Es débil ante: ${(e.debil || []).map((q) => DATOS.familias[q].nombre).join(", ") || "—"}. Dialogar con calma baja su tensión mucho más que atacar.`);
+    }
+    else if (a === "dialogar") {
+      const q = e.pregs[Math.floor(aleat() * e.pregs.length)];
+      const ok = await preguntar(e.nombre, q, "dialogo:" + e.id);
+      if (ok) { const d = e.analizado ? 45 : 35; e.tension = Math.max(0, e.tension - d); flot("−" + d + " tensión", "E", "#c4b5fd"); barras(); log("Tus palabras llegan. La tensión baja."); await dormir(900); if (e.tension <= 0) { res = "pacificada"; break; } }
+      else { log("La respuesta no convence…"); await dormir(600); }
+    }
+    else if (a === "capturar") {
+      S.inv.lazo--; $("#bAcc [data-a=capturar]").textContent = `🪢 Lazo (${S.inv.lazo})`;
+      const prob = clamp(.3 + (1 - e.tension / 100) * .45 + (1 - e.hp / e.hpMax) * .2, .1, .95); log("Lanzas un lazo de empatía…"); await dormir(1000);
+      if (aleat() < prob) { res = "capturada"; break; } log("La criatura se suelta. ¡Aún no confía lo suficiente!"); await dormir(900);
+    }
+    else if (a === "pocion") { S.inv.pocion--; comp.hp = Math.min(maxHp(comp), comp.hp + 30); Snd.p("bien"); flot("+30", "A", "#86efac"); barras(); $("#bAcc [data-a=pocion]").textContent = `🧪 Poción (${S.inv.pocion})`; log("Usas una poción."); await dormir(800); }
+    else if (a === "huir") { if (en.id === "eco" || aleat() < .75) { res = "huiste"; break; } log("¡No logras escapar!"); await dormir(800); }
+    if (!res && e.hp > 0) await golpeEnemigo();
+  }
+  ACCION.resolver = null; vivo = false; raiz.hidden = true; raiz.innerHTML = ""; bloqueo--; hud();
+  return { res, e };
+}
+
+/* ============================ HISTORIA (guion jugable) ============================ */
+const ECO = { id: "eco", et: 0, nombre: "Eco del Prejuicio", hpMax: 60, atk: 6, debil: ["luz", "cristal"], capturable: false, pregs: DATOS.eco,
+  intro: "El Eco del Prejuicio se alza entre murmullos: «Son todos iguales… no vale la pena conocerlos…»",
+  analisis: "El Eco se alimenta de rumores y de ideas que nadie examina. Atacarlo solo lo vuelve más violento. Pierde fuerza con información, escucha y diálogo. Es débil ante la Luz y el Cristal." };
+const nuevaCria = (id, et = 0) => { const k = { id, et, ap: 0, hp: 0 }; k.hp = maxHp(k); return k; };
+const NOM = { cronista: "Cronista Aurelio", mercader: "Mercader Bruno", elda: "Sabia Elda", teo: "Teo", aldric: "Guardián Aldric" };
+const Historia = {
+  async hablaCon(id) { await this[id](); },
+  async cronista() {
+    const N = NOM.cronista;
+    if (S.mision === 0) {
+      await hablar(N, "Bienvenido, joven Guardián. Hace tiempo que esperaba a alguien con tu curiosidad.");
+      await hablar(N, "Este mundo estaba protegido por ocho sellos que mantenían el equilibrio entre los reinos. Una fuerza desconocida comenzó a fragmentarlos: los territorios perdieron sus conocimientos, la gente dejó de colaborar y criaturas oscuras empezaron a dominar los caminos.");
+      await hablar(N, "Tú recorrerás los reinos, descubrirás criaturas y recuperarás los sellos. Empezamos aquí, en el Bosque de la Empatía, donde descansa el Sello de la Dignidad.");
+      await dilema(N, "Ayer un forastero me dijo que los sellos son un cuento para asustar niños, y que quien cree en ellos es ingenuo. ¿Qué le responderías?", [
+        { t: "Que quizás tiene razón en dudar, pero que yo investigaré las pruebas antes de opinar.", rep: 2, r: "Escuchar, dudar con método y buscar evidencias: esa es la actitud de un sabio." },
+        { t: "Que es un ignorante y que se calle.", rep: -1, r: "Entiendo la rabia, pero insultar rara vez convence a alguien. El diálogo abre más puertas que los gritos." },
+        { t: "Nada. No es mi problema.", rep: 0, r: "A veces callar es prudente, pero la indiferencia deja que los rumores crezcan." },
+      ], "cronista_forastero");
+      const k = await elegir(N, "Toda aventura necesita un compañero. Tres criaturas jóvenes esperan en la biblioteca. ¿Quién te acompañará?", ["Brizna — Naturaleza: empatía y solidaridad", "Lumen — Luz: sabiduría y conocimiento", "Terrón — Tierra: responsabilidad"]);
+      const id = ["brizna", "lumen", "terron"][k]; S.criaturas.push(nuevaCria(id)); S.companero = 0; S.vistos[id] = 1; S.capturados[id] = true; Snd.p("bien");
+      await hablar(N, `¡${nomCria(id, 0)} te acompañará! Cuídala y enséñale: las criaturas de este mundo no evolucionan por ser más fuertes, sino por aprender.`);
+      await hablar(N, "Tu primera tarea: en el bosque y a orillas del río brillan cristales luminosos. Reúne tres. Con ellos construiremos un farol que ahuyente a las sombras.");
+      await hablar(N, "Consejos: pulsa E para hablar o acercarte a una criatura. En una batalla puedes Atacar, Defender, Analizar o Dialogar. ¡Dialogar casi siempre es más sabio! Abre tu bestiario con B.");
+      S.mision = 1; ganarXP(10); evidencia("procedimental", "aceptar misión", true); hud(); return;
+    }
+    if (S.mision === 1) { await hablar(N, `Aún necesitas ${3 - Math.min(3, S.inv.cristal)} cristal(es) luminoso(s). Busca hacia el oeste, en el bosque, y por las orillas del río. Las criaturas salvajes se cruzarán en tu camino: trátalas con respeto.`); return; }
+    if (S.mision === 2) { await hablar(N, "¡Ya tienes los cristales! Construye el Farol del Bosque en la parcela vacía, al este del río, junto al camino de la cueva."); return; }
+    if (S.mision === 3) {
+      await hablar(N, "Desde aquí vi cómo el farol se encendía. ¡Gran trabajo, Guardián!");
+      await hablar(N, "Pero su luz reveló algo: en la Cueva del Eco, al noreste, vive el Eco del Prejuicio. Es un monstruo hecho de rumores y de ideas que nadie examina. Está rompiendo el Sello de la Dignidad.");
+      await hablar(N, "Puedes dispersarlo a golpes… pero así solo se enfurece. Analízalo y dialoga: comprender es la mejor arma contra un prejuicio. Toma estos objetos para el camino.");
+      S.inv.lazo += 2; S.inv.pocion += 1; S.mision = 4; ganarXP(20); aviso("Recibes 2 lazos y 1 poción"); evidencia("procedimental", "construir farol", true); hud(); return;
+    }
+    if (S.mision === 4) { await hablar(N, "La Cueva del Eco está al noreste, más allá del río. El Guardián Aldric vigila la entrada. Lleva a tu compañero con buena vida y alguna poción."); return; }
+    if (S.mision === 5) {
+      await hablar(N, S.flags.eco === "pacificada" ? "El Eco se ha calmado… Lo comprendiste en vez de aplastarlo. Eso es justo lo que el sello necesitaba." : "El Eco se ha dispersado, aunque volverá si nadie cambia su forma de pensar. Aun así, el sello resistió gracias a ti.");
+      await hablar(N, "El Sello de la Dignidad brilla de nuevo: toda persona vale por sí misma, sin importar su origen, sus creencias o su condición.");
+      S.sellos.dignidad = true; S.mision = 6; ganarXP(S.flags.eco === "pacificada" ? 70 : 40); Snd.p("evo"); evidencia("procedimental", "recuperar sello dignidad", true); hud(); guardar(); await pantallaFin(); return;
+    }
+    const k = await elegir(N, "Los otros reinos aguardan, Guardián. Cuando una nueva ruta se abra, te avisaré.", ["Ver el mapa de los reinos", "Seguir explorando"]); if (k === 0) abrirPanel("mapa");
+  },
+  async mercader() {
+    const N = NOM.mercader;
+    if (!S.flags.bruno) {
+      await hablar(N, "¡Bienvenido a mi puesto! Compro barato y vendo honrado… o eso intento.");
+      const k = await dilema(N, "Un momento… acabo de notar que ayer un viajero me pagó de más por error. Ya se fue hacia el camino del este. ¿Tú qué harías?", [
+        { t: "Buscarlo para devolverle lo que le sobra.", rep: 2, r: "¡Eso es honradez! Me gusta tu forma de pensar. A los amigos honrados les hago descuento." },
+        { t: "Quedármelo: él debió fijarse.", rep: -1, r: "Mmm… tal vez, pero luego nadie volvería a confiar en mi puesto." },
+        { t: "Guardarlo y devolverlo si regresa a reclamarlo.", rep: 1, r: "Prudente: así evito problemas, aunque ir a buscarlo habría sido más justo." },
+      ], "bruno_vuelto");
+      S.flags.bruno = 1; if (k === 0) ganarXP(8); hud();
+    }
+    while (true) {
+      const pL = S.rep >= 2 ? 2 : 3;
+      const k = await elegir(N, `¿Qué necesitas? Tienes ${S.oro} de oro.${S.rep >= 2 ? " (Descuento por tu buena reputación.)" : ""}`, [`Lazo de empatía — ${pL} 🪙`, "Poción de vida — 5 🪙", "Hasta luego"]);
+      if (k === 2) return;
+      const pr = k === 0 ? pL : 5; if (S.oro < pr) { await hablar(N, "Te falta oro, amigo. Las criaturas y los combates dan recompensas."); continue; }
+      S.oro -= pr; if (k === 0) S.inv.lazo++; else S.inv.pocion++; Snd.p("recoge"); hud();
+    }
+  },
+  async elda() {
+    const N = NOM.elda;
+    if (!S.flags.elda) {
+      await hablar(N, "Cruzas el puente con prisa, viajero. Antes de seguir, un acertijo de la tradición de los sabios:");
+      const ok = await preguntar(N, { q: "«Cuanto más me compartes, más fuerte soy; si me guardas solo para ti, me marchito.» ¿Qué soy?", ops: ["Un secreto", "El conocimiento", "El oro", "El miedo"], ok: 1, ex: "El conocimiento crece cuando se comparte y se discute con otros." }, "acertijo_elda");
+      S.flags.elda = 1; if (ok) { S.oro += 10; ganarXP(10); aviso("Elda te da 10 de oro"); } hud();
+      await hablar(N, "Te enseño un secreto de las criaturas: cada familia es débil ante otra. Analiza antes de actuar, y dialoga antes de golpear.");
+      return;
+    }
+    const tips = ["Las criaturas de Sombra no son malvadas: nacen de la confusión y el miedo. Escucharlas las transforma.", "Si la tensión de una criatura baja, será más fácil que acepte tu lazo.", "Entrena a tu compañero desde el bestiario (B). Aprender es lo que hace evolucionar.", "El prejuicio es como la niebla: se disipa al acercarse y conocer."];
+    await hablar(N, tips[Math.floor(aleat() * tips.length)]);
+  },
+  async teo() {
+    const N = NOM.teo;
+    if (!S.flags.teo) {
+      await hablar(N, "¡Shh! No hagas ruido. Estoy poniendo trampas para atrapar a todas las criaturas del bosque y venderlas.");
+      const k = await dilema(N, "…¿Qué? ¿Vas a decirme algo?", [
+        { t: "Quitarle las trampas sin decirle nada.", rep: 0, r: "¡Oye! ¡Eso es mío! …Aunque creo que no te importa lo que pienso." },
+        { t: "Explicarle que las trampas las lastiman y proponerle cuidarlas juntos.", rep: 2, r: "Nunca lo pensé así… Tienes razón. Ayudaré a cuidarlas. ¡Toma, un lazo para ti!" },
+        { t: "Ignorarlo: no es asunto tuyo.", rep: -1, r: "Mejor, así nadie me molesta." },
+        { t: "Burlarte de él.", rep: -2, r: "¡Eres malo! Me voy a seguir con mis trampas." },
+      ], "teo_trampas");
+      S.flags.teo = 1; if (k === 1) { S.inv.lazo++; ganarXP(12); aviso("Teo te regala un lazo"); } hud(); return;
+    }
+    await hablar(N, S.rep >= 2 ? "¡Estoy aprendiendo a cuidar a las criaturas, gracias a ti!" : "Sigo con mis trampas… pero a veces pienso en lo que me dijiste.");
+  },
+  async aldric() {
+    const N = NOM.aldric;
+    if (S.mision < 4) { await hablar(N, "La Cueva del Eco está sellada. Solo se abre para quien el Cronista haya encomendado la misión. Habla con él en la Biblioteca."); return; }
+    if (!S.flags.aldric) {
+      await hablar(N, "El Cronista me avisó de tu llegada. Detrás de esa puerta vive el Eco del Prejuicio.");
+      await dilema(N, "Antes de entrar, dime con sinceridad: ¿a qué vas?", [
+        { t: "A destruirlo, sin importar cómo.", rep: -1, r: "La fuerza lo dispersará, pero no lo cambiará. Piensa bien cada golpe." },
+        { t: "A comprender de dónde nace y ayudar a disolverlo.", rep: 2, r: "Esa es la mirada de un Guardián. Que la Luz te acompañe." },
+        { t: "A ver qué pasa.", rep: 0, r: "La curiosidad es buena guía. Entra atento y usa Analizar." },
+      ], "aldric_intencion");
+      S.flags.aldric = 1; hud(); return;
+    }
+    await hablar(N, "La cueva está abierta. Entra con tu compañero fuerte y bien preparado.");
+  },
+  async objeto(id) {
+    if (id === "cartel") { await hablar("Cartel", S.sellos.dignidad ? "«Camino a los Ocho Reinos. El Sello de la Dignidad ya brilla: la ruta al Reino de la Sabiduría (I) y a las Montañas del Valor (III) se abrirá en una próxima versión.»" : "«Camino a los Ocho Reinos. Al oeste, el Reino de la Sabiduría (I). Al sur, las Montañas del Valor (III). Los caminos siguen cerrados: los sellos están rotos.»"); }
+    else if (id === "parcela") {
+      if (S.flags.farol) { await hablar("", "El Farol del Bosque brilla con luz dorada. Las sombras se alejan de sus caminos."); }
+      else if (S.mision === 2 && S.inv.cristal >= 3) {
+        const k = await elegir("", "Una parcela vacía junto al camino. ¿Construir el Farol del Bosque con 3 cristales luminosos?", ["Construir el farol", "Todavía no"]);
+        if (k === 0) { S.inv.cristal -= 3; S.flags.farol = 1; S.mision = 3; Snd.p("evo"); ganarXP(25); aviso("🏮 ¡Has construido el Farol del Bosque!"); evidencia("procedimental", "construcción", true); hud(); }
+      } else await hablar("", "Una parcela vacía. Aquí se podrá construir cuando consigas materiales. (En el futuro tendrás tu propio Refugio del Guardián.)");
+    }
+    else if (id === "cofre") {
+      if (S.flags.cofre) await hablar("", "El cofre está vacío."); else if (!S.flags.eco) await hablar("", "Un cofre antiguo, cerrado. Algo parece protegerlo…");
+      else { S.flags.cofre = 1; S.oro += 25; S.inv.lazo += 2; Snd.p("bien"); await hablar("", "Abres el cofre: 25 de oro y 2 lazos de empatía."); hud(); }
+    }
+    else if (id === "eco") {
+      const r = await batalla(ECO); await this.resolver(r, ECO, null);
+    }
+  },
+  async encuentro(sv) {
+    if (!companero()) { await hablar("", "Necesitas un compañero. Habla con el Cronista en la Biblioteca."); return; }
+    const d = DATOS.criaturas.find((c) => c.id === sv.id), et = sv.et; S.vistos[sv.id] = Math.max(S.vistos[sv.id] || 0, et + 1);
+    const en = { id: sv.id, et, nombre: `${d.linea[et]} salvaje`, fam: d.fam, hpMax: 22 + et * 12 + S.nivel * 2, atk: 3 + et * 2 + Math.floor(S.nivel / 2), debil: debilDe(d.fam), capturable: true, pregs: DATOS.entrenamiento[sv.id],
+      intro: `Un ${d.linea[et]} salvaje te observa con desconfianza…`,
+      analisis: `${d.linea[et]} · familia ${DATOS.familias[d.fam].nombre} (${DATOS.familias[d.fam].esp}). Es débil ante: ${debilDe(d.fam).map((q) => DATOS.familias[q].nombre).join(", ") || "—"}. «${d.historia}» Si baja su tensión hablando con ella, aceptará tu lazo con más facilidad.` };
+    const r = await batalla(en); await this.resolver(r, en, sv);
+  },
+  async resolver(r, en, sv) {
+    const res = r.res, eco = en.id === "eco";
+    if (res === "derrota") { const c = companero(); c.hp = Math.round(maxHp(c) / 2); await hablar("", "Tu compañero ya no puede seguir. Alguien de la aldea os recoge y os lleva a la plaza a descansar."); await irA("aldea", 34, 31); return; }
+    if (res === "huiste") { if (sv) { sv.activo = false; sv.vuelve = ahora + 10; } await hablar("", "Te alejas con cuidado."); return; }
+    if (res === "capturada") {
+      if (S.criaturas.length < 6) { S.criaturas.push(nuevaCria(en.id, en.et)); S.capturados[en.id] = true; ganarXP(25); Snd.p("bien"); evidencia("procedimental", "capturar con lazo", true); await hablar("", `¡${nomCria(en.id, en.et)} se une a tu equipo!`); }
+      else { await hablar("", "Tu equipo está completo (6). La criatura queda libre en el bosque."); }
+    } else if (res === "pacificada") {
+      S.oro += eco ? 20 : 5; ganarXP(eco ? 60 : 30); Snd.p("bien"); evidencia("procedimental", "resolver conflicto dialogando", true);
+      if (eco) { S.flags.eco = "pacificada"; S.mision = Math.max(S.mision, 5); await hablar("Eco del Prejuicio", "…No sabía que dolía tanto. Nadie me había escuchado. Voy a aprender a mirar a cada persona antes de juzgarla."); await hablar("", "El Eco se disuelve en una luz tranquila. ¡Lo has comprendido en lugar de destruirlo! (+20 oro)"); }
+      else {
+        await hablar("", `${en.nombre} confía en ti: la tensión desapareció sin lastimar a nadie. (+5 oro)`);
+        if (S.criaturas.length < 6) { const k = await elegir("", `¿Quieres que ${nomCria(en.id, en.et)} te acompañe?`, ["Sí, que se una al equipo", "No, que siga libre"]); if (k === 0) { S.criaturas.push(nuevaCria(en.id, en.et)); S.capturados[en.id] = true; aviso("Se une a tu equipo"); } }
+      }
+    } else if (res === "dispersa") {
+      ganarXP(eco ? 25 : 10); S.oro += eco ? 8 : 0;
+      if (eco) { S.flags.eco = "dispersa"; S.mision = Math.max(S.mision, 5); await hablar("", "El Eco se deshace en humo… pero sus murmullos aún se oyen a lo lejos. Pudiste dialogar con él; la próxima vez piénsalo."); }
+      else await hablar("", `${en.nombre} huye asustada. Recuerda que dialogar también era una opción.`);
+    }
+    if (sv) { sv.activo = false; sv.vuelve = ahora + 45; sv.et = 0; }
+    hud(); guardar();
+  },
+  async posada() { const c = companero(); if (c) { c.hp = maxHp(c); hudCompanero(); } Snd.p("bien"); await hablar("Posadera", "Pasa, descansa. Una sopa caliente y una cama para ti y tu compañero. (Vida restaurada)"); hud(); },
+};
+
+async function pantallaFin() {
+  const f = el("div", "fin"); f.innerHTML = `<div style="font:64px serif">🔱</div><h1 class="serif" style="margin:0;color:var(--oro);font-size:40px">¡Sello de la Dignidad recuperado!</h1>
+  <p style="max-width:620px;margin:0">Has completado el Bosque de la Empatía, el primer capítulo de CÓDICE 0.2. Antes de seguir, escribe tu reflexión (autoevaluación): ¿qué aprendiste sobre la empatía y los prejuicios, y qué decisiones tomaste?</p>
+  <textarea id="refl" maxlength="3000" placeholder="Escribe aquí…">${esc(S.diario)}</textarea><div style="display:flex;gap:10px"><button class="btn oro" id="fGuarda">Guardar reflexión</button><button class="btn" id="fSigue">Seguir explorando</button><button class="btn" id="fMapa">🗺️ Ver el mapa</button></div>`;
+  $("#marco").appendChild(f); bloqueo++;
+  await new Promise((res) => {
+    $("#fGuarda").onclick = () => { const v = $("#refl").value.trim(); if (v.length < 15) { aviso("Cuéntame un poco más (mínimo una frase)."); return; } S.diario = v; if (!S.flags.diario) { S.flags.diario = 1; evidencia("autoevaluacion", "diario", true); ganarXP(10); } guardar(); $("#fGuarda").textContent = "Guardado ✔"; };
+    $("#fSigue").onclick = () => { f.remove(); bloqueo--; res(); }; $("#fMapa").onclick = () => { f.remove(); bloqueo--; res(); abrirPanel("mapa"); };
+  });
+}
+
+/* ============================ TÍTULO Y ARRANQUE ============================ */
+function pantallaTitulo() {
+  const t = $("#titulo"); t.style.display = "flex"; t.innerHTML = ""; for (let i = 0; i < 40; i++) { const s = el("i", "estrella"); s.style.left = aleat() * 100 + "%"; s.style.top = aleat() * 100 + "%"; s.style.animationDelay = aleat() * 3 + "s"; t.appendChild(s); }
+  const hay = mejorPartida(); const c = el("div", ""); c.style.cssText = "z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px";
+  c.innerHTML = `<div style="font-size:15px;letter-spacing:.4em;color:#9aa0d6">CRÓNICAS DE LOS OCHO REINOS</div><h1>CÓDICE</h1><h2>VERSIÓN 0.2 · EL BOSQUE DE LA EMPATÍA</h2>`;
+  const b = el("div", ""); b.style.cssText = "display:flex;flex-direction:column;gap:10px;width:260px";
+  if (hay) { const bc = el("button", "btn oro", `▶ Continuar (${esc(hay.nombre)} · Nv ${hay.nivel})`); bc.onclick = () => { S = hay; empezar(false); }; b.appendChild(bc); }
+  const bn = el("button", "btn" + (hay ? "" : " oro"), "✦ Nueva partida"); bn.onclick = nuevoJugador; b.appendChild(bn); c.appendChild(b);
+  if (NUBE.on) c.appendChild(el("p", "", `<small style='color:${NUBE.error ? "#fbbf24" : "#86efac"}'>${NUBE.error ? "Sin conexión con tu cuenta: se usa el guardado de este dispositivo." : "☁️ Tu progreso se guarda en tu cuenta."}</small>`));
+  c.appendChild(el("p", "", "<small style='color:#8f94c4'>Flechas / WASD para moverte · E para interactuar · I B J M para los menús</small>")); t.appendChild(c);
+}
+function nuevoJugador() {
+  const t = $("#titulo"); t.innerHTML = ""; let capa = 0;
+  const c = el("div", ""); c.style.cssText = "z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px";
+  c.innerHTML = `<h2 class="serif" style="font-size:30px;margin:0;color:var(--oro);letter-spacing:.1em">¿Cómo te llamas, Guardián?</h2><input type="text" id="inNom" maxlength="16" placeholder="Tu nombre" autocomplete="off"><div style="color:#cfd3ff">Elige el color de tu capa</div><div class="capas" id="capas"></div>`;
+  CAPAS.forEach((col, i) => { const b = el("button", i === 0 ? "sel" : ""); b.style.background = col; b.onclick = () => { capa = i; [...$("#capas").children].forEach((x, k) => x.classList.toggle("sel", k === i)); }; $("#capas", c) ? 0 : 0; c.querySelector("#capas").appendChild(b); });
+  const go = el("button", "btn oro", "Comenzar la aventura"); go.onclick = () => { const n = $("#inNom").value.trim(); if (!n) { $("#inNom").focus(); return; } S = nuevaPartida(n.slice(0, 16), capa); empezar(true); };
+  c.appendChild(go); t.appendChild(c); const pre = (QS.get("nombre") || "").slice(0, 16); if (pre) $("#inNom").value = pre; setTimeout(() => $("#inNom").focus(), 50);
+}
+async function empezar(nueva) {
+  $("#titulo").style.display = "none"; Snd.ok(); const m = mapaAct(); if (!m.estatico) prepararMapa(m); S.flags = S.flags || {}; CRISTALES.forEach((c, i) => { if (S.flags["c_" + c.id]) c.tomado = true; });
+  ajustar(); cam.x = clamp(S.x - VW / 2, 0, m.w * TS - VW); cam.y = clamp(S.y - VH / 2 - 20, 0, m.h * TS - VH); hud();
+  const z = $("#zona"); z.textContent = m.nombre; z.style.opacity = 1; setTimeout(() => (z.style.opacity = 0), 2800);
+  if (nueva) {
+    await hablar("", "Durante siglos, ocho sellos mantuvieron en equilibrio a los Ocho Reinos de CÓDICE.");
+    await hablar("", "Una fuerza desconocida comenzó a fragmentarlos. Los territorios olvidaron lo que sabían, las personas dejaron de colaborar y criaturas oscuras dominaron los caminos.");
+    await hablar("", `${S.nombre}, tú eres un Guardián del Códice. Recorre los reinos, descubre criaturas, recupera los sellos y reconstruye el equilibrio. Tu aventura empieza en la aldea, junto al Bosque de la Empatía.`);
+    aviso("📜 Habla con el Cronista: la Biblioteca es el edificio azul al norte de la plaza"); guardar();
+  }
+}
+
+/* ============================ ENTRADA (teclado, táctil, ventana) ============================ */
+addEventListener("keydown", (e) => {
+  if (e.target.matches && e.target.matches("input,textarea")) return; if (!S || $("#titulo").style.display !== "none") return;
+  const k = e.key; if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(k)) e.preventDefault();
+  teclas[k] = true;
+  if (dlgAvance || dlgOpciones) { if (k === "e" || k === "E" || k === "Enter" || k === " ") { if (dlgAvance) dlgAvance(); } else if (/^[1-9]$/.test(k) && dlgOpciones && dlgOpciones[+k - 1]) dlgOpciones[+k - 1](); return; }
+  if (panelTab) { if (k === "Escape") cerrarPanel(); else { const m = { i: "inv", b: "best", j: "diario", m: "mapa" }[k.toLowerCase()]; if (m) abrirPanel(m); } return; }
+  if (bloqueo) return;
+  if (k === "e" || k === "E" || k === "Enter" || k === " ") interactuar(); else { const m = { i: "inv", b: "best", j: "diario", m: "mapa" }[k.toLowerCase()]; if (m) abrirPanel(m); }
+});
+addEventListener("keyup", (e) => { delete teclas[e.key]; });
+addEventListener("blur", () => { for (const k in teclas) delete teclas[k]; stick.x = stick.y = 0; });
+document.querySelectorAll("#menuBtns button").forEach((b) => (b.onclick = () => { if (dlgAvance || dlgOpciones) return; if (panelTab === b.dataset.p) cerrarPanel(); else abrirPanel(b.dataset.p); }));
+const pad = $("#tactil .pad"), knob = $("#tactil .pad i"); let padId = null;
+const moverPad = (e) => { const r = pad.getBoundingClientRect(), s = r.width / 140, cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = (e.clientX - cx) / (35 * s), dy = (e.clientY - cy) / (35 * s); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } stick.x = dx; stick.y = dy; knob.style.transform = `translate(${dx * 35}px,${dy * 35}px)`; };
+pad.addEventListener("pointerdown", (e) => { padId = e.pointerId; pad.setPointerCapture(e.pointerId); moverPad(e); });
+pad.addEventListener("pointermove", (e) => { if (e.pointerId === padId) moverPad(e); });
+const sueltaPad = (e) => { if (e.pointerId === padId) { padId = null; stick.x = stick.y = 0; knob.style.transform = ""; } };
+pad.addEventListener("pointerup", sueltaPad); pad.addEventListener("pointercancel", sueltaPad);
+$("#tactil .bE").addEventListener("pointerdown", (e) => { e.preventDefault(); if (dlgAvance) dlgAvance(); else interactuar(); });
+function ajustar() {
+  const s = Math.min(innerWidth / VW, innerHeight / VH); const m = $("#marco"); m.style.transform = `translate(-50%,-50%) scale(${s})`;
+  const tactil = matchMedia("(pointer:coarse)").matches || !!window.__tactil; $("#tactil").style.display = tactil && S ? "block" : "none";
+  $("#girar").style.display = tactil && innerHeight > innerWidth ? "flex" : "none";
+}
+addEventListener("touchstart", () => { window.__tactil = true; ajustar(); }, { once: true, passive: true }); addEventListener("resize", ajustar); addEventListener("orientationchange", ajustar);
+setInterval(() => { if (S) { guardar(); ajustar(); } }, 15000);
+addEventListener("pointerdown", () => window.focus());
+setInterval(() => { if (NUBE.on && S && NUBE.pend && Date.now() - NUBE.ult > 6000) { NUBE.pend = false; NUBE.ult = Date.now(); pedir("guardar", S).then((r) => { if (!r.ok || r.guardado === false) NUBE.pend = true; }); } }, 2000);
+document.addEventListener("visibilitychange", () => { if (document.hidden && S) { guardar(); if (NUBE.on) pedir("guardar", S); } });
+(async function arranque() {
+  ajustar(); requestAnimationFrame(bucle); const t = $("#titulo"); t.style.display = "flex";
+  if (NUBE.on) { t.innerHTML = "<div style='z-index:2;color:#cfd3ff;font-size:18px'>Cargando tu aventura…</div>"; const r = await pedir("cargar"); if (r.ok) NUBE.cargada = r.datos; else NUBE.error = true; }
+  pantallaTitulo();
+})();
+window.CODICE = { estado: () => S, mapas: MAPAS, npcs: NPCS, silv: SILV, objetos: OBJETOS, cristales: CRISTALES, ir: (m, x, y) => { S.mapa = m; S.x = px(x); S.y = pyp(y); }, Historia, batalla, abrirPanel, cerrarPanel, bloqueo: () => bloqueo, nuevaPartida, empezar, setS: (s) => { S = s; }, nuevaCria, choca, T, aviso };
+</script>
+</body>
+</html>

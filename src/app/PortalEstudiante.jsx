@@ -26,6 +26,7 @@ import { AnunciosEstudiante, BibliotecaEstudiante, CodiceEstudiante, ValorSemana
 import { AvisoRendimiento, ForjaEstudiante, HistorialEstudiante, MisNotas, ProyectosEstudiante } from "./EstudianteAcademico";
 import { FondoCastillo, MarcoSeccion, VistaMundo, VistaMundo3D } from "./comunes";
 const VistaDetectivesEst = lazy(() => import("../screens/DetectivesEstudiante"));
+const VistaCronicas = lazy(() => import("../screens/Cronicas"));
 import { PortalAcudiente } from "./PortalAcudiente";
 
 export function PortalEstudiante() {
@@ -198,7 +199,10 @@ export function PortalEstudiante() {
             <MarcoSeccion zonaLabel="Diversión — Códice Craft" icono="🧊"><Suspense fallback={<p className="text-sm text-slate-400">Cargando…</p>}><VistaMundo3D estudianteInfo={estudianteInfo} /></Suspense></MarcoSeccion>
           )}
           {vista === "mundo" && estudianteInfo && (
-            <MarcoSeccion zonaLabel="Diversión — Mundo" icono="🎡"><Suspense fallback={<p className="text-sm text-slate-400">Cargando…</p>}><VistaMundo estudianteInfo={estudianteInfo} datos={datos} onProgreso={() => consultar()} onIrAPersonaje={() => setVista("personaje")} /></Suspense></MarcoSeccion>
+            <MarcoSeccion zonaLabel="Diversión — Mundo 2.0" icono="🌍"><Suspense fallback={<p className="text-sm text-slate-400">Cargando…</p>}><VistaCronicas estudianteInfo={estudianteInfo} /></Suspense></MarcoSeccion>
+          )}
+          {vista === "mundoclasico" && estudianteInfo && (
+            <MarcoSeccion zonaLabel="Diversión — Mundo clásico" icono="🎡"><Suspense fallback={<p className="text-sm text-slate-400">Cargando…</p>}><VistaMundo estudianteInfo={estudianteInfo} datos={datos} onProgreso={() => consultar()} onIrAPersonaje={() => setVista("personaje")} /></Suspense></MarcoSeccion>
           )}
 
           {vista === "historial" && estudianteInfo && (
