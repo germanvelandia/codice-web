@@ -76,7 +76,7 @@ export const SECCIONES_CLARITY = [
       { titulo: "Puntos, insignias y recompensas", claves: ["herr_banco", "herr_ruletamonedas", "herr_recompensas", "herr_logros", "herr_salonhonor", "herr_diplomas"] },
       { titulo: "Avatares y colecciones", claves: ["herr_avatares", "herr_album", "albumes"] },
       { titulo: "Juegos de clase", claves: ["herr_trivia", "herr_quizvivo", "herr_revisiontrivia"] },
-      { titulo: "Para el aula", claves: ["herr_grupos", "herr_sorteoorden", "herr_selectorestudiante", "herr_ruleta", "herr_dado", "herr_bingo", "herr_marcador", "herr_semaforo", "herr_cronometro", "herr_temporizador"] },
+      { titulo: "Para el aula", claves: ["aula", "herr_grupos", "herr_sorteoorden", "herr_selectorestudiante", "herr_ruleta", "herr_dado", "herr_bingo", "herr_marcador", "herr_semaforo", "herr_cronometro", "herr_temporizador"] },
     ] },
   { key: "administracion", label: "Administración", icono: "⚙", emoji: "🛡️", soloAdmin: true,
     grupos: [
@@ -101,6 +101,7 @@ export const DESCRIPCIONES = {
   evaluaciones: "Crea evaluaciones y revisa las entregas.", proyectosforja: "Proyectos y trabajos grandes (La Forja).", piex: "Proyectos con fases, equipos y valoración por criterios.", coevaluacion: "Auto y coevaluación de los estudiantes.",
   herr_bancopreguntas: "Tus preguntas guardadas para reutilizar.", herr_formasexamen: "Genera formas A/B/C/D de un examen.", herr_consignas: "Consignas de escritura del Códice.",
   herr_trivia: "Juego Preguntados para repasar.", herr_quizvivo: "Quiz en vivo con respuestas en tiempo real.", herr_revisiontrivia: "Revisa respuestas sospechosas de Preguntados.",
+  aula: "Para proyectar: sorteo con ruleta, equipos, temporizador, puntos por mesa, concurso, rúbricas, exámenes y mensajes a familias.",
   mundonota: "Convierte el avance en el Mundo en una nota.", vidanota: "Convierte la vida del juego en nota de comportamiento.",
   ficha: "Datos, notas por período, asistencia, observador y compromisos de un estudiante, listos para imprimir.",
   comunicados: "Redacta con plantillas y abre WhatsApp o el correo con un clic; guarda el historial.",
