@@ -44,6 +44,7 @@ import { VistaVidaNota } from "../screens/VidaNota";
 import { VistaImpresion } from "../screens/ImpresionPlanillas";
 import { VistaMundoNota } from "../screens/MundoNota";
 import { VistaAula } from "../screens/AulaDocente";
+import { VistaProgresoAlumnos } from "../screens/ProgresoAlumnos";
 import { VistaDetectives } from "../screens/DetectivesDocente";
 import { VistaTableroMundial } from "../screens/TableroMundial";
 import { VistaPuntosConducta } from "../screens/PuntosConducta";
@@ -357,6 +358,7 @@ export function Panel({ session }) {
           </MarcoSeccion>
         )}
         {tab === "albumes" && <MarcoSeccion zonaLabel="Reconocimientos — Álbumes de colección" icono="📒"><VistaAlbumesDocente /></MarcoSeccion>}
+        {tab === "progreso" && grados.length > 0 && <MarcoSeccion zonaLabel="Seguimiento — Progreso por alumno" icono="📈"><VistaProgresoAlumnos grados={grados} gradoActivo={gradoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
         {tab === "riesgo" && grados.length > 0 && <MarcoSeccion zonaLabel="Convivencial — Estudiantes en riesgo" icono="🚨"><VistaEstudiantesRiesgo grados={grados} gradoActivo={gradoActivo} onIrA={irA} /></MarcoSeccion>}
         {tab === "comunicados" && grados.length > 0 && <MarcoSeccion zonaLabel="Convivencial — Comunicados a acudientes" icono="✉️"><VistaComunicados grados={grados} gradoActivo={gradoActivo} /></MarcoSeccion>}
         {tab === "anotaciones" && <MarcoSeccion zonaLabel="Convivencial — Anotaciones" icono="🤝"><VistaAnotaciones /></MarcoSeccion>}
