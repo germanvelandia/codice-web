@@ -67,6 +67,7 @@ export const MENU_PANEL_GRUPOS = [
     key: "convivencial", label: "Convivencia e inclusión", icono: "🤝", items: [
       { key: "seguimiento", label: "Seguimiento individual", icono: "🧑‍🏫" },
       { key: "ficha", label: "Ficha y reporte del estudiante", icono: "🧑‍🎓" },
+      { key: "progreso", label: "Progreso por alumno", icono: "📈" },
       { key: "riesgo", label: "Estudiantes en riesgo", icono: "🚨" },
       { key: "anotaciones", label: "Anotaciones", icono: "🗒️" },
       { key: "comunicados", label: "Comunicados a acudientes", icono: "✉️" },
