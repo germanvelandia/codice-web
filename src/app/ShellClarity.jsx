@@ -46,7 +46,7 @@ export const SECCIONES_CLARITY = [
     ] },
   { key: "seguimiento", label: "Seguimiento individual", icono: "♙", emoji: "🧑‍🏫",
     grupos: [
-      { titulo: "Por estudiante", claves: ["seguimiento", "ficha"] },
+      { titulo: "Por estudiante", claves: ["seguimiento", "ficha", "progreso"] },
       { titulo: "Alertas y apoyos", claves: ["riesgo", "inclusion", "piaraula", "bajasvida"] },
     ] },
   { key: "convivencia", label: "Asistencia y convivencia", icono: "☑", emoji: "🤝",
@@ -101,6 +101,7 @@ export const DESCRIPCIONES = {
   evaluaciones: "Crea evaluaciones y revisa las entregas.", proyectosforja: "Proyectos y trabajos grandes (La Forja).", piex: "Proyectos con fases, equipos y valoración por criterios.", coevaluacion: "Auto y coevaluación de los estudiantes.",
   herr_bancopreguntas: "Tus preguntas guardadas para reutilizar.", herr_formasexamen: "Genera formas A/B/C/D de un examen.", herr_consignas: "Consignas de escritura del Códice.",
   herr_trivia: "Juego Preguntados para repasar.", herr_quizvivo: "Quiz en vivo con respuestas en tiempo real.", herr_revisiontrivia: "Revisa respuestas sospechosas de Preguntados.",
+  progreso: "Promedio del grupo, tendencia de cada alumno, su gráfica y un resumen para la junta (desde tus notas o un CSV).",
   aula: "Para proyectar: sorteo con ruleta, equipos, temporizador, puntos por mesa, concurso, rúbricas, exámenes y mensajes a familias.",
   mundonota: "Convierte el avance en el Mundo en una nota.", vidanota: "Convierte la vida del juego en nota de comportamiento.",
   ficha: "Datos, notas por período, asistencia, observador y compromisos de un estudiante, listos para imprimir.",
