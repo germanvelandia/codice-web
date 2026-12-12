@@ -43,6 +43,7 @@ import { VistaGoogleCalendar } from "../screens/GoogleCalendar";
 import { VistaVidaNota } from "../screens/VidaNota";
 import { VistaImpresion } from "../screens/ImpresionPlanillas";
 import { VistaMundoNota } from "../screens/MundoNota";
+import { VistaAula } from "../screens/AulaDocente";
 import { VistaDetectives } from "../screens/DetectivesDocente";
 import { VistaTableroMundial } from "../screens/TableroMundial";
 import { VistaPuntosConducta } from "../screens/PuntosConducta";
@@ -318,6 +319,7 @@ export function Panel({ session }) {
         {tab === "detectives" && <MarcoSeccion zonaLabel="Gamificación — Detectives del Códice" icono="🕵️"><VistaDetectives grados={grados} gradoActivo={gradoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
         {tab === "mundonota" && grados.length > 0 && <MarcoSeccion zonaLabel="Gamificación — Mundo → nota" icono="🧮"><VistaMundoNota grados={grados} gradoActivo={gradoActivo} materiaActiva={materiaActiva} /></MarcoSeccion>}
         {tab === "tablero" && grados.length > 0 && <MarcoSeccion zonaLabel="Gamificación — Tablero Mundial" icono="🌍"><VistaTableroMundial grados={grados} gradoActivo={gradoActivo} /></MarcoSeccion>}
+        {tab === "aula" && <MarcoSeccion zonaLabel="Gamificación — Aula en el pizarrón" icono="🖥️"><VistaAula grados={grados} gradoActivo={gradoActivo} /></MarcoSeccion>}
         {tab === "puntosconducta" && <MarcoSeccion zonaLabel="Gamificación — Puntos por conducta" icono="🎮"><VistaPuntosConducta /></MarcoSeccion>}
         {tab === "reportes" && grados.length > 0 && <MarcoSeccion zonaLabel="Informes — Reportes" icono="📊"><VistaReportes grados={grados} gradoActivo={gradoActivo} /></MarcoSeccion>}
         {tab === "informesportada" && <MarcoSeccion zonaLabel="Informes — Informes y seguimiento" icono="📊"><VistaInformesPortada onIrA={irA} /></MarcoSeccion>}
